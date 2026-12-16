@@ -56,7 +56,7 @@ def lines_to_text(lines):
 
 def gov(spec):
     """go:<鍵>|<URL>|<名前>（国税庁・金融庁など。政府標準利用規約 2.0＝出典を書けば加工して使える）"""
-    key, url, title = spec.split("|", 2)
+    key, url, title, *kw = spec.split("|")
     raw = get_bytes(url)
     if url.lower().endswith(".pdf"):
         from pypdf import PdfReader
@@ -75,6 +75,13 @@ def gov(spec):
         import html as H
         text = H.unescape(re.sub(r"<[^>]+>", "", h))
         text = re.sub(r"Note: This page is machine translated[^\n]*", "", text)
+    if kw and kw[0]:  # 長い資料は、その言葉のある段落とすぐ後の2段落だけ（例：税制改正の大綱の暗号資産の所）
+        ps, keep = text.split("\n"), 0
+        out = []
+        for ln in ps:
+            if kw[0] in ln: keep = 3
+            if keep > 0: out.append(ln); keep -= 1
+        text = "\n".join(out)
     return {"ct": title, "key": "go~" + key, "rev": int(hashlib.md5(text.encode()).hexdigest()[:8], 16), "text": text, "path": url}
 
 def wiki(title, lang):

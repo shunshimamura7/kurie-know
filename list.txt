@@ -419,9 +419,10 @@ en:NEO (blockchain)
 en:GHash.io
 en:Initial exchange offering
 en:Wei Dai
-# 国や役所の公式（公共データ利用規約 1.0＝出典と「加工して作成」を書けば使える。2026-12-16 確認：fsa.go.jp/rules・nta.go.jp/chuijiko/copy.htm）
+# 国や役所の公式（公共データ利用規約 1.0＝出典と「加工して作成」を書けば使える。2026-12-16 確認：fsa.go.jp/rules・nta.go.jp/chuijiko/copy.htm・mof.go.jp/about_mof/notice）。4つ目の欄＝その言葉のある所だけ使う
 go:nta-faq|https://www.nta.go.jp/publication/pamph/pdf/virtual_currency_faq_03.pdf|国税庁「暗号資産等に関する税務上の取扱いについて（情報）」（令和7年12月）
 go:fsa-wg|https://www.fsa.go.jp/singi/singi_kinyu/tosin/20251210/01.pdf|金融審議会「暗号資産制度に関するワーキング・グループ」報告（2025年12月）
 go:fsa-user|https://www.fsa.go.jp/policy/virtual_currency/index.html|金融庁「暗号資産の利用者のみなさまへ」
 go:fsa-trouble|https://www.fsa.go.jp/news/r2/virtual_currency/20210407_pdf1.pdf|金融庁「困ったときの相談窓口、消費生活相談の典型事例、暗号資産を利用する際の注意点」
 go:fsa-seido|https://www.fsa.go.jp/policy/virtual_currency/20210407_seidogaiyou.pdf|金融庁「暗号資産（仮想通貨）に関連する制度整備について」
+go:mof-taikou|https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_01.htm|財務省「令和8年度税制改正の大綱」（令和7年12月26日閣議決定）の暗号資産の所|暗号資産
