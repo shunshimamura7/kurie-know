@@ -24,8 +24,56 @@ def get(url, tries=4):
             if i == tries - 1: raise
         time.sleep(2 * (i + 1))
 
-def src_of(e): return "en" if e.startswith("en:") else "eth" if e.startswith("eth:") else "ja"
-def name_of(e): return re.sub(r"^(en|eth):", "", e)
+def src_of(e): return "en" if e.startswith("en:") else "eth" if e.startswith("eth:") else "go" if e.startswith("go:") else "ja"
+def name_of(e): return re.sub(r"^(en|eth|go):", "", e)
+
+def get_bytes(url, tries=4):
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=120) as r: return r.read()
+        except Exception:
+            if i == tries - 1: raise
+        time.sleep(2 * (i + 1))
+
+Q_HEAD = re.compile(r"^(問\s*[0-9０-９]+[^\n]{0,80}|[0-9０-９]{1,2}[\.．　 ][^\n]{2,40}|[（(][0-9０-９]{1,2}[）)][^\n]{2,40}|第[0-9０-９一二三四五六七八九十]+[章節][^\n]{0,40})$")
+def lines_to_text(lines):
+    """PDF の行を段落と節（== 見出し ==）に。文の途中の改行はつなぐ"""
+    out, buf = [], ""
+    for ln in lines:
+        t = re.sub(r"\s+", " ", ln).strip()
+        if not t or re.fullmatch(r"[-－‐ー]?\s*[0-9０-９]+\s*[-－‐ー]?", t): continue  # ページ番号
+        if Q_HEAD.match(t) and len(t) <= 90:
+            if buf: out.append(buf); buf = ""
+            out.append("\n== " + t[:60] + " ==")
+            continue
+        if re.match(r"^[・①-⑳（(]|^[イロハニホヘト][\s　]", t) and buf: out.append(buf); buf = ""
+        buf += t
+        if t.endswith(("。", "：", ":")): out.append(buf); buf = ""
+    if buf: out.append(buf)
+    return "\n".join(out) + "\n"
+
+def gov(spec):
+    """go:<鍵>|<URL>|<名前>（国税庁・金融庁など。政府標準利用規約 2.0＝出典を書けば加工して使える）"""
+    key, url, title = spec.split("|", 2)
+    raw = get_bytes(url)
+    if url.lower().endswith(".pdf"):
+        from pypdf import PdfReader
+        import io
+        lines = []
+        for pg in PdfReader(io.BytesIO(raw)).pages: lines += (pg.extract_text() or "").split("\n")
+        text = lines_to_text(lines)
+    else:
+        h = raw.decode("utf-8", "replace")
+        m = re.search(r'<(main|div|article)[^>]*id="(main|contents|content|main-contents)"[\s\S]*', h)
+        h = m.group(0) if m else h
+        h = re.split(r'<footer|id="footer"', h)[0]
+        h = re.sub(r"<(script|style|nav)[\s\S]*?</\1>", "", h, flags=re.I)
+        h = re.sub(r"<h[1-4][^>]*>([\s\S]*?)</h[1-4]>", lambda m: "\n== " + re.sub(r"<[^>]+>|\s+", " ", m.group(1)).strip() + " ==\n", h, flags=re.I)
+        h = re.sub(r"<(br|/p|/li|/div|/tr)[^>]*>", "\n", h, flags=re.I)
+        import html as H
+        text = H.unescape(re.sub(r"<[^>]+>", "", h))
+    return {"ct": title, "key": "go~" + key, "rev": int(hashlib.md5(text.encode()).hexdigest()[:8], 16), "text": text, "path": url}
 
 def wiki(title, lang):
     q = urllib.parse.urlencode({"action": "query", "prop": "extracts|info", "explaintext": 1, "exsectionformat": "wiki", "redirects": 1, "format": "json", "formatversion": 2, "titles": title})
@@ -112,7 +160,7 @@ def build(list_path="list.txt", out="out", prev="prev"):
     for i, e in enumerate(entries):
         src, name = src_of(e), name_of(e)
         try:
-            pg = eth(name) if src == "eth" else wiki(name, src)
+            pg = eth(name) if src == "eth" else gov(name) if src == "go" else wiki(name, src)
         except Exception as ex:
             print("fetch fail", e, ex, file=sys.stderr)
             if e in old and os.path.exists(f"{prev}/a/{old[e]['key']}.json"):  # 取れなければ前の版を使う
@@ -126,7 +174,7 @@ def build(list_path="list.txt", out="out", prev="prev"):
             v = np.frombuffer(base64.b64decode(d["v"]), dtype=np.int8).reshape(-1, DIM).astype(np.float32)
             arts.append(a)
         else:
-            ps = passages(pg["ct"], pg["text"], MAX_P, 700 if src == "en" else 420)
+            ps = passages(pg["ct"], pg["text"], 120 if src == "go" else MAX_P, 700 if src == "en" else 420)
             if not ps: skip.append(e); continue
             if model is None: model = load_model()
             v = embed(model, ps)

@@ -21,7 +21,7 @@ jobs:
       - name: 道具
         run: |
           pip install --index-url https://download.pytorch.org/whl/cpu torch
-          pip install sentence-transformers numpy
+          pip install sentence-transformers numpy pypdf
       - uses: actions/cache@v4
         with: { path: ~/.cache/huggingface, key: hf-bge-m3 }
       - name: 作る
