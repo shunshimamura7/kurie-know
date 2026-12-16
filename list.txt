@@ -1,0 +1,421 @@
+# 知識の帳に入れる記事。上から順＝大事な物を先に
+# 名前だけ＝Wikipedia 日本語版 / en:名前＝Wikipedia 英語版 / eth:道＝ethereum.org 日本語版（CC BY 4.0）
+ビットコイン
+イーサリアム
+暗号資産
+暗号通貨
+ブロックチェーン
+XRP
+ソラナ
+BNB (暗号通貨)
+ステーブルコイン
+テザー (暗号通貨)
+USD Coin
+JPYC
+ドージコイン
+ミームコイン
+カルダノ (ブロックチェーン)
+Avalanche (ブロックチェーン)
+Polkadot
+Chainlink (ブロックチェーン)
+ライトコイン
+ビットコインキャッシュ
+Monero
+Zcash
+TRON (仮想通貨)
+Polygon (ブロックチェーン)
+ステラルーメン
+Cosmos (ブロックチェーン)
+柴犬 (暗号通貨)
+イーサリアムクラシック
+DeFi
+分散型取引所
+ユニスワップ
+パンケーキスワップ
+非代替性トークン
+Web3
+分散型自律組織
+分散型アプリケーション
+スマート・コントラクト
+Solidity
+ライトニングネットワーク
+ビットコインのスケーラビリティ問題
+タップルート
+プルーフ・オブ・ワークシステム
+プルーフ・オブ・ステーク
+ビットコインのマイニング
+マイニング (暗号資産)
+マイニングプール
+GPUマイニング
+ビザンチン将軍問題
+分散型台帳
+ハッシュ関数
+SHA-2
+公開鍵暗号
+楕円曲線暗号
+電子署名
+鍵 (暗号)
+Base58
+量子コンピュータ
+ポスト量子暗号
+ショアのアルゴリズム
+暗号通貨ウォレット
+MetaMask
+ブレインウォレット
+多要素認証
+フィッシング (詐欺)
+ハッキング
+クリプトジャッキング
+ポンジ・スキーム
+無限連鎖講
+資金洗浄
+マネーロンダリングに関する金融活動作業部会
+ダークネット・マーケット
+ブロックチェーン分析
+2020年Twitterビットコイン詐欺
+サトシ・ナカモト
+ヴィタリック・ブテリン
+ハル・フィニー
+ニック・サボ
+サイファーパンク
+ジョセフ・ルービン
+チャンポン・ジャオ
+サム・バンクマン＝フリード
+サム・バンクマン＝フリード裁判
+ドー・クォン
+マルク・カルプレス
+マウントゴックス
+Coinhive事件
+ガッキーショック
+FTX (企業)
+ビットコインバブル
+暗号資産取引所
+Binance
+Binance Japan
+Coinbase
+BitFlyer
+Coincheck
+Bitbank
+GMOコイン
+SBI VCトレード
+DMM Bitcoin
+ビットトレード
+Zaif
+楽天ウォレット
+BTCボックス
+クリプト・ドットコム
+OpenSea
+Polymarket
+Circle (会社)
+ConsenSys
+Blockstream
+ストラテジー (企業)
+ブラックロック
+上場投資信託
+各国におけるビットコインの法的な扱い
+ビットコイン法
+エルサルバドル
+ジーニアス法
+中央銀行発行デジタル通貨
+デジタル人民元
+デジタル通貨
+金融庁
+資金決済に関する法律
+金融商品取引法
+日本暗号資産等取引業協会
+雑所得
+分離課税
+確定申告
+Initial coin offering
+Security Token Offering
+セキュリティトークン (電子記録移転権利)
+ホワイトペーパー
+時価総額
+オルトコイン
+リップル (企業)
+Ripple (支払いシステム)
+Diem
+連邦準備制度
+連邦公開市場委員会
+フェデラル・ファンド金利
+量的金融緩和政策
+インフレーション
+消費者物価指数
+ドルインデックス
+日本銀行
+為替レート
+円相場
+利子
+債券
+株式
+NASDAQ
+S&P 500
+バブル経済
+チューリップ・バブル
+インターネット・バブル
+効率的市場仮説
+ランダム・ウォーク理論
+行動経済学
+プロスペクト理論
+分散投資
+ドル・コスト平均法
+リスクマネジメント
+損切り
+レバレッジ
+先物取引
+ボラティリティ
+テクニカル分析
+テクニカル指標一覧
+移動平均
+移動平均線
+MACD
+フィボナッチ・リトレースメント
+ダウ理論
+エリオット波動
+ローソク足チャート
+酒田五法
+三尊天井
+デッド・キャット・バウンス
+サイコロジカルライン
+ウィリアム・ギャン
+NEM (暗号通貨)
+Symbol (ブロックチェーン)
+IOTA (暗号通貨)
+Algorand
+Astar Network
+Lisk
+Dash (暗号通貨)
+DigiByte
+Monacoin
+ヴァージ (暗号通貨)
+ビットコインゴールド
+カウンターパーティー
+Decentraland
+CryptoKitties
+AI生成ミームコイン
+Steemit
+Brave (ウェブブラウザ)
+1inch
+Hyperledger
+ビットコインATM
+ビットコイン財団
+日本ブロックチェーン協会
+ブロックチェーン推進協会
+Xapo
+Bitcoin Fog
+ペトロ (通貨)
+VALU
+テックビューロ
+フィスコ
+リミックスポイント
+デジタルアセットマーケッツ
+MBridge
+J-STO
+eth:defi
+eth:nft
+eth:dao
+eth:staking/solo
+eth:staking/saas
+eth:staking/pools
+eth:staking/withdrawals
+eth:staking/dvt
+eth:restaking
+eth:bridges
+eth:smart-contracts
+eth:web3
+eth:roadmap/merge
+eth:roadmap/merge/issuance
+eth:roadmap/danksharding
+eth:roadmap/dencun
+eth:roadmap/pectra
+eth:roadmap/fusaka
+eth:roadmap/account-abstraction
+eth:roadmap/scaling
+eth:roadmap/security/quantum-resistance
+eth:roadmap/beacon-chain
+eth:roadmap/statelessness
+eth:roadmap/pbs
+eth:energy-consumption
+eth:governance
+eth:decentralized-identity
+eth:desci
+eth:refi
+eth:real-world-assets
+eth:prediction-markets
+eth:payments
+eth:gaming
+eth:social-networks
+eth:ai-agents
+eth:ethereum-forks
+eth:guides/how-to-id-scam-tokens
+eth:guides/how-to-revoke-token-access
+eth:guides/how-to-swap-tokens
+eth:guides/how-to-use-a-bridge
+eth:guides/how-to-use-a-wallet
+eth:guides/how-to-create-an-ethereum-account
+eth:community/support/scams
+eth:developers/docs/gas
+eth:developers/docs/mev
+eth:developers/docs/scaling/zk-rollups
+eth:developers/docs/scaling/optimistic-rollups
+eth:developers/docs/oracles
+eth:developers/docs/standards/tokens/erc-20
+eth:developers/docs/consensus-mechanisms/pos
+eth:developers/docs/consensus-mechanisms/pos/rewards-and-penalties
+eth:developers/docs/accounts
+eth:developers/docs/transactions
+eth:developers/docs/evm
+en:Kalshi
+en:Michael J. Saylor
+en:Lazarus Group
+en:Voyager Digital
+en:Prediction market
+en:Application-specific integrated circuit
+en:Cryptocurrency bubble
+en:Bitcoin protocol
+en:Terra (blockchain)
+en:Tornado Cash
+en:Three Arrows Capital
+en:Signature Bank
+en:Bollinger Bands
+en:Tokenomics
+en:Anti–money laundering
+en:Digital Currency Group
+en:BlockFi
+en:Carry (investment)
+en:TON (blockchain)
+en:Airdrop (cryptocurrency)
+en:Zero-knowledge proof
+en:Poly Network exploit
+en:Celsius Network
+en:List of blockchains
+en:StarkWare Industries
+en:Grayscale Investments
+en:Pump.fun
+en:United States Securities and Exchange Commission
+en:Market maker
+en:United States Commodity Futures Trading Commission
+en:Relative strength index
+en:Liquidation
+en:Short squeeze
+en:Modern portfolio theory
+en:Volume-weighted average price
+en:Know your customer
+en:Gold as an investment
+en:Margin (finance)
+en:Gary Gensler
+en:Nasdaq Composite
+en:Order book
+en:Quantitative tightening
+en:Perpetual futures
+en:Markets in Crypto-Assets
+en:GENIUS Act
+en:Pump and dump
+en:Social engineering (security)
+en:Greater fool theory
+en:Kelly criterion
+en:Order (exchange)
+en:Wash trade
+en:Bitcoin Core
+en:Exit scam
+en:SIM swap attack
+en:Bankruptcy of FTX
+en:Ross Ulbricht
+en:Adam Back
+en:World Liberty Financial
+en:2026 Binance hack
+en:Elliptic Curve Digital Signature Algorithm
+en:History of bitcoin
+en:Cameron Winklevoss
+en:$Trump
+en:Tyler Winklevoss
+en:Tim Draper
+en:Pig butchering scam
+en:OneCoin
+en:BitMEX
+en:Gavin Andresen
+en:Craig Steven Wright
+en:Bored Ape
+en:Kraken (cryptocurrency exchange)
+en:Brian Armstrong (businessman)
+en:U.S. Strategic Bitcoin Reserve
+en:OKX
+en:Bitcoin in El Salvador
+en:Bybit
+en:Charles Hoskinson
+en:CoinDesk
+en:Paolo Ardoino
+en:Bitconnect
+en:Scam center
+en:Bitfinex
+en:2023 United States banking crisis
+en:Trust Wallet
+en:Quadriga (cryptocurrency exchange)
+en:Cryptocurrency and crime
+en:World (blockchain)
+en:Gavin Wood
+en:Gemini (cryptocurrency exchange)
+en:Erik Voorhees
+en:List of bitcoin forks
+en:Roger Ver
+en:Blockchain game
+en:Scrypt
+en:Bitget
+en:Cryptocurrency tumbler
+en:Consensus (computer science)
+en:KuCoin
+en:HTX (cryptocurrency exchange)
+en:The DAO
+en:CryptoPunks
+en:SafeMoon
+en:Pudgy Penguins
+en:BitGo
+en:Aave
+en:Axie Infinity
+en:Environmental impact of bitcoin
+en:Jihan Wu
+en:$Libra cryptocurrency scandal
+en:Dave Kleiman
+en:Bitmain
+en:Double-spending
+en:Bitpanda
+en:LocalBitcoins
+en:SegWit
+en:Helium Network
+en:BTC-e
+en:Bitcoin Satoshi Vision
+en:Dai (cryptocurrency)
+en:Crypto-anarchy
+en:Bitstamp
+en:Andreas Antonopoulos
+en:HyperVerse
+en:Bullish (cryptocurrency exchange)
+en:Economics of bitcoin
+en:Namecoin
+en:Filecoin
+en:EOS.IO
+en:Paxos (company)
+en:The Sandbox (company)
+en:Garantex
+en:Tezos
+en:Nano (cryptocurrency)
+en:Upbit
+en:Fork (blockchain)
+en:Chia Network
+en:Hedera (distributed ledger)
+en:Proof of space
+en:Bithumb
+en:Thodex
+en:ShapeShift
+en:BTCC (cryptocurrency exchange)
+en:Peercoin
+en:Cryptopia
+en:Bitcoin and politics
+en:BitLicense
+en:Bitcoin Unlimited
+en:Cryptocurrencies in Europe
+en:Distributed ledger technology law
+en:NEO (blockchain)
+en:GHash.io
+en:Initial exchange offering
+en:Wei Dai

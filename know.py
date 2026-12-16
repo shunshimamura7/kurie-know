@@ -1,0 +1,168 @@
+# 知識の帳を作る（Kurie Nova・2026-12-16）
+# Wikipedia（日本語版・英語版）と ethereum.org 日本語版の記事を読み、段落に分け、BAAI/bge-m3 で向きにして out/ に書く。
+# サイト（Cloudflare Workers の kurie-nova）は out/ を data ブランチの raw から読む。サイトの AI 枠は使わない。
+# 形：out/idx.json（記事の一覧）・out/cen.bin（記事ごとの平均の向き int8・一覧と同じ順）・out/a/<key>.json（段落と向き int8 を base64）
+import base64, hashlib, json, os, re, sys, time, urllib.parse, urllib.request
+import numpy as np
+
+UA = "KurieNovaBot/1.0 (https://kurie-nova.kurie88nova-bitcoin.workers.dev/; knowledge cache for an AI helper)"
+ETH_RAW = "https://raw.githubusercontent.com/ethereum/ethereum-org-website/dev/public/content/translations/ja/"
+MAX_P = int(os.environ.get("MAX_P", "16"))
+DIM = 1024
+STOP = re.compile(r"^(脚注|注釈|出典|参考文献|参考資料|関連項目|外部リンク|関連文献|参照|注|外部サイト|See also|References|Notes|External links|Further reading|Sources|Bibliography|Citations|参考資料・リンク|もっと知る|参考文献とリンク|さらに学ぶ|関連トピック|参考情報)$", re.I)
+
+def get(url, tries=4):
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Api-User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.status, r.read().decode("utf-8")
+        except urllib.error.HTTPError as e:
+            if e.code == 404: return 404, ""
+            if i == tries - 1: raise
+        except Exception:
+            if i == tries - 1: raise
+        time.sleep(2 * (i + 1))
+
+def src_of(e): return "en" if e.startswith("en:") else "eth" if e.startswith("eth:") else "ja"
+def name_of(e): return re.sub(r"^(en|eth):", "", e)
+
+def wiki(title, lang):
+    q = urllib.parse.urlencode({"action": "query", "prop": "extracts|info", "explaintext": 1, "exsectionformat": "wiki", "redirects": 1, "format": "json", "formatversion": 2, "titles": title})
+    _, t = get(f"https://{lang}.wikipedia.org/w/api.php?{q}")
+    p = (json.loads(t).get("query", {}).get("pages") or [{}])[0]
+    if p.get("missing") or not p.get("pageid") or not p.get("extract"): return None
+    return {"ct": p["title"], "key": (str(p["pageid"]) if lang == "ja" else "en" + str(p["pageid"])), "rev": p.get("lastrevid", 0), "text": p["extract"]}
+
+def md_to_text(md):
+    fm = re.match(r"^---\n([\s\S]*?)\n---\n?", md)
+    title = ""
+    if fm:
+        m = re.search(r'^title:\s*"?(.+?)"?\s*$', fm.group(1), re.M)
+        title = m.group(1).strip() if m else ""
+        md = md[fm.end():]
+    md = re.sub(r"```[\s\S]*?```", "", md)
+    md = re.sub(r"<[^>\n]*/>", "", md); md = re.sub(r"</?[A-Za-z][^>\n]*>", "", md)
+    md = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", md); md = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", md)
+    md = re.sub(r"\s*\{#[^}]+\}", "", md); md = re.sub(r"\*\*|__|`", "", md)
+    md = re.sub(r"^#{1,6} +(.+)$", lambda m: "\n== " + m.group(1).strip() + " ==", md, flags=re.M)
+    md = re.sub(r"^\s*[-*] +", "・", md, flags=re.M)
+    return title, md
+
+def eth(path):
+    st, md = get(ETH_RAW + path + "/index.md")
+    if st == 404 or not md: return None
+    title, text = md_to_text(md)
+    return {"ct": title or path, "key": "eth~" + path.replace("/", "~"), "rev": int(hashlib.md5(md.encode()).hexdigest()[:8], 16), "text": text, "path": path}
+
+def passages(title, text, max_p=MAX_P, ln=420):
+    out = []
+    secs = re.split(r"\n(?==+ [^\n]+ =+\s*\n)", text.replace("\r", ""))
+    for sec in secs:
+        m = re.match(r"^(=+) ([^\n]+?) =+\s*\n", sec)
+        head = m.group(2).strip() if m else ""
+        if STOP.match(head): break
+        body = sec[m.end():] if m else sec
+        paras = []
+        for p0 in re.split(r"\n+", body):
+            p = re.sub(r"\s+", " ", p0).strip()
+            if len(p) < 12 or re.match(r"^[{|\[]", p): continue
+            if len(p) <= ln * 1.6: paras.append(p); continue
+            buf = ""
+            for s in re.split(r"(?<=[。.!?])\s*", p):
+                if buf and len(buf) + len(s) > ln: paras.append(buf); buf = ""
+                buf += s if not buf or buf.endswith(("。",)) else " " + s
+            if buf: paras.append(buf)
+        tag = f"【{title}{'｜' + head if head else ''}】"
+        buf = ""
+        for p in paras:
+            if buf and len(buf) + len(p) > ln:
+                out.append(tag + buf); buf = ""
+                if len(out) >= max_p: return out
+            buf += (" " if buf else "") + p
+        if buf:
+            out.append(tag + buf)
+            if len(out) >= max_p: return out
+    return out
+
+def q8(v):
+    m = np.abs(v).max(axis=1, keepdims=True); m[m == 0] = 1
+    return np.round(v / m * 127).astype(np.int8)
+
+def b64(a): return base64.b64encode(a.tobytes()).decode()
+
+def load_model():
+    from sentence_transformers import SentenceTransformer
+    m = SentenceTransformer("BAAI/bge-m3", device="cpu")
+    m.max_seq_length = 512
+    return m
+
+def embed(model, texts):
+    return model.encode(texts, batch_size=16, normalize_embeddings=True, show_progress_bar=False, convert_to_numpy=True).astype(np.float32)
+
+def build(list_path="list.txt", out="out", prev="prev"):
+    entries = [l.strip() for l in open(list_path, encoding="utf-8") if l.strip() and not l.startswith("#")]
+    old = {}
+    if os.path.exists(f"{prev}/idx.json"):
+        for a in json.load(open(f"{prev}/idx.json", encoding="utf-8"))["arts"]: old[a["t"]] = a
+    os.makedirs(f"{out}/a", exist_ok=True)
+    model = None
+    arts, cens, skip = [], [], []
+    t0 = time.time()
+    for i, e in enumerate(entries):
+        src, name = src_of(e), name_of(e)
+        try:
+            pg = eth(name) if src == "eth" else wiki(name, src)
+        except Exception as ex:
+            print("fetch fail", e, ex, file=sys.stderr)
+            if e in old and os.path.exists(f"{prev}/a/{old[e]['key']}.json"):  # 取れなければ前の版を使う
+                pg = {"reuse": True}
+            else:
+                continue
+        if pg is None: skip.append(e); continue
+        if pg.get("reuse") or (e in old and old[e]["rev"] == pg["rev"] and os.path.exists(f"{prev}/a/{old[e]['key']}.json")):
+            a = old[e]; d = json.load(open(f"{prev}/a/{a['key']}.json", encoding="utf-8"))
+            json.dump(d, open(f"{out}/a/{a['key']}.json", "w", encoding="utf-8"), ensure_ascii=False)
+            v = np.frombuffer(base64.b64decode(d["v"]), dtype=np.int8).reshape(-1, DIM).astype(np.float32)
+            arts.append(a)
+        else:
+            ps = passages(pg["ct"], pg["text"], MAX_P, 700 if src == "en" else 420)
+            if not ps: skip.append(e); continue
+            if model is None: model = load_model()
+            v = embed(model, ps)
+            d = {"ct": pg["ct"], "src": src, "rev": pg["rev"], "p": ps, "v": b64(q8(v))}
+            if pg.get("path"): d["path"] = pg["path"]
+            json.dump(d, open(f"{out}/a/{pg['key']}.json", "w", encoding="utf-8"), ensure_ascii=False)
+            a = {"t": e, "ct": pg["ct"], "src": src, "key": pg["key"], "rev": pg["rev"], "n": len(ps)}
+            if pg.get("path"): a["path"] = pg["path"]
+            arts.append(a)
+        c = v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), 1e-9)
+        c = c.mean(axis=0); c = c / max(np.linalg.norm(c), 1e-9)
+        cens.append(q8(c[None, :])[0])
+        if i % 20 == 0: print(f"{i+1}/{len(entries)} {e} {time.time()-t0:.0f}s", flush=True)
+    np.stack(cens).astype(np.int8).tofile(f"{out}/cen.bin")
+    json.dump({"v": 1, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "dim": DIM, "model": "BAAI/bge-m3", "arts": arts, "skip": skip}, open(f"{out}/idx.json", "w", encoding="utf-8"), ensure_ascii=False)
+    print("arts", len(arts), "passages", sum(a["n"] for a in arts), "skip", len(skip), f"{time.time()-t0:.0f}s")
+
+def compat(base, n=6):
+    """サイトの AI（Workers AI の bge-m3）で作った向き（KV）と、ここで作った向きがそろうか"""
+    _, t = get(base + "/api/know?list=1")
+    lst = json.loads(t)[:n]
+    model = load_model()
+    sims = []
+    for title, aid in lst:
+        _, d = get(base + "/api/know?doc=" + str(aid))
+        d = json.loads(d)
+        cf = np.frombuffer(base64.b64decode(d["v"]), dtype=np.int8).reshape(-1, DIM).astype(np.float32)
+        cf /= np.linalg.norm(cf, axis=1, keepdims=True)
+        mine = embed(model, d["p"])
+        s = (cf * mine).sum(axis=1)
+        sims += s.tolist()
+        # 取り違えでないか：同じ記事のほかの段落との近さ
+        cross = (cf @ mine.T); np.fill_diagonal(cross, np.nan)
+        print(f"{title}: same {s.mean():.4f} (min {s.min():.4f}) / other passages {np.nanmean(cross):.4f}")
+    print(f"ALL: mean {np.mean(sims):.4f} min {np.min(sims):.4f} n={len(sims)}")
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["compat"]: compat(sys.argv[2])
+    else: build()

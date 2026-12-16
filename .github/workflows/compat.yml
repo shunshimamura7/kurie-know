@@ -1,0 +1,19 @@
+# サイトの AI（Workers AI の bge-m3）の向きと、ここで作る向きがそろうかを確かめる（手動）
+name: compat
+on:
+  workflow_dispatch:
+    inputs:
+      base: { description: "見本の URL", default: "https://bunshin-know-1216-kurie-nova.kurie88nova-bitcoin.workers.dev" }
+jobs:
+  compat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip }
+      - run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install sentence-transformers numpy
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: hf-bge-m3 }
+      - run: python know.py compat "${{ inputs.base }}" | tee r.txt && { echo '```'; cat r.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
