@@ -419,6 +419,69 @@ en:NEO (blockchain)
 en:GHash.io
 en:Initial exchange offering
 en:Wei Dai
+# 投資の手法・相場の見方（12/16 夜 しゅん「続けて」＝投資手法プロ級へ。無い記事は skip に出るだけ）
+相対力指数
+ボリンジャーバンド
+ゴールデンクロス
+ストキャスティクス
+一目均衡表
+出来高
+ローソク足
+トレンドライン
+現代ポートフォリオ理論
+シャープ・レシオ
+リスク管理
+空売り
+信用取引
+オプション取引
+証拠金取引
+外国為替証拠金取引
+裁定取引
+追証
+ファンダメンタルズ分析
+行動ファイナンス
+アンカリング効果
+確証バイアス
+損失回避
+投機
+インデックスファンド
+逆張り
+順張り
+流動性
+マーケットメイカー
+量的緩和
+金融政策
+金本位制
+en:Technical analysis
+en:Moving average
+en:Fibonacci retracement
+en:Support and resistance
+en:Candlestick pattern
+en:Dollar cost averaging
+en:Sharpe ratio
+en:Drawdown (economics)
+en:Volatility (finance)
+en:Momentum investing
+en:Mean reversion (finance)
+en:Contrarian investing
+en:Trend following
+en:Market sentiment
+en:Loss aversion
+en:Herd behavior
+en:Fear of missing out
+en:Futures contract
+en:Option (finance)
+en:Leverage (finance)
+en:Arbitrage
+en:Market capitalization
+en:Slippage (finance)
+en:Quantitative easing
+en:Federal Open Market Committee
+en:U.S. Dollar Index
+en:Bitcoin exchange-traded fund
+en:Stablecoin
+en:Wrapped bitcoin
+en:Proof of reserves
 # 国や役所の公式（公共データ利用規約 1.0＝出典と「加工して作成」を書けば使える。2026-12-16 確認：fsa.go.jp/rules・nta.go.jp/chuijiko/copy.htm・mof.go.jp/about_mof/notice）。4つ目の欄＝その言葉のある所だけ使う
 # 12/16 国税庁は GitHub の機械から 403（読めない）。週1回の作り直しで試すだけ。サイトの引き出し（kn-kb.js）に税の基本はある
 go:nta-faq|https://www.nta.go.jp/publication/pamph/pdf/virtual_currency_faq_03.pdf|国税庁「暗号資産等に関する税務上の取扱いについて（情報）」（令和7年12月）
