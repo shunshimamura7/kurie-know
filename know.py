@@ -163,6 +163,29 @@ def compat(base, n=6):
         print(f"{title}: same {s.mean():.4f} (min {s.min():.4f}) / other passages {np.nanmean(cross):.4f}")
     print(f"ALL: mean {np.mean(sims):.4f} min {np.min(sims):.4f} n={len(sims)}")
 
+def tune(data="data", qfile="tune-q.txt", k_art=0.42):
+    """近さの線を決める：質問ごとに、サイトと同じ選び方（記事の平均→段落）で上位を出す（サイトの AI 枠を使わない）"""
+    idx = json.load(open(f"{data}/idx.json", encoding="utf-8"))
+    cen = np.frombuffer(open(f"{data}/cen.bin", "rb").read(), dtype=np.int8).reshape(-1, 1024).astype(np.float32)
+    cen /= np.linalg.norm(cen, axis=1, keepdims=True) + 1e-9
+    qs = [l.strip() for l in open(qfile, encoding="utf-8") if l.strip() and not l.startswith("#")]
+    model = load_model()
+    qv = embed(model, qs)
+    for q, v in zip(qs, qv):
+        sa = cen @ v
+        top = [i for i in np.argsort(-sa)[:4] if sa[i] >= k_art]
+        hits = []
+        for i in top:
+            a = idx["arts"][i]
+            d = json.load(open(f"{data}/a/{a['key']}.json", encoding="utf-8"))
+            pv = np.frombuffer(base64.b64decode(d["v"]), dtype=np.int8).reshape(-1, 1024).astype(np.float32)
+            pv /= np.linalg.norm(pv, axis=1, keepdims=True) + 1e-9
+            for j, s in enumerate(pv @ v): hits.append((float(s), a["ct"], d["p"][j][:60].replace("\n", " ")))
+        hits.sort(reverse=True)
+        print(f"\n## {q}\n  記事: " + " / ".join(f"{idx['arts'][i]['ct']} {sa[i]:.2f}" for i in top))
+        for s, t, p in hits[:4]: print(f"  {s:.3f} {t}｜{p}")
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["compat"]: compat(sys.argv[2])
+    elif sys.argv[1:2] == ["tune"]: tune()
     else: build()

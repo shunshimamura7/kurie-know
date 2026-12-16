@@ -1,0 +1,18 @@
+# 近さの線を決める（手動）：tune-q.txt の質問ごとに帳の上位の段落と近さを出す。サイトの AI 枠は使わない
+name: tune
+on: workflow_dispatch
+jobs:
+  tune:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: data, path: data }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: requirements.txt }
+      - run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install sentence-transformers numpy
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: hf-bge-m3 }
+      - run: python know.py tune | tee r.txt && { echo '```'; cat r.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
