@@ -17,7 +17,7 @@ jobs:
         run: |
           git fetch origin data --depth 1 && git worktree add prev origin/data || mkdir -p prev
       - uses: actions/setup-python@v5
-        with: { python-version: "3.11", cache: pip }
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: requirements.txt }
       - name: 道具
         run: |
           pip install --index-url https://download.pytorch.org/whl/cpu torch
