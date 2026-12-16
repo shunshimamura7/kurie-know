@@ -86,6 +86,7 @@ def gov(spec):
 
 def wiki(title, lang):
     q = urllib.parse.urlencode({"action": "query", "prop": "extracts|info", "explaintext": 1, "exsectionformat": "wiki", "redirects": 1, "format": "json", "formatversion": 2, "titles": title})
+    time.sleep(0.5)  # Wikipedia に優しく（12/16 に 429 が1回出た）
     _, t = get(f"https://{lang}.wikipedia.org/w/api.php?{q}")
     p = (json.loads(t).get("query", {}).get("pages") or [{}])[0]
     if p.get("missing") or not p.get("pageid") or not p.get("extract"): return None
