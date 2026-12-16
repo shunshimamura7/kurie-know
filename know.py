@@ -231,7 +231,7 @@ def tune(data="data", qfile="tune-q.txt", k_art=0.42):
     qv = embed(model, qs)
     for q, v in zip(qs, qv):
         sa = cen @ v
-        top = [i for i in np.argsort(-sa)[:4] if sa[i] >= k_art]
+        top = [i for i in np.argsort(-sa)[:6] if sa[i] >= k_art]
         hits = []
         for i in top:
             a = idx["arts"][i]
