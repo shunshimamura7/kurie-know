@@ -9,7 +9,7 @@ UA = "KurieNovaBot/1.0 (https://kurie-nova.kurie88nova-bitcoin.workers.dev/; kno
 ETH_RAW = "https://raw.githubusercontent.com/ethereum/ethereum-org-website/dev/public/content/translations/ja/"
 MAX_P = int(os.environ.get("MAX_P", "16"))
 DIM = 1024
-STOP = re.compile(r"^(脚注|注釈|出典|参考文献|参考資料|関連項目|外部リンク|関連文献|参照|注|外部サイト|See also|References|Notes|External links|Further reading|Sources|Bibliography|Citations|参考資料・リンク|もっと知る|参考文献とリンク|さらに学ぶ|関連トピック|参考情報)$", re.I)
+STOP = re.compile(r"^(脚注|注釈|出典|参考文献|参考資料|関連項目|外部リンク|関連文献|参照|注|外部サイト|See also|References|Notes|External links|Further reading|Sources|Bibliography|Citations|参考資料・リンク|もっと知る|参考文献とリンク|さらに学ぶ|関連トピック|参考情報|サイトマップ|このページの先頭へ|関連リンク)$", re.I)
 
 def get(url, tries=4):
     for i in range(tries):
@@ -43,6 +43,7 @@ def lines_to_text(lines):
     for ln in lines:
         t = re.sub(r"\s+", " ", ln).strip()
         if not t or re.fullmatch(r"[-－‐ー]?\s*[0-9０-９]+\s*[-－‐ー]?", t): continue  # ページ番号
+        if re.search(r"(\.\s?){6,}|…{3,}|・{6,}", t): continue  # 目次の点線
         if Q_HEAD.match(t) and len(t) <= 90:
             if buf: out.append(buf); buf = ""
             out.append("\n== " + t[:60] + " ==")
@@ -73,6 +74,7 @@ def gov(spec):
         h = re.sub(r"<(br|/p|/li|/div|/tr)[^>]*>", "\n", h, flags=re.I)
         import html as H
         text = H.unescape(re.sub(r"<[^>]+>", "", h))
+        text = re.sub(r"Note: This page is machine translated[^\n]*", "", text)
     return {"ct": title, "key": "go~" + key, "rev": int(hashlib.md5(text.encode()).hexdigest()[:8], 16), "text": text, "path": url}
 
 def wiki(title, lang):
@@ -174,7 +176,7 @@ def build(list_path="list.txt", out="out", prev="prev"):
             v = np.frombuffer(base64.b64decode(d["v"]), dtype=np.int8).reshape(-1, DIM).astype(np.float32)
             arts.append(a)
         else:
-            ps = passages(pg["ct"], pg["text"], 120 if src == "go" else MAX_P, 700 if src == "en" else 420)
+            ps = passages(pg["ct"], pg["text"], 250 if src == "go" else MAX_P, 700 if src == "en" else 420)
             if not ps: skip.append(e); continue
             if model is None: model = load_model()
             v = embed(model, ps)

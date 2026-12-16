@@ -12,7 +12,7 @@ jobs:
         with: { python-version: "3.11", cache: pip, cache-dependency-path: requirements.txt }
       - run: |
           pip install --index-url https://download.pytorch.org/whl/cpu torch
-          pip install sentence-transformers numpy pypdf
+          pip install sentence-transformers numpy pypdf cryptography
       - uses: actions/cache@v4
         with: { path: ~/.cache/huggingface, key: hf-bge-m3 }
       - run: python know.py tune | tee r.txt && { echo '```'; cat r.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
