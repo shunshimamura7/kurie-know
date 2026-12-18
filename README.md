@@ -8,4 +8,5 @@
 ## ライセンス・出典
 - Wikipedia の文：CC BY-SA 4.0（各記事の執筆者）。`data` ブランチの段落は各記事からの抜粋で、出典（記事名・URL）を付けて使います。
 - ethereum.org の文：CC BY 4.0（ethereum.org の寄稿者）。
+- 知識カード（`cards/`）：Kurie Nova が公式資料などを読んで自分の言葉で書いた文。CC BY 4.0。読んだ資料はカードの頭の sources に書く。
 - このリポジトリのコード：MIT。

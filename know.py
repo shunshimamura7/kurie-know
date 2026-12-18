@@ -24,8 +24,8 @@ def get(url, tries=4):
             if i == tries - 1: raise
         time.sleep(2 * (i + 1))
 
-def src_of(e): return "en" if e.startswith("en:") else "eth" if e.startswith("eth:") else "go" if e.startswith("go:") else "ja"
-def name_of(e): return re.sub(r"^(en|eth|go):", "", e)
+def src_of(e): return "en" if e.startswith("en:") else "eth" if e.startswith("eth:") else "go" if e.startswith("go:") else "kn" if e.startswith("kn:") else "ja"
+def name_of(e): return re.sub(r"^(en|eth|go|kn):", "", e)
 
 def get_bytes(url, tries=4):
     for i in range(tries):
@@ -113,6 +113,21 @@ def eth(path):
     title, text = md_to_text(md)
     return {"ct": title or path, "key": "eth~" + path.replace("/", "~"), "rev": int(hashlib.md5(md.encode()).hexdigest()[:8], 16), "text": text, "path": path}
 
+def card(slug):
+    """kn:<slug>＝このリポジトリの cards/<slug>.md（Kurie Nova が公式資料などを読んで自分の言葉で書いた知識カード・CC BY 4.0）
+    頭の --- の間：title（名前）・aliases（呼び名）・checked（調べた日）・sources（読んだ資料の URL、1行1つ「- 」）"""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cards", slug + ".md")
+    if not os.path.exists(path): return None
+    md = open(path, encoding="utf-8").read()
+    fm = re.match(r"^---\n([\s\S]*?)\n---\n?", md)
+    if not fm: return None
+    head, body = fm.group(1), md[fm.end():]
+    title = (re.search(r"^title:\s*(.+)$", head, re.M) or [None, slug])[1].strip()
+    al = (re.search(r"^aliases:\s*(.+)$", head, re.M) or [None, ""])[1].strip()
+    srcs = re.findall(r"^\s*-\s*(https?://\S+)", head, re.M)
+    text = body if not al else re.sub(r"^(== [^\n]+ ==\n)", lambda m: m.group(1) + f"{title}は{al}とも呼ばれる。", body.lstrip(), count=1)  # 呼び名は最初の節の頭に
+    return {"ct": title, "key": "kn~" + slug, "rev": int(hashlib.md5(md.encode()).hexdigest()[:8], 16), "text": text, "path": srcs[0] if srcs else "", "srcs": srcs}
+
 def passages(title, text, max_p=MAX_P, ln=420):
     out = []
     secs = re.split(r"\n(?==+ [^\n]+ =+\s*\n)", text.replace("\r", ""))
@@ -170,7 +185,7 @@ def build(list_path="list.txt", out="out", prev="prev"):
     for i, e in enumerate(entries):
         src, name = src_of(e), name_of(e)
         try:
-            pg = eth(name) if src == "eth" else gov(name) if src == "go" else wiki(name, src)
+            pg = eth(name) if src == "eth" else gov(name) if src == "go" else card(name) if src == "kn" else wiki(name, src)
         except Exception as ex:
             print("fetch fail", e, ex, file=sys.stderr)
             if e in old and os.path.exists(f"{prev}/a/{old[e]['key']}.json"):  # 取れなければ前の版を使う
@@ -190,6 +205,7 @@ def build(list_path="list.txt", out="out", prev="prev"):
             v = embed(model, ps)
             d = {"ct": pg["ct"], "src": src, "rev": pg["rev"], "p": ps, "v": b64(q8(v))}
             if pg.get("path"): d["path"] = pg["path"]
+            if pg.get("srcs"): d["srcs"] = pg["srcs"]
             json.dump(d, open(f"{out}/a/{pg['key']}.json", "w", encoding="utf-8"), ensure_ascii=False)
             a = {"t": e, "ct": pg["ct"], "src": src, "key": pg["key"], "rev": pg["rev"], "n": len(ps)}
             if pg.get("path"): a["path"] = pg["path"]
