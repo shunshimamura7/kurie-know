@@ -125,7 +125,7 @@ def card(slug):
     title = (re.search(r"^title:\s*(.+)$", head, re.M) or [None, slug])[1].strip()
     al = (re.search(r"^aliases:\s*(.+)$", head, re.M) or [None, ""])[1].strip()
     srcs = re.findall(r"^\s*-\s*(https?://\S+)", head, re.M)
-    text = body if not al else f"== 呼び名 ==\n{title}は{al}とも呼ばれる。\n" + body
+    text = body if not al else re.sub(r"^(== [^\n]+ ==\n)", lambda m: m.group(1) + f"{title}は{al}とも呼ばれる。", body.lstrip(), count=1)  # 呼び名は最初の節の頭に
     return {"ct": title, "key": "kn~" + slug, "rev": int(hashlib.md5(md.encode()).hexdigest()[:8], 16), "text": text, "path": srcs[0] if srcs else "", "srcs": srcs}
 
 def passages(title, text, max_p=MAX_P, ln=420):
