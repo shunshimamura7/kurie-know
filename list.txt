@@ -113,6 +113,20 @@ kn:worldcoin
 kn:wormhole
 kn:zcash
 kn:zksync
+kn:arweave
+kn:axie-infinity
+kn:berachain
+kn:compound
+kn:dydx
+kn:ens
+kn:filecoin
+kn:gmx
+kn:liquidations
+kn:oracles
+kn:pancakeswap
+kn:quant
+kn:vechain
+kn:xdc
 ステラルーメン
 Cosmos (ブロックチェーン)
 柴犬 (暗号通貨)
