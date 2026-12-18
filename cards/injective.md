@@ -1,0 +1,25 @@
+---
+title: Injective（INJ）
+aliases: インジェクティブ、INJ、Injective Protocol
+checked: 2026-12-18
+sources:
+  - https://en.wikipedia.org/wiki/Injective_(blockchain)
+  - https://www.globenewswire.com/news-release/2021/11/16/2335456/0/en/Injective-Protocol-Launches-its-Mainnet-for-Fully-Decentralized-Derivatives-Trading-and-a-120-Million-DeFi-Incentive-Program.html
+  - https://injective.com/blog/inj-3-0-release
+  - https://www.theblock.co/post/378418/injective-rolls-out-native-evm-support-on-its-high-performance-cosmos-based-chain
+  - https://theblock.co/news/markets/2026-11-05-canary-staked-inj-etf-launches-nasdaq-injc-435115
+---
+== ひとことで ==
+Injective（インジェクティブ）は、取引やデリバティブ、資産のトークン化など、金融のアプリに的を絞ったブロックチェーンだ。Cosmos の部品（Cosmos SDK）で作られた独自のチェーン（L1）である。2018年に Eric Chen 氏と Albert Chon 氏が始め、Binance Labs の最初の育成プログラムから生まれた。INJ はそのステーキング・投票・手数料に関わるトークンである。
+
+== 仕組み ==
+トークンを預けた検証者が取引を確定する PoS のチェーンで、The Block によるとブロックの間隔は約0.64秒、手数料はごく安い。スマートコントラクトは WASM の方式で動き、2025年11月11日には Ethereum と同じ形のアプリも動かせる「ネイティブ EVM」を本番に入れた。将来は Solana の方式にも対応し、複数の方式で資産を共有する「MultiVM」を目指している。
+
+== トークン（INJ）の設計 ==
+INJ は、ステーキングの報酬のために新しく発行される一方、ネットワークで集まった手数料で INJ を買い取り焼却（バーン）する仕組みも持つ。2024年4月23日の「INJ 3.0」では、預けられた INJ の割合に応じて発行の量を調整し、供給を減らす力を以前の4倍に強めたと公式は説明した。2025〜2026年には、月ごとの買い戻しと焼却も行われ、2026年10月22日までに727万 INJ 超が焼かれた。
+
+== 歩み ==
+2018年に始まった。2020年12月にテストネットを公開した。2021年11月16日、デリバティブの取引ができる本番のネットワーク（メインネット）を公開し、1.2億ドルの支援策も発表した。2023年1月に1.5億ドルのエコシステムの基金を作った。2024年4月に INJ 3.0 を入れた。2025年11月にネイティブ EVM を始めた。2026年11月5日、Canary Capital の INJ の ETF（INJC）が米国の Nasdaq で取引を始めた。ステーキングの報酬も取り込む設計である。
+
+== リスク・注意点 ==
+焼却で量が減るかどうかは、ネットワークの利用と手数料の量しだいである。金融に特化したチェーンは多く、競争が激しい。複数の実行の方式を一つのチェーンで扱う設計は複雑で、不具合のリスクも増える。ETF は INJ を預けて報酬を得る設計のため、ステーキングの仕組みや規制の変化の影響も受ける。ETF ができても、値上がりが約束されるわけではない。
