@@ -24,6 +24,45 @@ Monero
 Zcash
 TRON (仮想通貨)
 Polygon (ブロックチェーン)
+# Kurie Nova の知識カード（cards/<名>.md・公式資料などを読んで自分の言葉で書いた物・CC BY 4.0。2026-12-18〜）
+kn:aave
+kn:aptos
+kn:arbitrum
+kn:avalanche
+kn:bitget-token
+kn:bnb
+kn:cardano
+kn:cronos
+kn:curve
+kn:dogecoin
+kn:ethena
+kn:ethereum
+kn:hedera
+kn:hyperliquid
+kn:jupiter
+kn:lido
+kn:litecoin
+kn:near
+kn:okb
+kn:optimism
+kn:pendle
+kn:pepe
+kn:polkadot
+kn:raydium
+kn:restaking
+kn:shiba-inu
+kn:sky
+kn:solana
+kn:staking
+kn:sui
+kn:tether
+kn:token-unlocks
+kn:tokenomics-basics
+kn:toncoin
+kn:tron
+kn:uniswap
+kn:unus-sed-leo
+kn:xrp
 ステラルーメン
 Cosmos (ブロックチェーン)
 柴犬 (暗号通貨)
