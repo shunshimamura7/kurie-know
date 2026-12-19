@@ -32,9 +32,14 @@ export const SOURCES = [
   // ── 国・当局
   { id: "fsa", ex: "金融庁", kind: "gov", where: "gh", type: "rss", url: "https://www.fsa.go.jp/fsaNewsListAll_rss2.xml" },
   { id: "eu", ex: "EU 理事会", kind: "gov", where: "gh", type: "rss", url: "https://www.consilium.europa.eu/en/rss/pressreleases.ashx" },
+  // 金融庁の「無登録で暗号資産交換業を行う者」（警告を受けた名前が増えたら出す）
+  { id: "fsa-warn", ex: "金融庁", kind: "gov", where: "gh", type: "page", mode: "warn", url: "https://www.fsa.go.jp/ordinary/chuui/angoushisan_mutouroku.html", what: "無登録で暗号資産交換業を行う者（警告）の一覧" },
+  // 米国の FinCEN（マネロンの懸念先の指定など。MEXC は 2026/11）：官報の API
+  { id: "fincen", ex: "米財務省 FinCEN", kind: "gov", where: "gh", type: "json", url: "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bagencies%5D%5B%5D=financial-crimes-enforcement-network&order=newest&per_page=20" },
   // ── 報道（取引所の名前と危ない言葉が両方ある見出しだけ）
   { id: "coinpost", ex: "CoinPost", kind: "news", where: "gh", type: "rss", url: "https://coinpost.jp/?feed=rss2" },
   { id: "jinacoin", ex: "JinaCoin", kind: "news", where: "gh", type: "rss", url: "https://jinacoin.ne.jp/feed/" },
   { id: "theblock", ex: "The Block", kind: "news", where: "gh", type: "rss", url: "https://www.theblock.co/rss.xml" },
+  { id: "cryptotimes", ex: "CRYPTO TIMES", kind: "news", where: "gh", type: "rss", url: "https://crypto-times.jp/feed/" },
   { id: "cointelegraph", ex: "Cointelegraph", kind: "news", where: "gh", type: "rss", url: "https://cointelegraph.com/rss" },
 ];

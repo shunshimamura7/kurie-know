@@ -62,7 +62,7 @@ function fromHtml(h, src) {
   }
   return out;
 }
-const TITLE_K = ["title", "annTitle", "name", "headline", "subject"], URL_K = ["html_url", "url", "annUrl", "link", "href", "path", "code", "slug"], DATE_K = ["datetime", "date", "publishDate", "releaseDate", "pTime", "businessPTime", "cTime", "created_at", "updated_at", "publish_ts", "publishTime", "releasedAt", "publishedAt", "createdAt", "first_publish_at", "edited_at"];
+const TITLE_K = ["title", "annTitle", "name", "headline", "subject"], URL_K = ["html_url", "url", "annUrl", "link", "href", "path", "code", "slug"], DATE_K = ["publication_date", "datetime", "date", "publishDate", "releaseDate", "pTime", "businessPTime", "cTime", "created_at", "updated_at", "publish_ts", "publishTime", "releasedAt", "publishedAt", "createdAt", "first_publish_at", "edited_at"];
 /** JSON の中の「見出し＋リンク」の物を全部（公式の API の形はまちまちなので、名前で探す） */
 function* walk(o, src, depth = 0) {
   if (!o || typeof o !== "object" || depth > 12) return;
@@ -119,9 +119,14 @@ const evs = new Map((prev.ev || []).flatMap((e) => {
   return c ? [[e.key, { ...e, sev: c.sev, kind: c.kind, to: c.to }]] : [];
 }));
 const pages = { ...(prev.pages || {}) };
-const srcOut = Object.fromEntries((prev.src || []).map((s) => [s.id, s]));
 const mine = SOURCES.filter((s) => WHERE === "all" || s.where === WHERE);
-const firstRun = !(prev.ev || []).length && !Object.keys(prev.pages || {}).length;
+// 出所の記録は、今この機械が受け持つ出所だけ（外した・持ち場を移した出所の ✕ を残さない）
+const srcOut = Object.fromEntries((prev.src || []).filter((s) => mine.some((m) => m.id === s.id)).map((s) => [s.id, s]));
+// 初めて読む出所の見出しは「前からあった物」（base）として、日付の無い古い見出しを「今日の事」にしない
+const isNew = (id) => !srcOut[id];
+/** 読めた時：最後に読めた時刻・見出しの数を残す。読めない時：いつから・何回続けてか */
+const okSrc = (src, extra) => ({ id: src.id, name: src.ex, kind: src.kind, ok: true, lastOk: NOW, at: NOW, fails: 0, ...extra });
+const ngSrc = (src, err, extra) => { const o = srcOut[src.id] || {}; return { id: src.id, name: src.ex, kind: src.kind, ok: false, err, lastOk: o.lastOk || null, failSince: o.ok === false ? o.failSince || NOW : NOW, fails: (o.ok === false ? o.fails || 0 : 0) + 1, n: o.n, at: NOW, ...extra }; };
 
 async function one(src) {
   const t0 = Date.now();
@@ -130,19 +135,32 @@ async function one(src) {
     if (src.type === "page") {
       const { names, size } = namesOnPage(h);
       const old = pages[src.id];
-      if (old && size > 200 && names.length) {
+      // 名前が0・前の半分より少ない＝読み違い（一部しか読めない・形が変わった）とみて、基準は変えずに「読めない」にする
+      if (size < 200 || !names.length || (old && names.length < old.names.length / 2)) { srcOut[src.id] = ngSrc(src, `名前が ${names.length} しか読めない（前は ${old?.names.length ?? "?"}）`); return; }
+      if (old) {
         const gone = old.names.filter((n) => !names.includes(n) && n !== src.ex), added = names.filter((n) => !old.names.includes(n) && n !== src.ex);
+        const pend = old.pend || {};
+        const keep = {};
         for (const [list, how] of [[gone, "消えた"], [added, "増えた"]]) for (const n of list) {
-          const key = `${src.id}|${how}|${n}|${NOW.slice(0, 10)}`;
-          if (!evs.has(key)) evs.set(key, { key, src: src.id, from: src.ex, kind: "送れる宛先の一覧", sev: how === "消えた" ? 3 : 2, title: `${src.ex} の「${src.what}」から ${n} の名前が${how}`, url: src.url.replace(/\/api\/v2\/help_center\/(\w+)\/articles\/(\d+)\.json$/, "/hc/$1/articles/$2"), date: NOW.slice(0, 10), first: NOW, to: [n], official: true, auto: "page" });
+          // 2回続けて同じだった時だけ出す（1回の読み違いで「消えた」を出さない）
+          const pk = how + "|" + n;
+          if (!pend[pk]) { keep[pk] = NOW; continue; }
+          const d = pend[pk].slice(0, 10), key = `${src.id}|${how}|${n}|${d}`;
+          if (!evs.has(key)) evs.set(key, { key, src: src.id, from: src.ex, kind: "送れる宛先の一覧", sev: how === "消えた" && src.mode !== "warn" ? 3 : src.mode === "warn" && how === "増えた" ? 3 : 2, title: src.mode === "warn" ? `${src.ex}の「${src.what}」に ${n} の名前が${how}` : `${src.ex} の「${src.what}」から ${n} の名前が${how}`, url: src.page || src.url.replace(/\/api\/v2\/help_center\/(\w+)\/articles\/(\d+)\.json$/, "/hc/$1/articles/$2"), date: d, first: pend[pk], to: [n], official: true, auto: "page" });
         }
-      }
-      if (size > 200) pages[src.id] = { names, size, at: NOW };
-      srcOut[src.id] = { id: src.id, name: src.ex, kind: src.kind, ok: true, n: names.length, ms: Date.now() - t0, at: NOW };
+        // 2回目で確かめた物は基準を新しくする。1回目だけの物は前の基準のまま待つ
+        const confirmed = (n, how) => pend[how + "|" + n];
+        const base = old.names.filter((n) => !(gone.includes(n) && confirmed(n, "消えた"))).concat(added.filter((n) => confirmed(n, "増えた")));
+        pages[src.id] = { names: [...new Set(base)].sort(), size, at: NOW, pend: keep };
+      } else pages[src.id] = { names, size, at: NOW, pend: {} };
+      srcOut[src.id] = okSrc(src, { n: names.length, ms: Date.now() - t0 });
       return;
     }
     const items = src.type === "rss" ? fromRss(h) : src.type === "json" ? [...walk(JSON.parse(h), src)] : fromHtml(h, src);
     let hit = 0;
+    const fresh = isNew(src.id), prevN = srcOut[src.id]?.n || 0;
+    // 見出しが0・前の回の半分より少ない＝形が変わった可能性。拾った物は使うが「読めない」にする
+    if (!items.length || (prevN >= 6 && items.length < prevN / 2)) { srcOut[src.id] = ngSrc(src, `見出しが ${items.length} 件（前は ${prevN}）。形が変わった可能性`); if (!items.length) return; }
     for (const it of items) {
       const c = classify(it.title, src);
       if (!c) continue;
@@ -150,11 +168,11 @@ async function one(src) {
       const key = it.url.replace(/[?#].*$/, "").replace(/\/$/, "");
       const o = evs.get(key);
       if (o) { o.seen = NOW; if (it.date) o.date = it.date; o.title = it.title; continue; }
-      evs.set(key, { key, src: src.id, from: src.ex, kind: c.kind, sev: c.sev, title: it.title, url: it.url, date: it.date, first: NOW, to: c.to, official: src.kind !== "news", base: firstRun || undefined, seen: NOW });
+      evs.set(key, { key, src: src.id, from: src.ex, kind: c.kind, sev: c.sev, title: it.title, url: it.url, date: it.date, first: NOW, to: c.to, official: src.kind !== "news", base: fresh || undefined, seen: NOW });
     }
-    srcOut[src.id] = { id: src.id, name: src.ex, kind: src.kind, ok: items.length > 0, n: items.length, hit, ms: Date.now() - t0, at: NOW, ...(items.length ? {} : { err: "見出しが0件（形が変わった可能性）" }) };
+    if (srcOut[src.id]?.at !== NOW) srcOut[src.id] = okSrc(src, { n: items.length, hit, ms: Date.now() - t0 });
   } catch (e) {
-    srcOut[src.id] = { ...(srcOut[src.id] || {}), id: src.id, name: src.ex, kind: src.kind, ok: false, err: String(e.message || e).slice(0, 120), failAt: NOW, ms: Date.now() - t0 };
+    srcOut[src.id] = ngSrc(src, String(e.message || e).slice(0, 120), { ms: Date.now() - t0 });
   }
 }
 for (let i = 0; i < mine.length; i += 6) await Promise.all(mine.slice(i, i + 6).map(one));
@@ -163,8 +181,11 @@ if (browser) await browser.close();
 const cut = Date.now() - KEEP_DAYS * 86400e3;
 const ev = [...evs.values()].filter((e) => Date.parse(e.date || e.first) >= cut || Date.parse(e.first) >= cut)
   .sort((a, b) => (b.date || b.first.slice(0, 10)).localeCompare(a.date || a.first.slice(0, 10)) || b.first.localeCompare(a.first)).slice(0, 600);
-const out = { v: 1, at: NOW, where: WHERE, note: "取引所の注意報（kurie-know watch/watch.mjs）。公式の一覧・国の発表・報道の見出しから機械で拾った物。中身は各リンク先で確かめる", src: Object.values(srcOut).sort((a, b) => a.id.localeCompare(b.id)), pages, ev };
+const okN = Object.values(srcOut).filter((s) => s.ok).length;
+const out = { v: 1, at: NOW, okAt: okN ? NOW : prev.okAt || null, where: WHERE, note: "取引所の注意報（kurie-know watch/watch.mjs）。公式の一覧・国の発表・報道の見出しから機械で拾った物。中身は各リンク先で確かめる", src: Object.values(srcOut).sort((a, b) => a.id.localeCompare(b.id)), pages, ev };
 fs.writeFileSync(OUT, JSON.stringify(out, null, 1) + "\n");
-const bad = out.src.filter((s) => mine.some((m) => m.id === s.id) && !s.ok);
+const bad = out.src.filter((s) => !s.ok);
+const long = bad.filter((s) => Date.now() - Date.parse(s.failSince) >= 24 * 3600e3);
+if (long.length) console.log(`::warning::24時間以上読めない出所 ${long.map((s) => s.id).join("・")}`);
 console.log(`読んだ ${mine.length - bad.length}/${mine.length}・拾った ${ev.length}（危ない ${ev.filter((e) => e.sev >= 3).length}）・読めない ${bad.map((s) => s.id + ":" + s.err).join(" / ") || "なし"}`);
 for (const e of ev.slice(0, 40)) console.log(`  ${e.sev} ${e.date || "----------"} [${e.from}] ${e.kind}｜${e.title.slice(0, 90)}${e.to?.length ? " →" + e.to.join(",") : ""}`);
