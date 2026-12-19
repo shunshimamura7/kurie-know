@@ -39,6 +39,7 @@ export function classify(title, src) {
   }
   if (src.kind === "gov") {
     if ((!GOV_CRYPTO.test(t) && !names.length) || GOV_SKIP.test(t)) return null;
+    if (!names.length && !/制裁|sanction|警告|無登録|行政処分|transaction ban|mixing|ミキシング/i.test(t)) return null; // 取引所の名前の無い一般の規則（ステーブルコインの決まり など）は出さない
     const sev = /制裁|sanction|行政処分|業務停止|警告|無登録|designation|cyber-related|special measure|money laundering concern/i.test(t) ? (names.length || /暗号資産|仮想通貨|crypto|virtual/i.test(t) ? 3 : 2) : 2;
     return { sev, kind: kindOf(t), to: names };
   }
@@ -78,6 +79,8 @@ export function kindOf(t) {
 
 /** 報道の見出しの「制限した側」を外す（「Binance restricts KuCoin…」の Binance、「bitbank が KuCoin との…」の bitbank） */
 export function targets(t, names) {
+  const w = t.match(/([^、。｜|\s]{1,30})との/);
+  if (w) { const tg = exIn(w[1]); if (tg.length) return tg; }
   const m = t.match(/^(.*?)(\b(restricts?|suspends?|bans?|halts?|cuts? off|blocks?|freezes?|delists?|stops?)\b|が[^。]{0,20}(制限|停止|禁止|止め))/i);
   if (!m) return names;
   const actors = exIn(m[1]);
