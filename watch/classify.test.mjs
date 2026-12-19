@@ -14,6 +14,9 @@ const yes = [
   ["【一部停止】暗号資産入出金サービス再開およびセキュリティ強化に伴う対応のお知らせ", J("Zaif"), 2],
   ["22nd package of sanctions: EU extends sanctions for three more years", G("EU 理事会"), 2],
   ["日本円の出金受付一時停止のお知らせ", J("GMOコイン"), 2],
+  ["bitFlyer、MEXCとの送受取を停止へ", N("CoinPost"), 3, "MEXC"],
+  ["KuCoin Urges EU Users to Withdraw Funds Before Jan. 7", N("The Block"), 3],
+  ["ビットバンク、MEXCへの送金を制限", N("CoinPost"), 3, "MEXC"],
   ["Transactions with Certain Crypto-Asset Service Providers", O("Binance（グローバル）"), 3],
   ["Transactions with KuCoin Global", O("Bybit"), 3, "KuCoin"],
   ["MEXCとの暗号資産の送付・受取の停止について", J("bitFlyer"), 3, "MEXC"],
@@ -32,6 +35,8 @@ const no = [
   ["2026.12.18 【重要】 COT・XYMの取扱廃止に関するお知らせ", J("BitTrade")],
   ["「新アプリ」リリースに伴う、旧アプリサービス終了および移行のお願い（2027年1月27日迄）【再掲】", J("楽天ウォレット")],
   ["Council approves EU-UK fishing deal for 2027", G("EU 理事会")],
+  ["Binance says outage was not a hack, withdrawals resume", N("Cointelegraph")],
+  ["FinCEN Withdrawal of Proposal of Special Measure Regarding Convertible Virtual Currency Mixing", G("米財務省 FinCEN")],
   ["出金アドレスを削除・変更したい", J("bitbank")],
   ["成年年齢引き下げに関する注意喚起", J("Zaif")],
   ["Zaif Payment加盟店利用規約", J("Zaif")],
@@ -45,4 +50,6 @@ for (const [t, s, sev, to] of yes) { const c = classify(t, s); assert.ok(c, "拾
 for (const [t, s] of no) assert.equal(classify(t, s), null, "拾わないはず：" + t);
 // 他社の事件への案内は「注意」
 assert.equal(classify("2026.10.30 他社の暗号資産流出に係る当社の対応について", J("BitTrade")), null);
+assert.equal(classify("コインベースの委託先やファミマで情報流出の公表相次ぐ", N("CRYPTO TIMES"))?.sev, 2);
+assert.deepEqual(classify("ビットバンク、MEXCへの送金を制限", N("CoinPost")).to, ["MEXC"]);
 console.log(`classify ok ${yes.length + no.length + 1}`);

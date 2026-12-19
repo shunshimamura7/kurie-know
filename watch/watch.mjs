@@ -109,7 +109,12 @@ async function render(u) {
   try { await p.goto(u, { waitUntil: "networkidle", timeout: 45000 }); await p.waitForTimeout(1500); return await p.content(); } finally { await p.close(); }
 }
 
-const prev = (() => { try { return JSON.parse(fs.readFileSync(PREV, "utf8")); } catch { return { ev: [], pages: {}, src: [] }; } })();
+const prev = (() => {
+  if (!PREV || !fs.existsSync(PREV)) return { ev: [], pages: {}, src: [] };
+  const j = JSON.parse(fs.readFileSync(PREV, "utf8")); // 壊れていたら止める（白紙で上書きして履歴と宛先の基準を消さない）
+  if (j.ev && !Array.isArray(j.ev)) throw new Error("前の結果の形が違う");
+  return { ev: j.ev || [], pages: j.pages || {}, src: j.src || [], okAt: j.okAt };
+})();
 const SRC = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
 // 前に拾った物も今の決まりで見直す（決まりを直したら前の誤りも消える）
 const evs = new Map((prev.ev || []).flatMap((e) => {
@@ -123,7 +128,7 @@ const mine = SOURCES.filter((s) => WHERE === "all" || s.where === WHERE);
 // 出所の記録は、今この機械が受け持つ出所だけ（外した・持ち場を移した出所の ✕ を残さない）
 const srcOut = Object.fromEntries((prev.src || []).filter((s) => mine.some((m) => m.id === s.id)).map((s) => [s.id, s]));
 // 初めて読む出所の見出しは「前からあった物」（base）として、日付の無い古い見出しを「今日の事」にしない
-const isNew = (id) => !srcOut[id];
+const isNew = (id) => !srcOut[id]?.lastOk; // 一度も読めていない出所
 /** 読めた時：最後に読めた時刻・見出しの数を残す。読めない時：いつから・何回続けてか */
 const okSrc = (src, extra) => ({ id: src.id, name: src.ex, kind: src.kind, ok: true, lastOk: NOW, at: NOW, fails: 0, ...extra });
 const ngSrc = (src, err, extra) => { const o = srcOut[src.id] || {}; return { id: src.id, name: src.ex, kind: src.kind, ok: false, err, lastOk: o.lastOk || null, failSince: o.ok === false ? o.failSince || NOW : NOW, fails: (o.ok === false ? o.fails || 0 : 0) + 1, n: o.n, at: NOW, ...extra }; };
@@ -162,6 +167,7 @@ async function one(src) {
     // 見出しが0・前の回の半分より少ない＝形が変わった可能性。拾った物は使うが「読めない」にする
     if (!items.length || (prevN >= 6 && items.length < prevN / 2)) { srcOut[src.id] = ngSrc(src, `見出しが ${items.length} 件（前は ${prevN}）。形が変わった可能性`); if (!items.length) return; }
     for (const it of items) {
+      if (it.date && Date.now() - Date.parse(it.date) > 120 * 86400e3) continue; // 120日より古いお知らせは拾わない（一覧の奥の古い物）
       const c = classify(it.title, src);
       if (!c) continue;
       hit++;
@@ -179,7 +185,7 @@ for (let i = 0; i < mine.length; i += 6) await Promise.all(mine.slice(i, i + 6).
 if (browser) await browser.close();
 
 const cut = Date.now() - KEEP_DAYS * 86400e3;
-const ev = [...evs.values()].filter((e) => Date.parse(e.date || e.first) >= cut || Date.parse(e.first) >= cut)
+const ev = [...evs.values()].filter((e) => (e.date ? Date.parse(e.date) : Date.parse(e.first)) >= cut)
   .sort((a, b) => (b.date || b.first.slice(0, 10)).localeCompare(a.date || a.first.slice(0, 10)) || b.first.localeCompare(a.first)).slice(0, 600);
 const okN = Object.values(srcOut).filter((s) => s.ok).length;
 const out = { v: 1, at: NOW, okAt: okN ? NOW : prev.okAt || null, where: WHERE, note: "取引所の注意報（kurie-know watch/watch.mjs）。公式の一覧・国の発表・報道の見出しから機械で拾った物。中身は各リンク先で確かめる", src: Object.values(srcOut).sort((a, b) => a.id.localeCompare(b.id)), pages, ev };

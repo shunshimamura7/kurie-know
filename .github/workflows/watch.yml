@@ -21,9 +21,11 @@ jobs:
       - name: 前の結果
         # 前の結果が読めない時は書かずに失敗で終える（白紙で上書きして、拾った履歴と宛先の一覧の基準を消さない）。watch 枝がまだ無い最初の回だけ白紙で始める
         run: |
-          if git ls-remote --exit-code origin watch >/dev/null; then
+          set +e; git ls-remote --exit-code origin watch >/dev/null; rc=$?; set -e
+          if [ $rc -eq 0 ]; then
             git fetch -q --depth 1 origin watch && git show FETCH_HEAD:watch.json > prev.json && node -e 'const j=JSON.parse(require("fs").readFileSync("prev.json","utf8")); if(!Array.isArray(j.ev)) process.exit(1)'
-          else echo '{}' > prev.json; fi
+          elif [ $rc -eq 2 ]; then echo '{}' > prev.json  # watch 枝がまだ無い最初の回だけ
+          else echo "watch 枝を確かめられない（通信）"; exit 1; fi
       - name: 読む
         run: node watch/watch.mjs --where=gh --prev=prev.json --out=watch.json | tee r.txt
       - name: watch 枝へ（履歴を残さない1つのコミット）
