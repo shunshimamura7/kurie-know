@@ -63,6 +63,7 @@ export const EX = [
 ];
 /** 見出しに出てくる取引所の名前（重ならないように） */
 export function exIn(t) {
+  t = String(t).replace(/(binance|bnb)\s?(smart\s?)?chain|\bbsc\b|bnb\s?beacon|okx\s?chain|\bokt\b|kcc\b|kucoin\s?community\s?chain|htx\s?dao|gate\s?chain|crypto\.com\s?chain|cronos|bitget\s?wallet|okx\s?wallet|binance\s?wallet|\bweb3\s?wallet/gi, " ");
   const out = [];
   for (const [n, re] of EX) if (re.test(t) && !out.includes(n)) out.push(n);
   return out;

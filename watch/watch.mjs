@@ -25,7 +25,8 @@ export function dateIn(...xs) {
     if (x == null) continue;
     if (typeof x === "number" || /^\d{10,13}$/.test(String(x))) { const n = +x; const d = new Date(n < 1e12 ? n * 1000 : n); if (d.getFullYear() > 2015) return d.toISOString().slice(0, 10); continue; }
     const s = String(x);
-    let m = s.match(/(20\d\d)\s*[./年-]\s*(\d{1,2})\s*[./月-]\s*(\d{1,2})/);
+    const isUrl = /^https?:/.test(s);
+    let m = isUrl ? null : s.match(/(20\d\d)\s*[./年-]\s*(\d{1,2})\s*[./月-]\s*(\d{1,2})/);
     if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
     m = s.match(/\/(20\d\d)\/(\d{2})(\d{2})\d{0,2}\//) || s.match(/\/(20\d\d)(\d{2})(\d{2})[-_/]/);
     if (m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31) return `${m[1]}-${m[2]}-${m[3]}`;
@@ -46,7 +47,7 @@ async function get(u, json) {
 /** 一覧のページのリンク（見出し・URL・近くの日付）。pick があれば URL にそれを含む物だけ */
 function fromHtml(h, src) {
   const out = [], seen = new Set();
-  for (const m of h.matchAll(/<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]{0,8000}?)<\/a>/gi)) {
+  for (const m of h.matchAll(/<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]{0,30000}?)<\/a>/gi)) {
     const url = abs(m[1], src.url); if (!url || seen.has(url)) continue;
     if (src.pick && !url.includes(src.pick)) continue;
     const text = strip(m[2]);

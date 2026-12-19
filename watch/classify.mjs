@@ -21,6 +21,10 @@ export function classify(title, src) {
   const t = String(title || "").replace(/\s+/g, " ").trim();
   if (!t) return null;
   if (/旧アプリ|アプリ[^。]{0,6}(移行|終了|アップデート)|年末年始|営業スケジュール/.test(t)) return null;
+  // 銘柄ごとの話（取扱廃止・送付の一時停止・ネットワーク）は取引所の危なさではないので出さない。制裁・流出・撤退・破綻などは別
+  const COIN = /（[A-Z0-9]{2,10}）|\([A-Z0-9]{2,10}\)|[A-Z0-9]{2,10}・[A-Z0-9]{2,10}|ネットワーク|チェーン|\b(chain|network|token|deposits? of|withdrawals? of)\b|取扱[いい]?[^。]{0,4}(廃止|終了)|上場廃止|delist/i;
+  const BIGWORD = /制裁|撤退|閉鎖|破綻|破産|流出|ハッキング|不正アクセス|日本居住者|日本在住|行政処分|業務停止|業務改善|sanction|transaction ban|cease|shut ?down|wind[- ]down|exit|insolven|bankrupt|hack|exploit|breach|japan/i;
+  if (src.kind !== "news" && src.kind !== "gov" && COIN.test(t) && !BIGWORD.test(t)) return null;
   const names = exIn(t);
   const others = names.filter((n) => n !== src.ex);
   const strongOther = others.length > 0;
