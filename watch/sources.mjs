@@ -7,9 +7,8 @@ export const SOURCES = [
   { id: "bitflyer", ex: "bitFlyer", kind: "jp", where: "pc", type: "html", url: "https://bitflyer.com/ja-jp/" },
   { id: "coincheck", ex: "Coincheck", kind: "jp", where: "pc", type: "render", url: "https://corporate.coincheck.com/news", pick: "/news/" },
   { id: "gmo", ex: "GMOコイン", kind: "jp", where: "gh", type: "json", url: "https://coin.z.com/jp/news/article-list.json", base: "https://coin.z.com" },
-  { id: "gmo-help", ex: "GMOコイン", kind: "jp", where: "gh", type: "json", url: "https://support.coin.z.com/api/v2/help_center/ja/articles.json?sort_by=updated_at&sort_order=desc&per_page=40" },
-  { id: "bitbank", ex: "bitbank", kind: "jp", where: "gh", type: "html", url: "https://bitbank.cc/blog", pick: "/blog/articles/" },
-  { id: "bitbank-help", ex: "bitbank", kind: "jp", where: "gh", type: "json", url: "https://support.bitbank.cc/api/v2/help_center/ja/articles.json?sort_by=updated_at&sort_order=desc&per_page=40" },
+  { id: "bitbank", ex: "bitbank", kind: "jp", where: "pc", type: "html", url: "https://bitbank.cc/blog", pick: "/blog/articles/" },
+  { id: "bitbank-help", ex: "bitbank", kind: "jp", where: "gh", type: "json", url: "https://support.bitbank.cc/api/v2/help_center/ja/articles.json?sort_by=created_at&sort_order=desc&per_page=40" },
   { id: "sbivc", ex: "SBI VCトレード", kind: "jp", where: "pc", type: "html", url: "https://www.sbivc.co.jp/news", pick: "/newsview/" },
   { id: "rakuten", ex: "楽天ウォレット", kind: "jp", where: "pc", type: "html", url: "https://www.rakuten-wallet.co.jp/news/", pick: "/news/20" },
   { id: "bittrade", ex: "BitTrade", kind: "jp", where: "gh", type: "json", url: "https://support.bittrade.co.jp/api/v2/help_center/ja/articles.json?sort_by=created_at&sort_order=desc&per_page=40" },
@@ -33,7 +32,6 @@ export const SOURCES = [
   // ── 国・当局
   { id: "fsa", ex: "金融庁", kind: "gov", where: "gh", type: "rss", url: "https://www.fsa.go.jp/fsaNewsListAll_rss2.xml" },
   { id: "eu", ex: "EU 理事会", kind: "gov", where: "gh", type: "rss", url: "https://www.consilium.europa.eu/en/rss/pressreleases.ashx" },
-  { id: "ofac", ex: "米財務省 OFAC", kind: "gov", where: "gh", type: "html", url: "https://ofac.treasury.gov/recent-actions", pick: "/recent-actions/20" },
   // ── 報道（取引所の名前と危ない言葉が両方ある見出しだけ）
   { id: "coinpost", ex: "CoinPost", kind: "news", where: "gh", type: "rss", url: "https://coinpost.jp/?feed=rss2" },
   { id: "jinacoin", ex: "JinaCoin", kind: "news", where: "gh", type: "rss", url: "https://jinacoin.ne.jp/feed/" },

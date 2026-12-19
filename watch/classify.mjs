@@ -20,7 +20,7 @@ const NEWS_NOT_NOW = /\?|？|予想|可能性|懸念|振り返|解説|とは|な
 export function classify(title, src) {
   const t = String(title || "").replace(/\s+/g, " ").trim();
   if (!t) return null;
-  if (/旧アプリ|アプリ[^。]{0,6}(移行|終了|アップデート)|年末年始|営業スケジュール/.test(t)) return null;
+  if (/cease(d|s)? support for (deposits|withdrawals)|selected networks|via \w+ (mainnet|network)|旧アプリ|アプリ[^。]{0,6}(移行|終了|アップデート)|年末年始|営業スケジュール/.test(t)) return null;
   // 銘柄ごとの話（取扱廃止・送付の一時停止・ネットワーク）は取引所の危なさではないので出さない。制裁・流出・撤退・破綻などは別
   const COIN = /（[A-Z0-9]{2,10}）|\([A-Z0-9]{2,10}\)|[A-Z0-9]{2,10}・[A-Z0-9]{2,10}|ネットワーク|チェーン|\b(chain|network|token|deposits? of|withdrawals? of)\b|取扱[いい]?[^。]{0,4}(廃止|終了)|上場廃止|delist/i;
   const BIGWORD = /制裁|撤退|閉鎖|破綻|破産|流出|ハッキング|不正アクセス|日本居住者|日本在住|行政処分|業務停止|業務改善|sanction|transaction ban|cease|shut ?down|wind[- ]down|exit|insolven|bankrupt|hack|exploit|breach|japan/i;
@@ -46,10 +46,11 @@ export function classify(title, src) {
     return { sev: 3, kind: "他の取引所との送金", to: others };
   if (j3 || e3) {
     // 銘柄・チェーンだけの停止（「BTC の入出金停止（アップグレード）」）は出さない。取引所ぜんぶ・制裁・撤退・終了などは出す
-    const big = /制裁|撤退|閉鎖|破綻|破産|流出|ハッキング|不正アクセス|サービス[^。]{0,8}(終了|廃止)|事業|日本居住者|日本在住|行政処分|業務停止|業務改善|警告|強制決済|移管|すべて|全て|全銘柄|sanction|ban\b|banned|cease|shut ?down|wind[- ]down|exit|terminat|discontinu|hack|exploit|breach|stolen|insolven|bankrupt|japan|all (withdrawals|services)|jurisdiction|region|countr|transaction ban|transfer restriction/i.test(t);
+    const big = /制裁|撤退|閉鎖|破綻|破産|流出|ハッキング|不正アクセス|(全|すべての|全て)の?サービス|事業|日本居住者|日本在住|行政処分|業務停止|業務改善|警告|強制決済|(口座|資産)[^。]{0,8}移管|すべて|全て|全銘柄|sanction|ban\b|banned|cease|shut ?down|wind[- ]down|exit|terminat|discontinu|hack|exploit|breach|stolen|insolven|bankrupt|japan|all (withdrawals|services)|jurisdiction|region|countr|transaction ban|transfer restriction/i.test(t);
     if (noise && !big) return null;
     if (!big && /[A-Z]{2,8}\b|（[A-Z]{2,8}）|\([A-Z]{2,8}\)/.test(t) && !/\b(BTC|ETH|JPY|EU|US|UK|AML|KYC|API|USDT|USDC)\b/.test(t)) return null; // 銘柄名だけの停止
-    return { sev: big ? 3 : 2, kind: kindOf(t), to: others };
+    const caution = /ご注意|注意喚起|にご注意|お気をつけ|beware/i.test(t) && !/発生|被害|流出しました|判明/.test(t);
+    return { sev: big && !caution ? 3 : 2, kind: caution ? "詐欺の注意" : kindOf(t), to: others };
   }
   if (j2 || (src.kind === "os" && e2 && /japan|jurisdiction|region|countr|terms/i.test(t))) {
     if (noise) return null;
