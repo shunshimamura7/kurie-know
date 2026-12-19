@@ -150,7 +150,7 @@ async function one(src) {
         if (low < 3) { pages[src.id] = { ...old, low: { sig, cnt: low } }; srcOut[src.id] = ngSrc(src, `名前が ${names.length} しか読めない（前は ${old.names.length}・同じ結果 ${low}/3 回）`); return; }
         forced = true;
         // 一度に5つ以上消えた＝ページの作りが変わった読み違いかもしれない。1つずつ「消えた」を危ないで出さず、「大きく変わった（要確認）」を1件だけ出して基準を新しくする
-        const goneAll = old.names.filter((n) => !names.includes(n));
+        const goneAll = old.names.filter((n) => !names.includes(n) && n !== src.ex);
         if (goneAll.length >= 5) {
           const d = NOW.slice(0, 10), key = `${src.id}|大きく変わった|${d}`;
           if (!evs.has(key)) evs.set(key, { key, src: src.id, from: src.ex, kind: "送れる宛先の一覧", sev: 2, title: `${src.ex} の「${src.what}」の名前が一度に ${goneAll.length} 減った（ページの作りが変わった可能性・公式で確かめる）`, url: src.page || src.url.replace(/\/api\/v2\/help_center\/(\w+)\/articles\/(\d+)\.json$/, "/hc/$1/articles/$2"), date: d, first: NOW, to: [], official: true, auto: "page" });
@@ -163,10 +163,18 @@ async function one(src) {
         const gone = old.names.filter((n) => !names.includes(n) && n !== src.ex), added = names.filter((n) => !old.names.includes(n) && n !== src.ex);
         const pend = old.pend || {};
         const keep = {};
+        // 2回続けて確かめた「消えた」が一度に5つ以上＝ページの作りが変わった可能性。1つずつ危ないで出さず、「大きく変わった（要確認）」を1件だけ
+        const goneOk = gone.filter((n) => pend["消えた|" + n]);
+        const bulk = goneOk.length >= 5 && src.mode !== "warn";
+        if (bulk) {
+          const d = NOW.slice(0, 10), key = `${src.id}|大きく変わった|${d}`;
+          if (!evs.has(key)) evs.set(key, { key, src: src.id, from: src.ex, kind: "送れる宛先の一覧", sev: 2, title: `${src.ex} の「${src.what}」の名前が一度に ${goneOk.length} 減った（ページの作りが変わった可能性・公式で確かめる）`, url: src.page || src.url.replace(/\/api\/v2\/help_center\/(\w+)\/articles\/(\d+)\.json$/, "/hc/$1/articles/$2"), date: d, first: NOW, to: [], official: true, auto: "page" });
+        }
         for (const [list, how] of [[gone, "消えた"], [added, "増えた"]]) for (const n of list) {
           // 2回続けて同じだった時だけ出す（1回の読み違いで「消えた」を出さない）
           const pk = how + "|" + n;
           if (!pend[pk] && !forced) { keep[pk] = NOW; continue; }
+          if (bulk && how === "消えた") continue;
           if (!pend[pk]) pend[pk] = NOW;
           const d = pend[pk].slice(0, 10), key = `${src.id}|${how}|${n}|${d}`;
           if (!evs.has(key)) evs.set(key, { key, src: src.id, from: src.ex, kind: "送れる宛先の一覧", sev: how === "消えた" && src.mode !== "warn" ? 3 : src.mode === "warn" && how === "増えた" ? 3 : 2, title: src.mode === "warn" ? `${src.ex}の「${src.what}」に ${n} の名前が${how}` : `${src.ex} の「${src.what}」から ${n} の名前が${how}`, url: src.page || src.url.replace(/\/api\/v2\/help_center\/(\w+)\/articles\/(\d+)\.json$/, "/hc/$1/articles/$2"), date: d, first: pend[pk], to: [n], official: true, auto: "page" });

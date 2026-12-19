@@ -81,4 +81,8 @@ for (const [t, s0] of [["Bitget is not leaving Japan, CEO says", N("Cointelegrap
 for (const [t, s0] of [["Suspension of Withdrawals for All Users", O("Gate")], ["Temporary Suspension of All Withdrawals", O("MEXC")], ["Announcement on Restricting Services in Japan", O("OKX")], ["Bybit、全サービスを一時停止", N("CoinPost")],
   ["Notice on Suspension of Services in Japan", O("Bybit")], ["India blocks URLs of Binance, KuCoin, OKX", N("Cointelegraph")], ["暗号資産交換業の廃止に関するお知らせ", J("Zaif")], ["Upbit hit with business suspension by FIU", N("The Block")]])
   assert.equal(classify(t, s0)?.sev, 3, "危ないで拾うはず：" + t);
+for (const [t, s0] of [["仮想通貨の入出金停止について", J("Zaif")], ["Withdrawals Temporarily Suspended", O("Gate")], ["Philippines SEC orders Binance to exit", N("The Block")], ["SEC sues Binance and CZ over securities violations", N("The Block")]])
+  assert.equal(classify(t, s0)?.sev, 3, "危ないで拾うはず：" + t);
+assert.deepEqual(classify("DMM Bitcoin、廃業へ　SBI VCトレードに口座移管", N("CoinPost")).to, ["DMM Bitcoin"]);
+assert.ok(!classify("Bybit CEO: hack losses fully replenished", N("The Block")));
 console.log("review4 ok");
