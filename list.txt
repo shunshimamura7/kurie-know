@@ -127,6 +127,22 @@ kn:pancakeswap
 kn:quant
 kn:vechain
 kn:xdc
+kn:altcoin-due-diligence
+kn:dca-crypto
+kn:diversification-crypto
+kn:floki
+kn:immutable
+kn:iota
+kn:japan-crypto-rules
+kn:japan-crypto-tax-basics
+kn:leverage-risk
+kn:market-cycles
+kn:monad
+kn:onchain-indicators
+kn:position-sizing
+kn:the-sandbox
+kn:trading-psychology
+kn:yield-sources
 ステラルーメン
 Cosmos (ブロックチェーン)
 柴犬 (暗号通貨)
