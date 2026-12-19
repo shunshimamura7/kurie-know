@@ -1,16 +1,32 @@
-# 取引所の注意報（下調べ）
+# 取引所の注意報（2026-12-19 分身）：各取引所・国・報道の公式の一覧を毎時読み、出金・送金の停止や制限・撤退・制裁・流出の見出しを watch 枝の watch.json へ。
+# Kurie Nova のサイトとクリエが raw.githubusercontent から読む。公開リポジトリなので GitHub の機械は無料。日本の外から読めない出所は Kurie Nova の PC の実行機が読む
 name: watch
 on:
+  schedule: [{ cron: "7 * * * *" }]
   workflow_dispatch:
   push:
     branches: [claude/project-thread-bromph]
     paths: [watch/**, .github/workflows/watch.yml]
+permissions: { contents: write }
+concurrency: { group: watch, cancel-in-progress: false }
 jobs:
-  probe:
+  watch:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: node watch/probe.mjs | tee r.txt
+      - name: 前の結果
+        run: curl -fsS https://raw.githubusercontent.com/${{ github.repository }}/watch/watch.json -o prev.json || echo '{}' > prev.json
+      - name: 読む
+        run: node watch/watch.mjs --where=gh --prev=prev.json --out=watch.json | tee r.txt
+      - name: watch 枝へ（履歴を残さない1つのコミット）
+        if: github.ref == 'refs/heads/main' || github.event_name == 'push'
+        run: |
+          mkdir o && cp watch.json o/ && cd o
+          git init -q -b watch
+          git config user.name "kurie-know-bot"; git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -qm "注意報 $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" watch
+          { echo '```'; cat ../r.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
