@@ -62,7 +62,7 @@ function fromHtml(h, src) {
   }
   return out;
 }
-const TITLE_K = ["title", "annTitle", "name", "headline", "subject"], URL_K = ["html_url", "url", "annUrl", "link", "href", "path", "code", "slug"], DATE_K = ["date", "publishDate", "releaseDate", "pTime", "businessPTime", "cTime", "created_at", "updated_at", "publish_ts", "publishTime", "releasedAt", "publishedAt", "createdAt", "first_publish_at", "edited_at"];
+const TITLE_K = ["title", "annTitle", "name", "headline", "subject"], URL_K = ["html_url", "url", "annUrl", "link", "href", "path", "code", "slug"], DATE_K = ["datetime", "date", "publishDate", "releaseDate", "pTime", "businessPTime", "cTime", "created_at", "updated_at", "publish_ts", "publishTime", "releasedAt", "publishedAt", "createdAt", "first_publish_at", "edited_at"];
 /** JSON の中の「見出し＋リンク」の物を全部（公式の API の形はまちまちなので、名前で探す） */
 function* walk(o, src, depth = 0) {
   if (!o || typeof o !== "object" || depth > 12) return;
