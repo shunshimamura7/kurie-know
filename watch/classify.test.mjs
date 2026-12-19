@@ -58,3 +58,19 @@ assert.deepEqual(classify("ビットバンク、MEXCへの送金を制限", N("C
 console.log(`classify ok ${yes.length + no.length + 1}`);
 assert.deepEqual(classify("EU、KuCoinとの取引を禁止｜ビットバンクは入出金を制限、バイナンスも16社との取引を停止", N("CRYPTO TIMES")).by, ["bitbank", "Binance（グローバル）"]);
 console.log("by ok");
+// 3回目の審査で見つかった誤報（出さない・危ないにしない）と取りこぼし（2026-12-19）
+for (const [t, s0] of [["Binance resumes withdrawals after brief halt", N("Cointelegraph")], ["Crypto hacks top $3B in 2026; Bybit hack accounts for half", N("Cointelegraph")], ["Bybit hack anniversary: one year later", N("Cointelegraph")],
+  ["Hacker drains $10M from DeFi protocol, launders through Binance", N("Cointelegraph")], ["Binance freezes $5M linked to DeFi hack", N("Cointelegraph")], ["Binance CEO says exchange will not exit Japan", N("Cointelegraph")],
+  ["Former FTX exec arrested; Binance not involved", N("Cointelegraph")], ["Bitget announces exit from Japan market rumors are false", O("Bitget")], ["当社の KuCoin 向け送付制限の解除について", J("bitbank")], ["MEXCとの入出金制限を解除しました", J("Zaif")],
+  ["Binance Pay now supports transfers to KuCoin users", O("Binance（グローバル）")], ["【定期メンテナンス】全サービス一時停止のお知らせ", J("Coincheck")], ["システムメンテナンスに伴う全サービス停止のお知らせ", J("bitbank")],
+  ["Binance Will Suspend All Deposits and Withdrawals During Wallet Maintenance", O("Binance（グローバル）")], ["Bybit x Bitget joint campaign: restrictions apply", O("Bybit")], ["Binance launches new campaign as rivals face sanctions", N("Cointelegraph")]])
+  assert.ok(!classify(t, s0) || classify(t, s0).sev < 3, "危ないにしないはず：" + t);
+for (const [t, s0, to] of [["株式会社ＤＭＭ Ｂｉｔｃｏｉｎに対する行政処分について", G("金融庁"), "DMM Bitcoin"], ["Bybit hack: $1.5B stolen, ETH price drops 5%", N("The Block"), "Bybit"], ["FTX、出金停止で破綻懸念強まる バイナンスは買収撤回", N("CoinPost"), "FTX"],
+  ["Japan's FSA warns Bybit, MEXC, KuCoin over unregistered operations", N("Cointelegraph"), "Bybit"], ["Gate.io users unable to withdraw funds", N("The Block"), "Gate"], ["Bitget Will Stop Providing Services to Users in Japan", O("Bitget")],
+  ["HTX Hot Wallet Incident Notice", O("HTX")], ["Binance、MEXCとKuCoinとの取引を停止", N("CoinPost"), "MEXC"], ["MEXC blocks transfers to Binance", N("Cointelegraph"), "Binance（グローバル）"], ["Gate halts withdrawals for users in EU after sanctions", N("Cointelegraph"), "Gate"],
+  ["Bybit Will Gradually Restrict Japan-based users", O("Bybit")], ["金融庁、Bybitなど5社のアプリ削除をアップル・グーグルに要請", N("CoinPost"), "Bybit"]]) {
+  const c = classify(t, s0); assert.ok(c && c.sev === 3, "危ないで拾うはず：" + t + " " + JSON.stringify(c)); if (to) assert.ok(c.to.includes(to), "相手：" + t);
+}
+assert.deepEqual(classify("Bybit stolen funds traced to OKX", N("Cointelegraph")).to, ["Bybit"]);
+assert.deepEqual(classify("KuCoin banned by EU; Binance cuts off KuCoin", N("Cointelegraph")).to, ["KuCoin"]);
+console.log("review3 ok");

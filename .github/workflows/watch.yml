@@ -29,7 +29,7 @@ jobs:
       - name: 読む
         run: node watch/watch.mjs --where=gh --prev=prev.json --out=watch.json | tee r.txt
       - name: watch 枝へ（履歴を残さない1つのコミット）
-        if: github.ref == 'refs/heads/main' || github.event_name == 'push'
+        if: github.ref == 'refs/heads/main' # 作業枝の試しでは本番の watch 枝を書き換えない
         run: |
           mkdir o && cp watch.json o/ && cd o
           git init -q -b watch
@@ -37,3 +37,12 @@ jobs:
           git add -A && git commit -qm "注意報 $(date -u +%FT%TZ)"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" watch
           { echo '```'; cat ../r.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
+      - name: 止まらないように（公開リポジトリは60日動きが無いと定時の実行が止まる）
+        # main の最後のコミットが40日より前なら、watch/keepalive.txt に日付を書いて main へ（月に1回あるかどうか）
+        if: github.ref == 'refs/heads/main'
+        run: |
+          last=$(git log -1 --format=%ct); now=$(date +%s)
+          if [ $(( (now - last) / 86400 )) -lt 40 ]; then echo "最近の動きあり"; exit 0; fi
+          date -u +%F > watch/keepalive.txt
+          git config user.name "kurie-know-bot"; git config user.email "actions@users.noreply.github.com"
+          git add watch/keepalive.txt && git commit -qm "注意報：止まらないための印 $(date -u +%F)" && git push origin HEAD:main

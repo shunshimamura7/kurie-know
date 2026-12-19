@@ -142,7 +142,14 @@ async function one(src) {
       const { names, size } = namesOnPage(h);
       const old = pages[src.id];
       // 名前が0・前の半分より少ない＝読み違い（一部しか読めない・形が変わった）とみて、基準は変えずに「読めない」にする
-      if (size < 200 || !names.length || (old && names.length < old.names.length / 2)) { srcOut[src.id] = ngSrc(src, `名前が ${names.length} しか読めない（前は ${old?.names.length ?? "?"}）`); return; }
+      // ただし同じ名前の組が3回続いたら本当に減ったとみて受け入れる（一斉に消えた時に「読めない」のまま固まらない）
+      if (size < 200 || !names.length) { srcOut[src.id] = ngSrc(src, `名前が ${names.length} しか読めない`); return; }
+      let forced = false;
+      if (old && names.length < old.names.length / 2) {
+        const sig = names.join("|"), low = old.low?.sig === sig ? old.low.cnt + 1 : 1;
+        if (low < 3) { pages[src.id] = { ...old, low: { sig, cnt: low } }; srcOut[src.id] = ngSrc(src, `名前が ${names.length} しか読めない（前は ${old.names.length}・同じ結果 ${low}/3 回）`); return; }
+        forced = true;
+      }
       if (old) {
         const gone = old.names.filter((n) => !names.includes(n) && n !== src.ex), added = names.filter((n) => !old.names.includes(n) && n !== src.ex);
         const pend = old.pend || {};
@@ -150,7 +157,8 @@ async function one(src) {
         for (const [list, how] of [[gone, "消えた"], [added, "増えた"]]) for (const n of list) {
           // 2回続けて同じだった時だけ出す（1回の読み違いで「消えた」を出さない）
           const pk = how + "|" + n;
-          if (!pend[pk]) { keep[pk] = NOW; continue; }
+          if (!pend[pk] && !forced) { keep[pk] = NOW; continue; }
+          if (!pend[pk]) pend[pk] = NOW;
           const d = pend[pk].slice(0, 10), key = `${src.id}|${how}|${n}|${d}`;
           if (!evs.has(key)) evs.set(key, { key, src: src.id, from: src.ex, kind: "送れる宛先の一覧", sev: how === "消えた" && src.mode !== "warn" ? 3 : src.mode === "warn" && how === "増えた" ? 3 : 2, title: src.mode === "warn" ? `${src.ex}の「${src.what}」に ${n} の名前が${how}` : `${src.ex} の「${src.what}」から ${n} の名前が${how}`, url: src.page || src.url.replace(/\/api\/v2\/help_center\/(\w+)\/articles\/(\d+)\.json$/, "/hc/$1/articles/$2"), date: d, first: pend[pk], to: [n], official: true, auto: "page" });
         }
@@ -166,7 +174,9 @@ async function one(src) {
     let hit = 0;
     const fresh = isNew(src.id), prevN = srcOut[src.id]?.n || 0;
     // 見出しが0・前の回の半分より少ない＝形が変わった可能性。拾った物は使うが「読めない」にする
-    if (!items.length || (prevN >= 6 && items.length < prevN / 2)) { srcOut[src.id] = ngSrc(src, `見出しが ${items.length} 件（前は ${prevN}）。形が変わった可能性`); if (!items.length) return; }
+    // 減った数が3回続いたら新しい数として受け入れる（一覧が本当に短くなった時に「読めない」で固まらない）
+    const lowN = srcOut[src.id]?.lowN === items.length ? (srcOut[src.id].lowCnt || 1) + 1 : 1;
+    if (!items.length || (prevN >= 6 && items.length < prevN / 2 && lowN < 3)) { srcOut[src.id] = ngSrc(src, `見出しが ${items.length} 件（前は ${prevN}）。形が変わった可能性`, { lowN: items.length, lowCnt: lowN }); if (!items.length) return; }
     for (const it of items) {
       if (it.date && Date.now() - Date.parse(it.date) > 120 * 86400e3) continue; // 120日より古いお知らせは拾わない（一覧の奥の古い物）
       const c = classify(it.title, src);

@@ -23,7 +23,7 @@ export const EX = [
   ["Bybit", /bybit|バイビット/i, "os"],
   ["Bitget", /bitget|ビットゲット/i, "os"],
   ["OKX", /\bokx\b/i, "os"],
-  ["Gate", /gate\.io|\bgate\.com\b|\bgate exchange\b/i, "os"],
+  ["Gate", /gate\.io|\bgate\.com\b|\bgate exchange\b|\bGate\b(?!\s?(Chain|way|keeper))|ゲート(アイオー|・アイオー)/, "os"],
   ["HTX", /\bhtx\b|huobi|フォビ/i, "os"],
   ["BingX", /bingx/i, "os"],
   ["Crypto.com", /crypto\.com/i, "os"],
@@ -56,6 +56,9 @@ export const EX = [
   ["BitMart", /bitmart/i, "os"],
   ["Deribit", /deribit/i, "os"],
   ["Upbit", /upbit|アップビット/i, "os"],
+  ["FTX", /\bFTX\b/, "os"],
+  ["WazirX", /wazirx/i, "os"],
+  ["Liquid", /liquid (by quoine|japan)|リキッド(ジャパン|・バイ・コイン)|quoine/i, "os"],
   ["Bithumb", /bithumb/i, "os"],
   ["Garantex", /garantex|grinex/i, "os"],
   ["Cryptomus", /cryptomus|heleket/i, "os"],
@@ -63,7 +66,7 @@ export const EX = [
 ];
 /** 見出しに出てくる取引所の名前（重ならないように） */
 export function exIn(t) {
-  t = String(t).replace(/(binance|bnb)\s?(smart\s?)?chain|\bbsc\b|bnb\s?beacon|okx\s?chain|\bokt\b|kcc\b|kucoin\s?community\s?chain|htx\s?dao|gate\s?chain|crypto\.com\s?chain|cronos|bitget\s?wallet|okx\s?wallet|binance\s?wallet|\bweb3\s?wallet/gi, " ");
+  t = String(t).normalize("NFKC").replace(/(binance|bnb)\s?(smart\s?)?chain|\bbsc\b|bnb\s?beacon|okx\s?chain|\bokt\b|kcc\b|kucoin\s?community\s?chain|htx\s?dao|gate\s?chain|crypto\.com\s?chain|cronos|bitget\s?wallet|okx\s?wallet|binance\s?wallet|\bweb3\s?wallet/gi, " ");
   const out = [];
   for (const [n, re] of EX) if (re.test(t) && !out.includes(n)) out.push(n);
   return out;
