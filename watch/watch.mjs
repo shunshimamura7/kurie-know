@@ -110,7 +110,13 @@ async function render(u) {
 }
 
 const prev = (() => { try { return JSON.parse(fs.readFileSync(PREV, "utf8")); } catch { return { ev: [], pages: {}, src: [] }; } })();
-const evs = new Map((prev.ev || []).map((e) => [e.key, e]));
+const SRC = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
+// 前に拾った物も今の決まりで見直す（決まりを直したら前の誤りも消える）
+const evs = new Map((prev.ev || []).flatMap((e) => {
+  if (e.auto === "page" || !SRC[e.src]) return [[e.key, e]];
+  const c = classify(e.title, SRC[e.src]);
+  return c ? [[e.key, { ...e, sev: c.sev, kind: c.kind, to: c.to }]] : [];
+}));
 const pages = { ...(prev.pages || {}) };
 const srcOut = Object.fromEntries((prev.src || []).map((s) => [s.id, s]));
 const mine = SOURCES.filter((s) => WHERE === "all" || s.where === WHERE);
