@@ -1,0 +1,16 @@
+# 取引所の注意報（下調べ）
+name: watch
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-bromph]
+    paths: [watch/**, .github/workflows/watch.yml]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node watch/probe.mjs | tee r.txt
