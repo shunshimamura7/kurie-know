@@ -50,7 +50,14 @@ function fromHtml(h, src) {
   for (const m of h.matchAll(/<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]{0,30000}?)<\/a>/gi)) {
     const url = abs(m[1], src.url); if (!url || seen.has(url)) continue;
     if (src.pick && !url.includes(src.pick)) continue;
-    const text = strip(m[2]);
+    let text = strip(m[2]);
+    // カードの形（リンクは中身が空で、後ろに「日付｜札｜見出し｜本文」が並ぶ。bitbank のブログ）
+    if (!text && src.card) {
+      const segs = h.slice(m.index + m[0].length, m.index + m[0].length + 4000).split(/<a\b/i)[0].split(/<[^>]+>/).map((x) => strip(x)).filter(Boolean);
+      const di = segs.findIndex((x) => /^\d{4}[./-]\d{1,2}[./-]\d{1,2}$/.test(x));
+      const t = segs.slice(di + 1).find((x) => x.length >= 8);
+      if (di >= 0 && t) text = segs[di] + " " + t;
+    }
     if (text.length < 8 || text.length > 300) continue;
     const near = h.slice(Math.max(0, m.index - 300), m.index);
     seen.add(url);
@@ -106,7 +113,8 @@ async function render(u) {
     if (!browser) throw new Error("ブラウザが無い");
   }
   const p = await browser.newPage({ userAgent: UA, locale: "ja-JP" });
-  try { await p.goto(u, { waitUntil: "networkidle", timeout: 45000 }); await p.waitForTimeout(1500); return await p.content(); } finally { await p.close(); }
+  // networkidle は広告・計測の通信が続くページ（MEXC）で終わらない。中身が出るのを待つだけにする
+  try { await p.goto(u, { waitUntil: "domcontentloaded", timeout: 45000 }); await p.waitForSelector("a[href]", { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(4000); return await p.content(); } finally { await p.close(); }
 }
 
 const prev = (() => {
