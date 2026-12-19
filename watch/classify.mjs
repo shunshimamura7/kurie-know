@@ -21,7 +21,7 @@ const STRONG = /hack|exploit|stolen|drain|流出|ハッキング|不正アクセ
 // 統計・年のまとめ・記念日（1つの事件の今の話ではない）
 const STATS = /\btops? \$|\$[\d.,]+ ?(b|m|bn|billion|million)\b[^.]{0,30}\bin 20\d\d|anniversary|years? (later|after|ago)|accounts? for|\bin 20\d\d\b|20\d\d年(の|に|上半期|下半期)|上半期|下半期|年間|統計|過去最高|累計|ランキング|まとめ|総額|から\d+年|\d+ years? on|周年/i;
 // 解除・再開・まだ使える（よい知らせ）。ただし「一部停止」「引き続き停止」は残す
-const RELEASE = /(制限|停止|凍結)[^。]{0,10}解除|解除(しました|のお知らせ|について)|再開(しました|のお知らせ|について|へ)|\bresum(e|es|ed|ing)\b|\blift(s|ed|ing)?\b[^.]{0,30}\b(restriction|ban|suspension|freeze)|replenish\w*|reimburs\w*|補填|補償(を|は)?(完了|開始|について)|now supports?|can still|again available|restored|(移管|移行)[^。]{0,4}完了|completed? (the )?(migration|transfer)/i;
+const RELEASE = /(制限|停止|凍結)[^。]{0,10}解除|解除(しました|のお知らせ|について)|再開済|復旧済|解消済|再開(しました|のお知らせ|について|へ)|\bresum(e|es|ed|ing)\b|\blift(s|ed|ing)?\b[^.]{0,30}\b(restriction|ban|suspension|freeze)|replenish\w*|reimburs\w*|補填|補償(を|は)?(完了|開始|について)|now supports?|can still|again available|restored|(移管|移行)[^。]{0,4}完了|completed? (the )?(migration|transfer)/i;
 // 否定（関わっていない・撤退しない・うわさは誤り）
 const NEGATE = /\bnot (leaving|exiting|quitting|closing)\b|\bisn'?t (leaving|exiting)\b|not affected|was not (hit|hacked|affected)|wasn'?t (hit|hacked|affected)|影響を受けていない|recover(ed|s)? from|not involved|no involvement|unaffected|will not|won't|not (exit|leave|shut|halt|suspend)|rumou?rs?\b[^.]{0,30}\b(false|untrue|denied)|false rumou?rs?|\bdenies\b|\bdeny\b|デマ|否定|事実無根|関与(していない|なし)|撤退(しない|せず)/i;
 // 定期のメンテナンス（全サービスでも、いつもの事）
