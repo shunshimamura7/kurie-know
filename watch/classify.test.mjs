@@ -56,3 +56,5 @@ assert.equal(classify("2026.10.30 他社の暗号資産流出に係る当社の�
 assert.equal(classify("コインベースの委託先やファミマで情報流出の公表相次ぐ", N("CRYPTO TIMES"))?.sev, 2);
 assert.deepEqual(classify("ビットバンク、MEXCへの送金を制限", N("CoinPost")).to, ["MEXC"]);
 console.log(`classify ok ${yes.length + no.length + 1}`);
+assert.deepEqual(classify("EU、KuCoinとの取引を禁止｜ビットバンクは入出金を制限、バイナンスも16社との取引を停止", N("CRYPTO TIMES")).by, ["bitbank", "Binance（グローバル）"]);
+console.log("by ok");

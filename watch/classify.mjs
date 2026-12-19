@@ -18,7 +18,9 @@ const NEWS_NOT_NOW = /\?|？|予想|可能性|懸念|振り返|解説|とは|な
 
 /** 見出し1本を見る。src は出所（sources.mjs の1行）。返すのは null か { sev, kind, to } */
 export function classify(title, src) {
-  const r = classify0(title, src);
+  const r0 = classify0(title, src);
+  // by＝見出しに出てくる「止めた側」の取引所（報道の「ビットバンクは KuCoin との入出金を制限」の bitbank）
+  const r = r0 && { ...r0, by: exIn(title).filter((n) => n !== src.ex && !(r0.to || []).includes(n)) };
   // 個人情報・メールの流出（お金ではない）は「注意」の札に下げる
   // 案・提案の段階（まだ決まっていない制裁・指定）は「注意」に下げる。決まった時に改めて危ないで出る
   if (r && r.sev >= 3 && /\bpropos(al|ed)\b|提案|案を公表|検討/i.test(String(title)) && !/impos(e|ition)|adopt|final rule|発動|決定/i.test(String(title))) return { ...r, sev: 2 };

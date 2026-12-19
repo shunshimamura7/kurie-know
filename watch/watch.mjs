@@ -122,7 +122,7 @@ const evs = new Map((prev.ev || []).flatMap((e) => {
   if (e.auto === "page") return [[e.key, e]];
   const c = classify(e.title, SRC[e.src]);
   // 本文から拾った相手（toBody）は見出しに名前が無い時だけ使う
-  return c ? [[e.key, { ...e, sev: c.sev, kind: c.kind, to: c.to.length ? c.to : e.toBody || [] }]] : [];
+  return c ? [[e.key, { ...e, sev: c.sev, kind: c.kind, to: c.to.length ? c.to : e.toBody || [], by: c.by }]] : [];
 }));
 const pages = { ...(prev.pages || {}) };
 const mine = SOURCES.filter((s) => WHERE === "all" || s.where === WHERE);
@@ -175,7 +175,7 @@ async function one(src) {
       const key = it.url.replace(/[?#].*$/, "").replace(/\/$/, "");
       const o = evs.get(key);
       if (o) { o.seen = NOW; if (it.date) o.date = it.date; o.title = it.title; continue; }
-      evs.set(key, { key, src: src.id, from: src.ex, kind: c.kind, sev: c.sev, title: it.title, url: it.url, date: it.date, first: NOW, to: c.to, official: src.kind !== "news", base: fresh || undefined, seen: NOW });
+      evs.set(key, { key, src: src.id, from: src.ex, kind: c.kind, sev: c.sev, title: it.title, url: it.url, date: it.date, first: NOW, to: c.to, by: c.by, official: src.kind !== "news", base: fresh || undefined, seen: NOW });
     }
     if (srcOut[src.id]?.at !== NOW) srcOut[src.id] = okSrc(src, { n: items.length, hit, ms: Date.now() - t0 });
   } catch (e) {
