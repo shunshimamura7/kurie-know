@@ -74,3 +74,11 @@ for (const [t, s0, to] of [["株式会社ＤＭＭ Ｂｉｔｃｏｉｎに対�
 assert.deepEqual(classify("Bybit stolen funds traced to OKX", N("Cointelegraph")).to, ["Bybit"]);
 assert.deepEqual(classify("KuCoin banned by EU; Binance cuts off KuCoin", N("Cointelegraph")).to, ["KuCoin"]);
 console.log("review3 ok");
+// 4回目の審査
+for (const [t, s0] of [["Bitget is not leaving Japan, CEO says", N("Cointelegraph")], ["OKX says it was unaffected by the Bybit hack", N("The Block")], ["bitFlyer、流出事件から10年", N("CoinPost")], ["Coincheck hack: 8 years on", N("The Block")],
+  ["Arkham: hackers sent stolen funds to eXch and Bybit", N("The Block")], ["SBI VCトレードへの口座移管完了のお知らせ", J("DMM Bitcoin")], ["Hyperliquid rival Aster gets hacked for $5M", N("The Block")]])
+  assert.ok(!classify(t, s0) || classify(t, s0).sev < 3, "危ないにしないはず：" + t);
+for (const [t, s0] of [["Suspension of Withdrawals for All Users", O("Gate")], ["Temporary Suspension of All Withdrawals", O("MEXC")], ["Announcement on Restricting Services in Japan", O("OKX")], ["Bybit、全サービスを一時停止", N("CoinPost")],
+  ["Notice on Suspension of Services in Japan", O("Bybit")], ["India blocks URLs of Binance, KuCoin, OKX", N("Cointelegraph")], ["暗号資産交換業の廃止に関するお知らせ", J("Zaif")], ["Upbit hit with business suspension by FIU", N("The Block")]])
+  assert.equal(classify(t, s0)?.sev, 3, "危ないで拾うはず：" + t);
+console.log("review4 ok");

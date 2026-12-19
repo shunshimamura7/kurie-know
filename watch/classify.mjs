@@ -4,9 +4,9 @@
 //  sev 0＝出さない（銘柄ごとのメンテナンス・アップグレード・上場・キャンペーン・再開・完了 など）
 import { exIn } from "./ex.mjs";
 
-const J3 = /大規模(な)?障害|取引できず|システム障害|との(取引|送金|入出金|送付)[^。]{0,8}(停止|制限|禁止|中止)|新規(口座開設|登録)[^。]{0,8}(停止|中止)|アプリ[^。]{0,6}削除[^。]{0,20}要請|廃業|(出金|入金|入出金|入出庫|出庫|送付|送金|入出送金|預入|引出|引き出し|送受取|送受金|受取)[^。]{0,14}(停止|制限|中止|停止中|できな|不可|削除|見合わせ|休止|凍結|遅延)|(停止|制限|中止|削除)[^。]{0,6}(出金|入出金|入出庫|送付|送金)|サービス[^。]{0,8}(終了|廃止|停止)|(事業|業務)[^。]{0,6}(終了|撤退|譲渡|停止命令|改善命令)|撤退|閉鎖|破綻|破産|民事再生|会社更生|不正流出|流出|ハッキング|不正アクセス|サイバー攻撃|凍結|制裁|行政処分|業務停止|業務改善|警告|強制決済|移管|日本居住者|日本在住|新規登録[^。]{0,6}停止|取引[^。]{0,4}禁止|取引禁止/;
+const J3 = /(全|すべての|全て)の?サービス[^。]{0,6}(一時)?停止|交換業[^。]{0,4}廃止|大規模(な)?障害|取引できず|システム障害|との(取引|送金|入出金|送付)[^。]{0,8}(停止|制限|禁止|中止)|新規(口座開設|登録)[^。]{0,8}(停止|中止)|アプリ[^。]{0,6}削除[^。]{0,20}要請|廃業|(出金|入金|入出金|入出庫|出庫|送付|送金|入出送金|預入|引出|引き出し|送受取|送受金|受取)[^。]{0,14}(停止|制限|中止|停止中|できな|不可|削除|見合わせ|休止|凍結|遅延)|(停止|制限|中止|削除)[^。]{0,6}(出金|入出金|入出庫|送付|送金)|サービス[^。]{0,8}(終了|廃止|停止)|(事業|業務)[^。]{0,6}(終了|撤退|譲渡|停止命令|改善命令)|撤退|閉鎖|破綻|破産|民事再生|会社更生|不正流出|流出|ハッキング|不正アクセス|サイバー攻撃|凍結|制裁|行政処分|業務停止|業務改善|警告|強制決済|移管|日本居住者|日本在住|新規登録[^。]{0,6}停止|取引[^。]{0,4}禁止|取引禁止/;
 const J2 = /(送付先|宛先|送金先|通知対象)[^。]{0,16}(追加|変更|削除|見直し|制限)|無登録/;
-const E3 = /\boutage\b|\bEU\b[^.]{0,20}(decision|ban)|remov\w* [^.]{0,40}\bapps?\b|block\w* access|\bdetain\w*|\barrest\w* [^.]{0,20}execut|(hot wallet|wallet) incident|\bwarn(s|ed)?\b|unable to withdraw|delay\w* (in )?withdrawals?|halt\w* new (registrations?|sign-?ups?|users)|business improvement order|stop(s|ped)? providing|(hot wallet|security|wallet) incident|all networks|\bblock(s|ed|ing)? (transfers?|withdrawals?|deposits?)|urg\w* [^.]{0,30}withdraw|stop(s|ped)? serving|\bfrozen\b|\bfreez\w*|transactions? with (certain|kucoin|mexc|htx|garantex)|certain (crypto[- ]?asset )?(service providers|platforms|entities)|\bcut(s|ting)? off\b|special measure|money laundering concern|all deposits|security incident|withdrawals?\b[^.]{0,30}\b(suspend|halt|paus|disabl|restrict|freez|delay)|\b(suspend|halt|paus|freez)\w*\b[^.]{0,20}\bwithdrawals?|transfer restrictions?|restrict\w*\b[^.]{0,30}\b(transfers?|users?|services?|access|jurisdiction|region|countr)|\bsanction|\btransaction ban|\bbann?(ed|s)?\b|\bcease\w*|\bshut(s|ting)? ?down|wind(s|ing)?[- ]down|\bexit(s|ing)?\b[^.]{0,20}\b(market|country|japan|eu|europe|uk|us)\b|terminat\w*\b[^.]{0,20}\bservices?|discontinu\w*\b[^.]{0,20}\bservices?|\bhack(ed|ers?)?\b|\bexploit(ed)?\b|security (incident|breach)|\bbreach\b|\bstolen\b|\bdrain(ed)?\b|insolven|bankrupt|chapter 11|\bfrozen\b|\bjapan(ese|-based)? (users|residents)|日本(の|在住の)?(ユーザー|利用者)|廃業\b|\bpolice raid|\barrest/i;
+const E3 = /block\w*[^.]{0,40}\b(websites?|urls?|domains?)\b|suspension of services|\bleav(e|es|ing) (the )?(us|u\.s\.|japan|eu|uk|market)\b|\bsuspension of\b[^.]{0,30}withdraw|withdraw\w*[^.]{0,20}\bsuspension|business suspension|suspend new (customers|users|registrations)|restrict\w* services? in japan|\boutage\b|\bEU\b[^.]{0,20}(decision|ban)|remov\w* [^.]{0,40}\bapps?\b|block\w* access|\bdetain\w*|\barrest\w* [^.]{0,20}execut|(hot wallet|wallet) incident|\bwarn(s|ed)?\b|unable to withdraw|delay\w* (in )?withdrawals?|halt\w* new (registrations?|sign-?ups?|users)|business improvement order|stop(s|ped)? providing|(hot wallet|security|wallet) incident|all networks|\bblock(s|ed|ing)? (transfers?|withdrawals?|deposits?)|urg\w* [^.]{0,30}withdraw|stop(s|ped)? serving|\bfrozen\b|\bfreez\w*|transactions? with (certain|kucoin|mexc|htx|garantex)|certain (crypto[- ]?asset )?(service providers|platforms|entities)|\bcut(s|ting)? off\b|special measure|money laundering concern|all deposits|security incident|withdrawals?\b[^.]{0,30}\b(suspend|halt|paus|disabl|restrict|freez|delay)|\b(suspend|halt|paus|freez)\w*\b[^.]{0,20}\bwithdrawals?|transfer restrictions?|restrict\w*\b[^.]{0,30}\b(transfers?|users?|services?|access|jurisdiction|region|countr)|\bsanction|\btransaction ban|\bbann?(ed|s)?\b|\bcease\w*|\bshut(s|ting)? ?down|wind(s|ing)?[- ]down|\bexit(s|ing)?\b[^.]{0,20}\b(market|country|japan|eu|europe|uk|us)\b|terminat\w*\b[^.]{0,20}\bservices?|discontinu\w*\b[^.]{0,20}\bservices?|\bhack(ed|ers?)?\b|\bexploit(ed)?\b|security (incident|breach)|\bbreach\b|\bstolen\b|\bdrain(ed)?\b|insolven|bankrupt|chapter 11|\bfrozen\b|\bjapan(ese|-based)? (users|residents)|日本(の|在住の)?(ユーザー|利用者)|廃業\b|\bpolice raid|\barrest/i;
 const E2 = /\bwarning\b|\bcaution\b|\bphishing\b|\bimpersonat|\bscam\b|terms of (use|service)|user agreement|\bdesignation|\bcyber-related\b|\bvirtual currency\b|\bcrypto\b/i;
 // 銘柄ごとの小さな停止（ネットワークの更新・メンテナンス）・よい知らせ・お祭りは出さない
 const NOISE = /旧アプリ|アプリ[^。]{0,6}(移行|終了|アップデート)|営業(日|時間|スケジュール)|年末年始|メンテナンス|アップグレード|ハードフォーク|ネットワーク(の)?(更新|移行)|再開|完了|復旧|解除|キャンペーン|プレゼント|上場|取扱開始|取り扱い開始|新規取扱|ステーキング報酬|エアドロップ|maintenance|upgrade|hard ?fork|network|resum|complet|restor|listing|will list|launch|campaign|airdrop|giveaway|reward|competition|promotion|webinar|token sale|spotlight|launchpool|launchpad|megadrop|hodler|\bdelist|will delist|trading pairs?|perpetual|futures will|margin will|convert|earn\b|loan|copy trad|leaderboard|newsletter|weekly|monthly/i;
@@ -19,17 +19,17 @@ const NEWS_NOT_NOW = /\?|？|予想|振り返|解説|とは|なぜ|why|how to|wh
 const NEWS_SOFT = /可能性|懸念|could|might|would|price|価格|相場|analyst/i;
 const STRONG = /hack|exploit|stolen|drain|流出|ハッキング|不正アクセス|破綻|破産|insolven|bankrupt|出金[^。]{0,6}停止|halt\w* withdrawals|withdrawals? (halted|suspended|frozen)|unable to withdraw/i;
 // 統計・年のまとめ・記念日（1つの事件の今の話ではない）
-const STATS = /\btops? \$|\$[\d.,]+ ?(b|m|bn|billion|million)\b[^.]{0,30}\bin 20\d\d|anniversary|years? (later|after|ago)|accounts? for|\bin 20\d\d\b|20\d\d年(の|に|上半期|下半期)|上半期|下半期|年間|統計|過去最高|累計|ランキング|まとめ|総額/i;
+const STATS = /\btops? \$|\$[\d.,]+ ?(b|m|bn|billion|million)\b[^.]{0,30}\bin 20\d\d|anniversary|years? (later|after|ago)|accounts? for|\bin 20\d\d\b|20\d\d年(の|に|上半期|下半期)|上半期|下半期|年間|統計|過去最高|累計|ランキング|まとめ|総額|から\d+年|\d+ years? on|周年/i;
 // 解除・再開・まだ使える（よい知らせ）。ただし「一部停止」「引き続き停止」は残す
-const RELEASE = /(制限|停止|凍結)[^。]{0,10}解除|解除(しました|のお知らせ|について)|再開(しました|のお知らせ|について|へ)|\bresum(e|es|ed|ing)\b|\blift(s|ed|ing)?\b[^.]{0,30}\b(restriction|ban|suspension|freeze)|now supports?|can still|again available|restored/i;
+const RELEASE = /(制限|停止|凍結)[^。]{0,10}解除|解除(しました|のお知らせ|について)|再開(しました|のお知らせ|について|へ)|\bresum(e|es|ed|ing)\b|\blift(s|ed|ing)?\b[^.]{0,30}\b(restriction|ban|suspension|freeze)|now supports?|can still|again available|restored|(移管|移行)[^。]{0,4}完了|completed? (the )?(migration|transfer)/i;
 // 否定（関わっていない・撤退しない・うわさは誤り）
-const NEGATE = /not involved|no involvement|unaffected|will not|won't|not (exit|leave|shut|halt|suspend)|rumou?rs?\b[^.]{0,30}\b(false|untrue|denied)|false rumou?rs?|\bdenies\b|\bdeny\b|デマ|否定|事実無根|関与(していない|なし)|撤退(しない|せず)/i;
+const NEGATE = /\bnot (leaving|exiting|quitting|closing)\b|\bisn'?t (leaving|exiting)\b|not affected|was not (hit|hacked|affected)|wasn'?t (hit|hacked|affected)|影響を受けていない|recover(ed|s)? from|not involved|no involvement|unaffected|will not|won't|not (exit|leave|shut|halt|suspend)|rumou?rs?\b[^.]{0,30}\b(false|untrue|denied)|false rumou?rs?|\bdenies\b|\bdeny\b|デマ|否定|事実無根|関与(していない|なし)|撤退(しない|せず)/i;
 // 定期のメンテナンス（全サービスでも、いつもの事）
 const MAINT = /メンテナンス|maintenance|定期(点検|保守)|system upgrade|システム(更新|移行)/i;
 // 一部の製品だけの終了（NFT・カード・決済・コピー取引など）は取引所の撤退ではない
-const PRODUCT = /\bNFT\b|マーケットプレイス|marketplace|\bcard\b|カード|\bpay\b|launchpad|launchpool|\bearn\b|staking|ステーキング|copy trad|コピートレード|wallet app|ウォレットアプリ|\bAPI\b|アプリ版|web3 wallet|\bP2P\b|サブアカウント|sub-?account/i;
+const PRODUCT = /\bNFT\b|マーケットプレイス|marketplace|\bcard\b|カード|\b(binance|crypto\.com|bybit|okx|kucoin|bitget|mexc) pay\b|\bpay (card|app)\b|launchpad|launchpool|\bearn\b|staking|ステーキング|copy trad|コピートレード|wallet app|ウォレットアプリ|\bAPI\b|アプリ版|web3 wallet|\bP2P\b|サブアカウント|sub-?account/i;
 // 関わっただけの取引所（資金の流れ先・凍結に協力・捜査に協力）
-const PERIPH = /launder\w* (through|via)|traced to|(funds?|assets?) (moved|sent|flowed) (to|through)|freez\w*[^.]{0,40}(linked|tied|connected|related) to|\bhelps?\b|\bassist\w*|\bcooperat\w*|資金洗浄|に送られ|に移され|凍結に協力|捜査に協力|協力して/i;
+const PERIPH = /\bsent\b[^.]{0,30}\b(to|through|via)\b|\bmoved\b[^.]{0,30}\b(to|through|via)\b|launder\w* (through|via)|traced to|(funds?|assets?) (moved|sent|flowed) (to|through)|freez\w*[^.]{0,40}(linked|tied|connected|related) to|\bhelps?\b|\bassist\w*|\bcooperat\w*|資金洗浄|に送られ|に移され|凍結に協力|捜査に協力|協力して/i;
 
 /** 見出し1本を見る。src は出所（sources.mjs の1行）。返すのは null か { sev, kind, to } */
 export function classify(title, src) {
@@ -56,10 +56,13 @@ export function classify(title, src) {
   const bigNow = /制裁|sanction|transaction ban|hack|exploit|stolen|流出|ハッキング|不正アクセス|破綻|破産|insolven|bankrupt|撤退|日本居住者|japan/i.test(t);
   // システムの障害（流出・停止の言葉が無い物）は「注意」
   if (/障害|outage|取引できず/i.test(t) && !STRONG.test(t) && !/出金|送金|withdraw/i.test(t)) r = { ...r, sev: 2, kind: "システム障害" };
+  // 「Hyperliquid rival Aster gets hacked」：rival の前の名前は比べに出ただけ
+  const rv = t.match(/(\S+)\s+rivals?\b/i);
+  if (rv) { const nn = exIn(rv[1]); const to = (r.to || []).filter((n) => !nn.includes(n)); if (!to.length && (r.to || []).length) return null; r = { ...r, to }; }
   // 「注意」の種類（中身の分からない物）は危ないにしない
   if (r.sev >= 3 && r.kind === "注意") r = { ...r, sev: 2 };
   // ほかの取引所の話のついで・キャンペーン（「rivals face sanctions」「joint campaign: restrictions apply」）
-  if (/\b(rivals?|competitors?|other exchanges)\b|campaign|キャンペーン|promotion|\bjoint\b/i.test(t) && !/hack|流出|破綻|bankrupt/i.test(t)) return null;
+  if (/\b(rivals?|competitors?)\b|campaign|キャンペーン|promotion|\bjoint\b/i.test(t) && !/hack|流出|破綻|bankrupt/i.test(t)) return null;
   // 定期のメンテナンスは出さない（制裁・流出・撤退などは別）
   if (MAINT.test(t) && !bigNow) return null;
   // NFT・カードなど一部の製品だけの終了は「注意」
@@ -103,7 +106,7 @@ function classify0(t, src) {
     return { sev: 3, kind: "送金の制限", to: others };
   if (j3 || e3) {
     // 銘柄・チェーンだけの停止（「BTC の入出金停止（アップグレード）」）は出さない。取引所ぜんぶ・制裁・撤退・終了などは出す
-    const big = /\bEU\b[^.]{0,20}(decision|ban)|japan-based|hot wallet|wallet incident|all networks|廃業|制裁|撤退|閉鎖|破綻|破産|流出|ハッキング|不正アクセス|(全|すべての|全て)の?サービス|事業|日本居住者|日本在住|行政処分|業務停止|業務改善|警告|強制決済|(口座|資産)[^。]{0,8}移管|すべて|全て|全銘柄|sanction|ban\b|banned|cease|shut ?down|wind[- ]down|exit|terminat|discontinu|hack|exploit|breach|stolen|insolven|bankrupt|japan|all (deposits|withdrawals|services)|transactions? with|certain (crypto[- ]?asset )?(service providers|platforms|entities)|cut(s|ting)? off|special measure|security incident|jurisdiction|region|countr|transaction ban|transfer restriction/i.test(t);
+    const big = /交換業[^。]{0,4}廃止|suspension of services|suspension of (all )?withdrawals|\bEU\b[^.]{0,20}(decision|ban)|japan-based|hot wallet|wallet incident|all networks|廃業|制裁|撤退|閉鎖|破綻|破産|流出|ハッキング|不正アクセス|(全|すべての|全て)の?サービス|事業|日本居住者|日本在住|行政処分|業務停止|業務改善|警告|強制決済|(口座|資産)[^。]{0,8}移管|すべて|全て|全銘柄|sanction|ban\b|banned|cease|shut ?down|wind[- ]down|exit|terminat|discontinu|hack|exploit|breach|stolen|insolven|bankrupt|japan|all (deposits|withdrawals|services)|transactions? with|certain (crypto[- ]?asset )?(service providers|platforms|entities)|cut(s|ting)? off|special measure|security incident|jurisdiction|region|countr|transaction ban|transfer restriction/i.test(t);
     const own = names.includes(src.ex) || /当社|弊社/.test(t);
     const big2 = big || (own && /サービス[^。]{0,6}(終了|廃止)|移管|事業譲渡/.test(t));
     if (noise && !big2) return null;
@@ -125,9 +128,9 @@ export function kindOf(t) {
   if (/流出|ハッキング|不正アクセス|サイバー攻撃|hack|exploit|breach|stolen|drain|(security|wallet) incident/i.test(t)) return "流出・攻撃";
   if (/transactions? with|certain (crypto|service)|cut(s|ting)? off|との[^。]{0,10}(入出金|送金|送付|取引|送受取|受取|出金|入金|出庫|入庫)/i.test(t)) return "送金の制限";
   if (/破綻|破産|民事再生|会社更生|insolven|bankrupt|chapter 11/i.test(t)) return "破綻";
-  if (/廃業|urg\w* [^.]{0,30}withdraw|出金[^。]{0,4}(お願い|呼びかけ)|halt\w* new (registrations?|sign-?ups?|users)|stop(s|ped)? providing|stop(s|ped)? serving|新規(口座開設|登録)[^。]{0,8}(停止|中止)|撤退|閉鎖|サービス[^。]{0,8}(終了|廃止)|事業[^。]{0,6}(終了|撤退|譲渡)|移管|日本居住者|日本在住|cease|shut ?down|wind[- ]down|exit|terminat|discontinu|japan(ese|-based)? (users|residents)|users? in japan|日本(の|在住の)?(ユーザー|利用者)/i.test(t)) return "撤退・終了";
-  if (/remov\w* [^.]{0,40}\bapps?\b|block\w* access|detain|行政処分|業務停止|業務改善|警告|無登録|warning|\bwarn(s|ed)?\b|business improvement order|アプリ[^。]{0,6}削除|police|arrest/i.test(t)) return "当局の処分・警告";
-  if (/\bfrozen\b|\bfreez\w*|unable to withdraw|delay\w* (in )?withdrawals?|\bblock(s|ed|ing)? (transfers?|withdrawals?|deposits?)|((出金|入金|入出金|入出庫|出庫|送付|送金)[^。]{0,14}(停止|制限|見合わせ|できな|不可|中止))|(withdraw|transfer|deposit)\w*[^.]{0,20}(suspend|halt|paus|restrict)|(suspend|halt|paus|restrict)\w*[^.]{0,20}(withdraw|transfer|deposit)/i.test(t)) return "出金・送金の停止";
+  if (/\bleav(e|es|ing) (the )?(us|u\.s\.|japan|eu|uk|market)\b|suspension of services|廃業|urg\w* [^.]{0,30}withdraw|出金[^。]{0,4}(お願い|呼びかけ)|halt\w* new (registrations?|sign-?ups?|users)|stop(s|ped)? providing|stop(s|ped)? serving|新規(口座開設|登録)[^。]{0,8}(停止|中止)|撤退|閉鎖|サービス[^。]{0,8}(終了|廃止)|事業[^。]{0,6}(終了|撤退|譲渡)|移管|日本居住者|日本在住|cease|shut ?down|wind[- ]down|exit|terminat|discontinu|japan(ese|-based)? (users|residents)|users? in japan|services? in japan|交換業[^。]{0,4}廃止|日本(の|在住の)?(ユーザー|利用者)/i.test(t)) return "撤退・終了";
+  if (/block\w*[^.]{0,40}\b(websites?|urls?|domains?|access)\b|business suspension|suspend new (customers|users)|\borders?\b|remov\w* [^.]{0,40}\bapps?\b|block\w* access|detain|行政処分|業務停止|業務改善|警告|無登録|warning|\bwarn(s|ed)?\b|business improvement order|アプリ[^。]{0,6}削除|police|arrest/i.test(t)) return "当局の処分・警告";
+  if (/(全|すべての|全て)の?サービス[^。]{0,6}(一時)?停止|suspension of|all services|\bfrozen\b|\bfreez\w*|unable to withdraw|delay\w* (in )?withdrawals?|\bblock(s|ed|ing)? (transfers?|withdrawals?|deposits?)|((出金|入金|入出金|入出庫|出庫|送付|送金)[^。]{0,14}(停止|制限|見合わせ|できな|不可|中止))|(withdraw|transfer|deposit)\w*[^.]{0,20}(suspend|halt|paus|restrict)|(suspend|halt|paus|restrict)\w*[^.]{0,20}(withdraw|transfer|deposit)/i.test(t)) return "出金・送金の停止";
   if (/詐欺|なりすまし|偽サイト|フィッシング|phishing|impersonat|scam/i.test(t)) return "詐欺の注意";
   if (/規約|約款|terms/i.test(t)) return "規約の変更";
   return "注意";

@@ -149,6 +149,15 @@ async function one(src) {
         const sig = names.join("|"), low = old.low?.sig === sig ? old.low.cnt + 1 : 1;
         if (low < 3) { pages[src.id] = { ...old, low: { sig, cnt: low } }; srcOut[src.id] = ngSrc(src, `名前が ${names.length} しか読めない（前は ${old.names.length}・同じ結果 ${low}/3 回）`); return; }
         forced = true;
+        // 一度に5つ以上消えた＝ページの作りが変わった読み違いかもしれない。1つずつ「消えた」を危ないで出さず、「大きく変わった（要確認）」を1件だけ出して基準を新しくする
+        const goneAll = old.names.filter((n) => !names.includes(n));
+        if (goneAll.length >= 5) {
+          const d = NOW.slice(0, 10), key = `${src.id}|大きく変わった|${d}`;
+          if (!evs.has(key)) evs.set(key, { key, src: src.id, from: src.ex, kind: "送れる宛先の一覧", sev: 2, title: `${src.ex} の「${src.what}」の名前が一度に ${goneAll.length} 減った（ページの作りが変わった可能性・公式で確かめる）`, url: src.page || src.url.replace(/\/api\/v2\/help_center\/(\w+)\/articles\/(\d+)\.json$/, "/hc/$1/articles/$2"), date: d, first: NOW, to: [], official: true, auto: "page" });
+          pages[src.id] = { names, size, at: NOW, pend: {} };
+          srcOut[src.id] = okSrc(src, { n: names.length, ms: Date.now() - t0, note: "名前が大きく減ったので基準を新しくした" });
+          return;
+        }
       }
       if (old) {
         const gone = old.names.filter((n) => !names.includes(n) && n !== src.ex), added = names.filter((n) => !old.names.includes(n) && n !== src.ex);
