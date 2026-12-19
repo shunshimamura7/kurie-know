@@ -53,7 +53,7 @@ function fromHtml(h, src) {
     let text = strip(m[2]);
     // カードの形（リンクは中身が空で、後ろに「日付｜札｜見出し｜本文」が並ぶ。bitbank のブログ）
     if (!text && src.card) {
-      const segs = h.slice(m.index + m[0].length, m.index + m[0].length + 4000).split(/<a\b/i)[0].split(/<[^>]+>/).map((x) => strip(x)).filter(Boolean);
+      const segs = h.slice(m.index + m[0].length, m.index + m[0].length + 15000).split(new RegExp("<a\\b[^>]*" + src.pick.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&"), "i"))[0].split(/<[^>]+>/).map((x) => strip(x)).filter(Boolean);
       const di = segs.findIndex((x) => /^\d{4}[./-]\d{1,2}[./-]\d{1,2}$/.test(x));
       const t = segs.slice(di + 1).find((x) => x.length >= 8);
       if (di >= 0 && t) text = segs[di] + " " + t;
