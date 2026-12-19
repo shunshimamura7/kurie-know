@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - run: node watch/classify.test.mjs
       - name: 前の結果
         run: curl -fsS https://raw.githubusercontent.com/${{ github.repository }}/watch/watch.json -o prev.json || echo '{}' > prev.json
       - name: 読む

@@ -1,0 +1,35 @@
+// 注意報の見分けの試験（2026-12-19）：node watch/classify.test.mjs
+import assert from "node:assert/strict";
+import { classify } from "./classify.mjs";
+const J = (ex) => ({ ex, kind: "jp" }), O = (ex) => ({ ex, kind: "os" }), G = (ex) => ({ ex, kind: "gov" }), N = (ex) => ({ ex, kind: "news" });
+const yes = [
+  ["【重要】KuCoin との暗号資産の入出金制限について", J("bitbank"), 3, "KuCoin"],
+  ["MEXCとの入出金に関するご注意", J("Zaif"), 3, "MEXC"],
+  ["日本居住者向けサービスの終了について", O("Bybit"), 3],
+  ["Notice on Transfer Restrictions Under EU Sanctions", O("Binance（グローバル）"), 3],
+  ["KuCoin Global Statement on the EU Transaction Ban: We Disagree With the Decision", O("KuCoin"), 3],
+  ["Important Notice: Regarding Transfers from/to MEXC Global Limited and Affiliated Entities", O("KuCoin"), 3, "MEXC"],
+  ["EU、暗号資産取引所クーコインとの取引を禁止──対ロシア制裁第22弾を採択", N("JinaCoin"), 3, "KuCoin"],
+  ["Binance restricts KuCoin transactions following EU sanctions", N("Cointelegraph"), 3, "KuCoin"],
+  ["【一部停止】暗号資産入出金サービス再開およびセキュリティ強化に伴う対応のお知らせ", J("Zaif"), 2],
+  ["22nd package of sanctions: EU extends sanctions for three more years", G("EU 理事会"), 2],
+  ["日本円の出金受付一時停止のお知らせ", J("GMOコイン"), 2],
+];
+const no = [
+  ["ビットコイン（BTC）の送付一時停止のお知らせ（ネットワークアップグレード）", J("GMOコイン")],
+  ["SOL の入出金一時停止について", J("GMOコイン")],
+  ["年末年始の営業スケジュールのお知らせ", J("bitFlyer")],
+  ["Bitget announcement on suspending VELO - Binance Smart Chain deposit service", O("Bitget")],
+  ["Binance Will Delist ABC, DEF on 2026-12-30", O("Binance（グローバル）")],
+  ["Binance Will Cease Support for Deposits and Withdrawals of Tokens on Selected Networks - 2026-12-18", O("Binance（グローバル）")],
+  ["KuCoin Will Suspend Deposits and Withdrawals of MTRG", O("KuCoin")],
+  ["2026.12.18 【重要】 COT・XYMの取扱廃止に関するお知らせ", J("BitTrade")],
+  ["「新アプリ」リリースに伴う、旧アプリサービス終了および移行のお願い（2027年1月27日迄）【再掲】", J("楽天ウォレット")],
+  ["Council approves EU-UK fishing deal for 2027", G("EU 理事会")],
+  ["ビットコイン価格、KuCoin問題で下落か？", N("CoinPost")],
+];
+for (const [t, s, sev, to] of yes) { const c = classify(t, s); assert.ok(c, "拾うはず：" + t); assert.equal(c.sev, sev, t); if (to) assert.ok(c.to.includes(to), t); }
+for (const [t, s] of no) assert.equal(classify(t, s), null, "拾わないはず：" + t);
+// 他社の事件への案内は「注意」
+assert.equal(classify("2026.10.30 他社の暗号資産流出に係る当社の対応について", J("BitTrade"))?.sev, 2);
+console.log(`classify ok ${yes.length + no.length + 1}`);
