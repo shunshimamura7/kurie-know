@@ -149,7 +149,7 @@ async function one(src) {
       hit++;
       const key = it.url.replace(/[?#].*$/, "").replace(/\/$/, "");
       const o = evs.get(key);
-      if (o) { o.seen = NOW; if (!o.date && it.date) o.date = it.date; continue; }
+      if (o) { o.seen = NOW; if (it.date) o.date = it.date; o.title = it.title; continue; }
       evs.set(key, { key, src: src.id, from: src.ex, kind: c.kind, sev: c.sev, title: it.title, url: it.url, date: it.date, first: NOW, to: c.to, official: src.kind !== "news", base: firstRun || undefined, seen: NOW });
     }
     srcOut[src.id] = { id: src.id, name: src.ex, kind: src.kind, ok: items.length > 0, n: items.length, hit, ms: Date.now() - t0, at: NOW, ...(items.length ? {} : { err: "見出しが0件（形が変わった可能性）" }) };
