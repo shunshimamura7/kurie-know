@@ -1,0 +1,49 @@
+# 取引所の注意報（2026-12-19 分身）：各取引所・国・報道の公式の一覧を毎時読み、出金・送金の停止や制限・撤退・制裁・流出の見出しを watch 枝の watch.json へ。
+# Kurie Nova のサイトとクリエが raw.githubusercontent から読む。公開リポジトリなので GitHub の機械は無料。日本の外から読めない出所は Kurie Nova の PC の実行機が読む
+name: watch
+on:
+  schedule: [{ cron: "7 * * * *" }]
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-bromph]
+    paths: [watch/**, .github/workflows/watch.yml]
+permissions: { contents: write }
+concurrency: { group: watch, cancel-in-progress: false }
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: 22 }
+      - run: node watch/classify.test.mjs
+      - name: 前の結果
+        # 前の結果が読めない時は書かずに失敗で終える（白紙で上書きして、拾った履歴と宛先の一覧の基準を消さない）。watch 枝がまだ無い最初の回だけ白紙で始める
+        run: |
+          set +e; git ls-remote --exit-code origin watch >/dev/null; rc=$?; set -e
+          if [ $rc -eq 0 ]; then
+            git fetch -q --depth 1 origin watch && git show FETCH_HEAD:watch.json > prev.json && node -e 'const j=JSON.parse(require("fs").readFileSync("prev.json","utf8")); if(!Array.isArray(j.ev)) process.exit(1)'
+          elif [ $rc -eq 2 ]; then echo '{}' > prev.json  # watch 枝がまだ無い最初の回だけ
+          else echo "watch 枝を確かめられない（通信）"; exit 1; fi
+      - name: 読む
+        run: node watch/watch.mjs --where=gh --prev=prev.json --out=watch.json | tee r.txt
+      - name: watch 枝へ（履歴を残さない1つのコミット）
+        if: github.ref == 'refs/heads/main' # 作業枝の試しでは本番の watch 枝を書き換えない
+        run: |
+          mkdir o && cp watch.json o/ && cd o
+          git init -q -b watch
+          git config user.name "kurie-know-bot"; git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -qm "注意報 $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" watch
+          { echo '```'; cat ../r.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
+      - name: 止まらないように（公開リポジトリは60日動きが無いと定時の実行が止まる）
+        # main の最後のコミットが40日より前なら、watch/keepalive.txt に日付を書いて main へ（月に1回あるかどうか）
+        if: github.ref == 'refs/heads/main'
+        run: |
+          last=$(git log -1 --format=%ct); now=$(date +%s)
+          if [ $(( (now - last) / 86400 )) -lt 40 ]; then echo "最近の動きあり"; exit 0; fi
+          date -u +%F > watch/keepalive.txt
+          git config user.name "kurie-know-bot"; git config user.email "actions@users.noreply.github.com"
+          git add watch/keepalive.txt && git commit -qm "注意報：止まらないための印 $(date -u +%F)"
+          for i in 1 2 3; do git push origin HEAD:main && exit 0; sleep $((i*5)); git pull --rebase -q origin main || exit 1; done; exit 1
