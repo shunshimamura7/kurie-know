@@ -23,7 +23,7 @@ export const SOURCES = [
   { id: "rakuten-dest", ex: "楽天ウォレット", kind: "jp", where: "pc", type: "page", url: "https://www.rakuten-wallet.co.jp/start/transfer.html", what: "送れる宛先" },
   // ── 海外の取引所（公式のお知らせの API）
   { id: "kucoin", ex: "KuCoin", kind: "os", where: "gh", type: "json", url: "https://www.kucoin.com/_api/cms/articles?page=1&pageSize=30&lang=en_US", base: "https://www.kucoin.com/announcement" },
-  { id: "binance", ex: "Binance（グローバル）", kind: "os", where: "gh", type: "json", url: "https://www.binance.com/bapi/composite/v1/public/cms/article/list/query?type=1&pageNo=1&pageSize=20", base: "https://www.binance.com/en/support/announcement/detail/" },
+  { id: "binance", ex: "Binance（グローバル）", kind: "os", where: "gh", type: "json", url: "https://www.binance.com/bapi/composite/v1/public/cms/article/list/query?type=1&pageNo=1&pageSize=20", base: "https://www.binance.com/en/support/announcement/detail/", detail: "https://www.binance.com/bapi/composite/v1/public/cms/article/detail/query?articleCode=" },
   { id: "okx", ex: "OKX", kind: "os", where: "gh", type: "json", url: "https://www.okx.com/api/v5/support/announcements" },
   { id: "bitget", ex: "Bitget", kind: "os", where: "gh", type: "json", url: "https://api.bitget.com/api/v2/public/annoucements?language=en_US" },
   { id: "bybit", ex: "Bybit", kind: "os", where: "pc", type: "json", url: "https://api.bybit.com/v5/announcements/index?locale=en-US&limit=30" },

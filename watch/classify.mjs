@@ -20,6 +20,8 @@ const NEWS_NOT_NOW = /\?|？|予想|可能性|懸念|振り返|解説|とは|な
 export function classify(title, src) {
   const r = classify0(title, src);
   // 個人情報・メールの流出（お金ではない）は「注意」の札に下げる
+  // 案・提案の段階（まだ決まっていない制裁・指定）は「注意」に下げる。決まった時に改めて危ないで出る
+  if (r && r.sev >= 3 && /\bpropos(al|ed)\b|提案|案を公表|検討/i.test(String(title)) && !/impos(e|ition)|adopt|final rule|発動|決定/i.test(String(title))) return { ...r, sev: 2 };
   if (r && r.kind === "流出・攻撃" && /個人情報|顧客情報|メール|委託先|personal (data|information)|customer data|vendor|third[- ]party|ファミマ/i.test(String(title))) return { ...r, sev: 2, kind: "情報の流出" };
   return r;
 }

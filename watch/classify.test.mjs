@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { classify } from "./classify.mjs";
 const J = (ex) => ({ ex, kind: "jp" }), O = (ex) => ({ ex, kind: "os" }), G = (ex) => ({ ex, kind: "gov" }), N = (ex) => ({ ex, kind: "news" });
 const yes = [
+  ["KuCoin Global Statement on the Proposed EU Transaction Ban", O("KuCoin"), 2],
+  ["Proposal of Special Measure Regarding Convertible Virtual Currency Mixing, as a Class of Transactions of Primary Money Laundering Concern", G("米財務省 FinCEN"), 2],
+  ["Imposition of Special Measure Prohibiting the Transmittal of Funds Involving MEXC Global", G("米財務省 FinCEN"), 3, "MEXC"],
   ["【重要】KuCoin との暗号資産の入出金制限について", J("bitbank"), 3, "KuCoin"],
   ["MEXCとの入出金に関するご注意", J("Zaif"), 3, "MEXC"],
   ["日本居住者向けサービスの終了について", O("Bybit"), 3],

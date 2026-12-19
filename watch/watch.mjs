@@ -121,7 +121,8 @@ const evs = new Map((prev.ev || []).flatMap((e) => {
   if (!SRC[e.src]) return [];
   if (e.auto === "page") return [[e.key, e]];
   const c = classify(e.title, SRC[e.src]);
-  return c ? [[e.key, { ...e, sev: c.sev, kind: c.kind, to: c.to }]] : [];
+  // 本文から拾った相手（toBody）は見出しに名前が無い時だけ使う
+  return c ? [[e.key, { ...e, sev: c.sev, kind: c.kind, to: c.to.length ? c.to : e.toBody || [] }]] : [];
 }));
 const pages = { ...(prev.pages || {}) };
 const mine = SOURCES.filter((s) => WHERE === "all" || s.where === WHERE);
@@ -182,6 +183,21 @@ async function one(src) {
   }
 }
 for (let i = 0; i < mine.length; i += 6) await Promise.all(mine.slice(i, i + 6).map(one));
+
+// 見出しに相手の名前が無い危ないお知らせ（例：Binance「特定の事業者との取引」）は、本文を1回だけ読んで相手の取引所を拾う
+let dN = 0;
+for (const e of evs.values()) {
+  const src = SRC[e.src];
+  if (!src?.detail || !mine.includes(src) || e.sev < 3 || e.to?.length || e.dt || dN >= 4) continue;
+  dN++;
+  try {
+    const code = e.url.replace(/[?#].*$/, "").replace(/\/$/, "").split("/").pop();
+    const txt = (await get(src.detail + encodeURIComponent(code), true)).replace(/<[^>]+>|\\[nrt]/g, " ");
+    e.toBody = exIn(txt).filter((n) => n !== src.ex);
+    e.to = e.toBody;
+    e.dt = NOW;
+  } catch (err) { console.log(`本文を読めない ${e.key}: ${String(err.message || err).slice(0, 80)}`); }
+}
 if (browser) await browser.close();
 
 const cut = Date.now() - KEEP_DAYS * 86400e3;
