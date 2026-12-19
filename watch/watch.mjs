@@ -113,7 +113,8 @@ const prev = (() => { try { return JSON.parse(fs.readFileSync(PREV, "utf8")); } 
 const SRC = Object.fromEntries(SOURCES.map((s) => [s.id, s]));
 // 前に拾った物も今の決まりで見直す（決まりを直したら前の誤りも消える）
 const evs = new Map((prev.ev || []).flatMap((e) => {
-  if (e.auto === "page" || !SRC[e.src]) return [[e.key, e]];
+  if (!SRC[e.src]) return [];
+  if (e.auto === "page") return [[e.key, e]];
   const c = classify(e.title, SRC[e.src]);
   return c ? [[e.key, { ...e, sev: c.sev, kind: c.kind, to: c.to }]] : [];
 }));
