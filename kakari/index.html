@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>分身の係</title>
+<style>
+:root{color-scheme:dark;--bg:#15122b;--cd:#211d3d;--ln:#332e5a;--ink:#eeeaff;--mu:#a9a3c9;--ok:#3ccf8e;--warn:#f5b14b;--bad:#ff5c7a}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:860px;margin:0 auto;padding:14px}h1{font-size:22px;margin:4px 0 2px}.sub{color:var(--mu);font-size:13px}
+.bar{height:5px;background:#2d2950;border-radius:3px;margin:10px 0 14px;overflow:hidden}.bar i{display:block;height:5px;background:linear-gradient(90deg,#f5c84b,#e7559b)}
+.alert{background:#ff5c7a22;border:1px solid var(--bad);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:12px 10px;text-align:center;cursor:pointer;font:inherit;color:inherit;width:100%}
+.card:focus-visible{outline:2px solid #fff}.card.bad{border:2px solid var(--bad);box-shadow:0 0 14px #ff5c7a55}.card.warn{border:2px solid var(--warn)}
+.nm{font-weight:700;font-size:15px;margin:4px 0}.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:10px}
+.chip.ok{background:#1f6f4f;color:#c9ffe4}.chip.warn{background:#a8691b;color:#fff3d6}.chip.bad{background:#b23a3a;color:#fff}
+.now{font-size:12px;color:#cfc9ee;margin-top:6px;min-height:34px}
+.det{background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:12px;margin-top:14px}.det h2{font-size:16px;margin:0 0 8px}
+.row{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--ln);font-size:13px}.row:first-of-type{border-top:0}
+.dot{flex:none;width:11px;height:11px;border-radius:50%;margin-top:5px}.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+.row b{font-weight:700}.row small{color:var(--mu)}.foot{color:#857fae;font-size:12px;margin-top:14px}
+</style></head><body><main>
+<h1>分身の係</h1><div class="sub" id="sub">読み込み中…</div><div class="bar"><i id="pb" style="width:0"></i></div>
+<div id="alert"></div><div class="grid" id="grid"></div><div id="det"></div>
+<p class="foot">毎時、Kurie Nova と DropScope の自動の仕組みを係ごとに見ている（動いたか・中身が抜けていないか）。赤＝サボっている（止まった・空・記録が抜けた）、黄＝気になる。カードを押すと、その係が見ている物が全部出る。費用0（公開リポジトリ kurie-know の GitHub の機械）。</p>
+</main>
+<script>
+{
+const C = {miharu:'#f5c84b',atsumeru:'#5aa9f5',kaku:'#4fd1a5',kotae:'#a98bf5',naosu:'#f59a4b',mitame:'#5fd7e8'};
+const L = {ok:'ちゃんと動いている',warn:'気になる',bad:'サボり中'};
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jst = t => new Date(Date.parse(t) + 9 * 3600e3).toISOString().slice(5, 16).replace('-', '/').replace('T', ' ');
+const dur = t => { const h = (Date.now() - Date.parse(t)) / 3600e3; return h < 1 ? Math.max(1, Math.round(h * 60)) + '分' : h < 48 ? Math.round(h) + '時間' : Math.round(h / 24) + '日'; };
+const bot = c => `<svg width="46" height="46" viewBox="0 0 60 60" aria-hidden="true"><line x1="30" y1="4" x2="30" y2="11" stroke="${c}" stroke-width="2"/><circle cx="30" cy="4" r="3" fill="${c}"/><rect x="9" y="11" width="42" height="32" rx="13" fill="#f2f0fa"/><rect x="5" y="22" width="5" height="10" rx="2" fill="${c}"/><rect x="50" y="22" width="5" height="10" rx="2" fill="${c}"/><rect x="15" y="17" width="30" height="20" rx="9" fill="#262245"/><circle cx="24" cy="26" r="3" fill="${c}"/><circle cx="36" cy="26" r="3" fill="${c}"/><path d="M25 31 Q30 35 35 31" stroke="${c}" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="20" y="45" width="20" height="12" rx="5" fill="#f2f0fa"/><circle cx="30" cy="51" r="2" fill="${c}"/></svg>`;
+let D = null, open = null;
+try { open = localStorage.getItem('kakari-open'); } catch {}
+function draw() {
+  const ks = D.kakari, cs = D.checks, old = (Date.now() - Date.parse(D.at)) / 3600e3;
+  const okN = cs.filter(c => c.st === 'ok').length;
+  document.getElementById('sub').textContent = `最後に見た ${jst(D.at)}（${dur(D.at)}前）・${cs.length}つ中 ${okN}つ OK`;
+  document.getElementById('pb').style.width = Math.round(okN / cs.length * 100) + '%';
+  const badK = ks.filter(k => k.st === 'bad');
+  document.getElementById('alert').innerHTML = old > 3 ? `<div class="alert">見張り自身が ${esc(dur(D.at))} 止まっている（kurie-know の Actions を見る）</div>` : badK.length ? `<div class="alert">サボり中：${badK.map(k => esc(k.name)).join('・')}</div>` : '';
+  document.getElementById('grid').innerHTML = ks.map(k => { const mine = cs.filter(c => c.k === k.id), w = mine.find(c => c.st === 'bad') || mine.find(c => c.st === 'warn');
+    const now = w ? `${esc(w.site)} ${esc(w.name)}：${esc(w.msg)}${w.since ? `（${esc(dur(w.since))}前から）` : ''}` : `${mine.length}つ全部 OK`;
+    return `<button class="card ${k.st === 'ok' ? '' : k.st}" data-k="${esc(k.id)}" aria-expanded="${open === k.id}">${bot(C[k.id] || '#ccc')}<div class="nm" style="color:${C[k.id] || '#fff'}">${esc(k.name)}</div><span class="chip ${k.st}">${L[k.st]}${k.bad + k.warn ? ` ${k.bad + k.warn}` : ''}</span><div class="now">${now}</div></button>`; }).join('');
+  const k = ks.find(x => x.id === open);
+  document.getElementById('det').innerHTML = k ? `<div class="det"><h2 style="color:${C[k.id]}">${esc(k.name)}が見ている物 <small style="color:var(--mu);font-weight:400">${esc(k.job)}</small></h2>${cs.filter(c => c.k === k.id).sort((a, b) => ({bad:0,warn:1,ok:2})[a.st] - ({bad:0,warn:1,ok:2})[b.st]).map(c => `<div class="row"><span class="dot ${c.st}"></span><div><b>${esc(c.site)}</b> ${esc(c.name)}<br><small>${esc(c.msg)}${c.since ? `・${esc(dur(c.since))}前から` : ''}</small></div></div>`).join('')}</div>` : '';
+}
+document.getElementById('grid').addEventListener('click', e => { const b = e.target.closest('.card'); if (!b) return; open = open === b.dataset.k ? null : b.dataset.k; try { localStorage.setItem('kakari-open', open || ''); } catch {} draw(); if (open) document.getElementById('det').scrollIntoView({behavior:'smooth', block:'nearest'}); });
+fetch('kakari.json?t=' + Date.now()).then(r => r.json()).then(j => { D = j; draw(); }).catch(() => { document.getElementById('sub').textContent = '係の記録を読めない'; });
+}
+</script></body></html>
