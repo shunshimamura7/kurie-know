@@ -129,7 +129,8 @@ add("kotae", "KN", "クリエの答えの質（週1・決まった10問）", asy
 
 // ── おさいふ係（12/20）：無料の枠。過去に枠を超えて本番が止まった（12/16 AI の枠・11月 GitHub の機械 2,098分）。8割で黄・このままだと超えそうで赤
 const dayFrac = (t = now) => { const d = new Date(t); return (d.getUTCHours() * 60 + d.getUTCMinutes()) / 1440; };   // AI の枠は UTC 0時（日本 9時）に戻る
-add("osaifu", "KN", "Cloudflare AI の枠（1日1万）", async () => { const w = await getJson(KN + "/api/aiwatch"), j = Number.isFinite(w.probe?.used) ? { used: Math.max(w.probe.used * 2, w.kv?.d === w.day ? w.kv.used : 0), at: null } : w.kv && w.kv.d === w.day ? w.kv : { used: null };   // 今読んだ量×2（Kurie Nova の AI 枠の見張りと同じ見方：GraphQL は実際より少ない） if (j.used == null) return { st: "warn", msg: "使った量を読めない（AI 枠の見張りの鍵）" }; const u = Number(j.used) || 0, f = Math.max(dayFrac(), 1 / 24), proj = u / f;
+// AI の枠：今読んだ量×2（Kurie Nova の AI 枠の見張りと同じ見方：GraphQL は実際より少ない）
+add("osaifu", "KN", "Cloudflare AI の枠（1日1万）", async () => { const w = await getJson(KN + "/api/aiwatch"), j = Number.isFinite(w.probe?.used) ? { used: Math.max(w.probe.used * 2, w.kv?.d === w.day ? w.kv.used : 0), at: null } : w.kv && w.kv.d === w.day ? w.kv : { used: null }; if (j.used == null) return { st: "warn", msg: "使った量を読めない（AI 枠の見張りの鍵）" }; const u = Number(j.used) || 0, f = Math.max(dayFrac(), 1 / 24), proj = u / f;
   const st = u >= 9500 ? "bad" : f > 0.3 && proj > 10000 ? "bad" : u >= 8000 ? "warn" : "ok";
   return { rule: "8,000で黄・9,500か、このままの早さで1日1万を超えそうなら赤（クリエの試験は1日3,000まで）", st, msg: `今日 ${Math.round(u).toLocaleString("en-US")}（${Math.round(u / 100)}%）・このままだと1日 約${Math.round(proj).toLocaleString("en-US")}${j.at ? `・${hTxt(ageH(j.at))}に数えた` : ""}` }; });
 add("osaifu", "KN・DS", "GitHub の機械（非公開は月2,000分）", async () => { const j = await getJson(KN + "/api/quota"); if (!j.month) return { st: "warn", msg: "まだ数えていない（毎時15分に Kurie Nova が数える）" };
