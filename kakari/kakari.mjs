@@ -63,11 +63,10 @@ add("miharu", "KN", "自動の更新の合図（Cloudflare → GitHub）", async
   if (!d.key) return { st: "bad", msg: "合図の鍵が無い" }; if (d.ok === false) return { st: "bad", msg: "合図が断られた" };
   const p = d.problems || []; return p.length ? { st: "bad", msg: `止まっている更新 ${p.length}つ：${p.join("・")}` } : { st: "ok", msg: "止まっている更新なし" }; });
 add("miharu", "KN", "PC の見張り（毎日）", async () => { const j = await getJson(W + "/watch.json"); const f = fresh(j.generated, 30, 48); return { ...f, msg: `${f.msg}・見張れるリンク ${j.count?.watched ?? "?"}本` }; });
-// 12/20 しゅん「やっぱこうなる」：部屋①が「15:30 時点」のまま5時間。線が8時間で黄だったので拾えなかった → 2時間ごとの物は3時間で黄・5時間で赤。
-//   さらに同じ回（lsw-2h）で作る速報より2.5時間以上遅れていたら、その段だけ止まっている＝赤
-add("miharu", "DS", "部屋①の合図の見張り（2時間ごと）", async () => { const [d, l] = await Promise.all([getWin(DS + "/r1v2-live.js"), getWin(DS + "/lsw-data.js").catch(() => ({}))]); const f = fresh(d.at, 3, 5), e = (d.err || []).length;
-  const lag = l.at && d.at ? (Date.parse(l.at) - Date.parse(d.at)) / H : 0;
-  return { rule: f.rule + "・同じ回の速報より2.5時間以上遅れたら赤", st: worst(f.st, e >= 3 ? "warn" : "ok", lag > 2.5 ? "bad" : "ok"), msg: `${f.msg}${lag > 2.5 ? `・同じ回の速報より ${Math.round(lag)}時間 遅れている（この段だけ止まっている）` : ""}${e ? `・読めなかった所 ${e}件（${d.err.slice(0, 3).join("・")}）` : ""}` }; });
+// 部屋①の合図・答え合わせ・③試行中は lsw-2h（2時間ごと）の中で作るが、合図が変わらず前の公開から6時間未満なら書き換えない作り（DropScope lsw-2h.yml）。
+//   → 7時間で黄・9時間で赤（12/20 に「3時間で黄・5時間で赤・同じ回の速報より遅れたら赤」にしたのは誤報だった＝下の GOHOU）
+add("miharu", "DS", "部屋①の合図の見張り（合図が変わった時・6時間ごと）", async () => { const d = await getWin(DS + "/r1v2-live.js"); const f = fresh(d.at, 7, 9), e = (d.err || []).length;
+  return { rule: f.rule + "（合図が変わらなければ6時間ごとに書く作り）", st: worst(f.st, e >= 3 ? "warn" : "ok"), msg: `${f.msg}${e ? `・読めなかった所 ${e}件（${d.err.slice(0, 3).join("・")}）` : ""}` }; });
 
 // 12/20 中身の深い確かめ：値段（ありえない値・抜け・時刻は進むのに同じ値）とニュース（一番新しい記事の古さ・同じ見出しのまま）
 add("atsumeru", "KN", "値段（5分ごと）", async () => { const j = await getJson(KN + "/api/prices"); const f = fresh(j.updatedAt, 20 / 60, 1), cs = j.coins || [];
@@ -89,7 +88,7 @@ for (const [name, p, at, warnM, badM] of [
   const arrs = Object.values(j).filter(Array.isArray); const empty = arrs.length && arrs.every((a) => !a.length);
   return empty ? { st: "bad", msg: f.msg + "・中身が空", rule: f.rule + "・中身が空なら赤" } : f; });
 // ── あつめる係（DS）
-add("atsumeru", "DS", "ロング・ショート速報（2時間ごと）", async () => { const d = await getWin(DS + "/lsw-data.js"); const f = fresh(d.at, 3, 5), r = d.seen ? d.miss / d.seen : 1;
+add("atsumeru", "DS", "ロング・ショート速報（顔ぶれが変わった時・6時間ごと）", async () => { const d = await getWin(DS + "/lsw-data.js"); const f = fresh(d.at, 7, 9), r = d.seen ? d.miss / d.seen : 1;
   return { rule: f.rule + "・読めない銘柄が20%を超えたら黄", st: worst(f.st, r > 0.2 ? "warn" : "ok"), msg: `${f.msg}・読めなかった銘柄 ${d.miss}/${d.seen}` }; });
 add("atsumeru", "DS", "ロック解除の予定（毎日）", async () => { const d = await getWin(DS + "/unlock-data.js"); const f = fresh(d.at, 30, 54);
   return { rule: f.rule, st: worst(f.st, d.miss > 0 ? "warn" : "ok", (d.items || []).length ? "ok" : "warn"), msg: `${f.msg}・14日以内 ${(d.items || []).length}件・読めない ${d.miss}` }; });
@@ -117,9 +116,9 @@ add("kaku", "KN", "姉さんの声（レポートの読み上げ）", async () =
 add("kaku", "DS", "毎晩の数え直し（部屋①の成績）", async () => { const d = await getWin(DS + "/r1v2-stats.js"); return fresh(d.at, 30, 54); });
 
 // ── こたえあわせ係
-add("kotae", "DS", "答え合わせ係（2時間ごと）", async () => { const d = await getWin(DS + "/kotae-data.js"); const f = fresh(d.at, 3, 5), s = d.sum || {}, c = (x) => (x ? x.chui + x.yasumi : 0);
+add("kotae", "DS", "答え合わせ係（合図が変わった時・6時間ごと）", async () => { const d = await getWin(DS + "/kotae-data.js"); const f = fresh(d.at, 7, 9), s = d.sum || {}, c = (x) => (x ? x.chui + x.yasumi : 0);
   return { rule: f.rule, st: worst(f.st, (d.err || []).length ? "warn" : "ok"), msg: `${f.msg}・外れが多い型 ${c(s.r1) + c(s.tr)}つ（数え中 ${(s.r1?.kazoe || 0) + (s.tr?.kazoe || 0)}）` }; });
-add("kotae", "DS", "③試行中の記録（2時間ごと）", async () => { const d = await getWin(DS + "/r1v2-trial.js"); const f = fresh(d.at, 3, 5), e = (d.err || []).length;
+add("kotae", "DS", "③試行中の記録（合図が変わった時・6時間ごと）", async () => { const d = await getWin(DS + "/r1v2-trial.js"); const f = fresh(d.at, 7, 9), e = (d.err || []).length;
   return { rule: f.rule, st: worst(f.st, e >= 3 ? "warn" : "ok"), msg: `${f.msg}・${d.ty.length}通りを記録${e ? `・読めない ${e}件` : ""}` }; });
 add("kotae", "KN", "分析レポートの自己採点", async () => { const j = await getJson(KN + "/tools/market/analysis.json"); return j.selfCheck ? { st: "ok", msg: "レポートに自己採点あり" } : { st: "warn", msg: "レポートに自己採点が無い" }; });
 
@@ -236,7 +235,7 @@ const HEAL = {
   "取引所の注意報（毎時）": { repo: "kurie-know", wf: "watch.yml" }, "知識の帳（クリエの調べ物・週1）": { repo: "kurie-know", wf: "build.yml" },
   "取引所の注意報の日本の分（PC）": { repo: "kurie-nova", wf: "exwatch.yml" },
   "姉さんの声（レポートの読み上げ）": { repo: "kurie-voice", wf: "make.yml" }, "姉さんの声（ニュース・30分ごと）": { repo: "kurie-voice", wf: "news.yml" },
-  "部屋①の合図の見張り（2時間ごと）": DSW("lsw-2h.yml"), "ロング・ショート速報（2時間ごと）": DSW("lsw-2h.yml"), "答え合わせ係（2時間ごと）": DSW("lsw-2h.yml"), "③試行中の記録（2時間ごと）": DSW("lsw-2h.yml"),
+  "部屋①の合図の見張り（合図が変わった時・6時間ごと）": DSW("lsw-2h.yml"), "ロング・ショート速報（顔ぶれが変わった時・6時間ごと）": DSW("lsw-2h.yml"), "答え合わせ係（合図が変わった時・6時間ごと）": DSW("lsw-2h.yml"), "③試行中の記録（合図が変わった時・6時間ごと）": DSW("lsw-2h.yml"),
   "ロック解除の予定（毎日）": DSW("unlock-daily.yml"), "大百科の一覧（毎日）": DSW("alt-daily.yml"), "開発者の数（毎日）": DSW("dev-daily.yml"), "今日の熱量（6時間ごと）": DSW("heat-daily.yml"),
   "仕手っぽい急騰（毎日）": DSW("shite-daily.yml"), "毎晩の数え直し（部屋①の成績）": DSW("r1v2-nightly.yml"), "実際に使われているか（DefiLlama・毎日）": DSW("usage-daily.yml"),
   "部屋の速報の表（毎日）": DSW("cand-stats.yml"), "成績の表（部屋①の上・毎日）": DSW("cand-stats.yml"), "途中の成績（毎日）": DSW("cand-stats.yml"), "最近の成績表（週1）": DSW("hyou-recent-weekly.yml"),
@@ -306,6 +305,12 @@ export async function run(prev = {}, boss = null, ops = {}) {
 // ── 係の成績（12/20 しゅん「部下を鍛え続ける仕組み・俺が見なくても甲子園レベルに」）
 // 日本時間の日ごとに係ごと：赤の時間（h）・見えなかった回（読めない＝見る事すらできていない：miss）・自分で直した（fix）・直せなかった（fail）・すぐ戻った赤（誤報の疑い：flap）
 // 点＝100 − 赤の時間×2 − 見えなかった×3 − 直せなかった×10 − 誤報の疑い×5 ＋ 直した×5（0〜100）。7日の合計で一番低い係を、毎週日曜の朝の見回りが1つ鍛える（train）
+// 誤報の帳：係が出した赤・黄が間違いだった時（作りを知らずに線を引いた等）。その日のその係の「誤報の疑い（flap）」に1つ入れる＝Lv が上がりにくくなる。
+//   朝の見回りは workflow の入力 boss_gohou（"係のid:ひとこと"）でも足せる
+export const GOHOU = [
+  { id: "1220-r1live", day: "2026-12-20", k: "miharu", note: "部屋①の合図を「2時間ごと」と見て赤（本当は合図が変わらなければ6時間ごと）" },
+  { id: "1220-kotae", day: "2026-12-20", k: "kotae", note: "答え合わせ・③試行中を「2時間ごと」と見て黄（同じ理由）" },
+];
 export function score(prev, out, t = now) {
   const sc = { ...(prev.score || {}) }, day = jday(t), dt = prev.at ? Math.min(2, Math.max(0, (t - Date.parse(prev.at)) / H)) : 1;
   const d = (sc[day] = { ...(sc[day] || {}) });
@@ -318,6 +323,10 @@ export function score(prev, out, t = now) {
   }
   for (const y of out.healed) if (y.at === out.at && d[y.k]) d[y.k].fix++;
   for (const [key, h] of Object.entries(out.heals)) { const was = prev.heals?.[key]?.res; if ((h.res === "直らない" || h.res === "起こせない") && was !== h.res) { const k = key.split("|")[0]; if (d[k]) d[k].fail++; } }
+  // 誤報の帳（まだ数えていない分だけ）
+  const done = new Set(prev.gohou || []); out.gohou = [...done];
+  for (const g of [...GOHOU, ...(out.gohouNew || [])]) { if (done.has(g.id)) continue; const dd = (sc[g.day] = { ...(sc[g.day] || {}) }); dd[g.k] = { h: 0, miss: 0, fix: 0, fail: 0, flap: 0, ...(dd[g.k] || {}) }; dd[g.k].flap++; out.gohou.push(g.id); done.add(g.id); }
+  delete out.gohouNew;
   for (const k of Object.keys(sc).sort().slice(0, -14)) delete sc[k];
   return sc;
 }
@@ -364,6 +373,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     c.fix = { res: h.res, by: h.by, at: h.at, wf: h.wf };
   }
   // 成績と鍛えた所（毎週日曜の朝の見回りが BOSS_TRAIN に入れる）
+  if (e.BOSS_GOHOU) { const [k, ...n] = String(e.BOSS_GOHOU).split(":"); if (KAKARI.some((x) => x.id === k)) out.gohouNew = [{ id: "boss-" + now, day: jday(now), k, note: n.join(":").slice(0, 120) }]; }
   out.score = score(prev, out); out.week = week(out.score); out.lv = levels(prev, out.score, out.week); out.lvv = 1;
   out.train = [...(prev.train || [])]; if (e.BOSS_TRAIN) out.train.unshift({ at: new Date(now).toISOString(), note: String(e.BOSS_TRAIN).slice(0, 200) }); out.train = out.train.slice(0, 12);
   fs.writeFileSync(arg("out", "kakari.json"), JSON.stringify(out, null, 1));
