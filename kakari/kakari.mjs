@@ -74,7 +74,10 @@ add("kaku", "KN", "分析レポート（4時間ごと）", async () => { const j
   return { st: worst(f.st, j.ai === false ? "warn" : "ok"), msg: `${f.msg}${j.ai === false ? "・AI のひとことが作れていない" : ""}` }; });
 add("kaku", "KN", "ニュースの要約（30分ごと）", async () => { const j = await getJson(KN + "/api/digest"); const f = fresh(j.at, 2, 4), all = [...(j.day || []), ...(j.week || [])], none = all.filter((x) => !x.s).length;
   return { st: worst(f.st, none > 5 ? "bad" : none > 2 ? "warn" : "ok"), msg: `${f.msg}・要約なし ${none}/${all.length}件` }; });
-add("kaku", "KN", "姉さんの声（kurie-voice）", async () => { const j = await getJson("https://api.github.com/repos/shunshimamura7/kurie-voice/commits?per_page=1"); return fresh(j[0]?.commit?.committer?.date, 6, 12); });
+// 姉さんの声は kurie-voice の Pages（report/latest.json の at＝読み上げたレポートの時刻）。今のレポートと同じ回か・遅れは何時間か
+add("kaku", "KN", "姉さんの声（レポートの読み上げ）", async () => { const [v, a] = await Promise.all([getJson("https://shunshimamura7.github.io/kurie-voice/report/latest.json"), getJson(KN + "/tools/market/analysis.json")]);
+  if (v.at === a.at) return { st: "ok", msg: `今のレポートを読み上げ済み（作った ${hTxt(ageH(v.made))}）` };
+  const lag = ageH(a.at); return { st: lag > 3 ? "bad" : lag > 1.5 ? "warn" : "ok", msg: `今のレポートの声がまだ（レポートは ${hTxt(lag)}・声は前の回）` }; });
 add("kaku", "DS", "毎晩の数え直し（部屋①の成績）", async () => { const d = await getWin(DS + "/r1v2-stats.js"); return fresh(d.at, 30, 54); });
 
 // ── こたえあわせ係
@@ -90,7 +93,8 @@ add("naosu", "KN", "毎日の自動の見直し（PC）", async () => { const j 
 // ── みため係（PC の見た目の健康診断：KN の全ページと DropScope の部屋）
 add("mitame", "KN・DS", "見た目の健康診断（PC・毎日）", async () => { const j = await getJson(W + "/look/look.json"); const f = fresh(j.generated, 30, 54), is = j.issues || [];
   const hard = is.filter((i) => /開けない|エラー/.test(i.kind)).length;
-  return { st: worst(f.st, hard ? "bad" : is.some((i) => i.new) ? "warn" : "ok"), msg: `${f.msg}・${j.pages}ページ・気になる所 ${is.length}件（新しい ${is.filter((i) => i.new).length}・開けない/エラー ${hard}）` }; });
+  const hp = [...new Set(is.filter((i) => /開けない|エラー/.test(i.kind)).map((i) => `${i.page}（${i.kind}）`))].slice(0, 4).join("・");
+  return { st: worst(f.st, hard ? "bad" : is.some((i) => i.new) ? "warn" : "ok"), msg: `${f.msg}・${j.pages}ページ・気になる所 ${is.length}件（新しい ${is.filter((i) => i.new).length}・開けない/エラー ${hard}${hp ? "：" + hp : ""}）` }; });
 
 export async function run(prev = {}) {
   const res = await Promise.all(C.map(async (c) => { let r; try { r = await c.run(); } catch (e) { r = { st: "bad", msg: "読めない（" + String(e.message).slice(0, 80) + "）" }; }
