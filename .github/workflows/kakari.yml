@@ -1,0 +1,34 @@
+# 係の見張り（2026-12-20 しゅん「パッとみてサボってる部署1発でわかる仕組み」）：Kurie Nova と DropScope の自動の仕組みを係ごとに毎時数え、
+# kakari 枝（index.html＋kakari.json）へ。係の画面は GitHub Pages（https://shunshimamura7.github.io/kurie-know/）。公開リポジトリなので GitHub の機械は無料。
+# 赤が新しく出た時だけスマホへ（鍵 NTFY_KAKARI＝ntfy の URL があれば）。
+name: kakari
+on:
+  schedule: [{ cron: "37 * * * *" }]
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-l02rc5]
+    paths: [kakari/**, .github/workflows/kakari.yml]
+permissions: { contents: write }
+concurrency: { group: kakari, cancel-in-progress: false }
+jobs:
+  kakari:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: 22 }
+      - run: node kakari/kakari.test.mjs
+      - name: 前の結果（赤が「新しく」出たか・いつから赤かを見るため。無ければ白紙）
+        run: git fetch -q --depth 1 origin kakari && git show FETCH_HEAD:kakari.json > prev.json || echo '{}' > prev.json
+      - name: 数える
+        env: { NTFY_KAKARI: "${{ secrets.NTFY_KAKARI }}" }
+        run: node kakari/kakari.mjs --prev=prev.json --out=kakari.json | tee r.txt
+      - name: kakari 枝へ（履歴を残さない1つのコミット）
+        run: |
+          mkdir o && cp kakari.json kakari/index.html o/ && touch o/.nojekyll && cd o
+          git init -q -b kakari
+          git config user.name "kurie-know-bot"; git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -qm "係の見張り $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" kakari
+          { echo '```'; cat ../r.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
