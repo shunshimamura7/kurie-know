@@ -419,7 +419,7 @@ export function manabi(prev, out, t = now) {
     if (/^読めない/.test(c.msg)) { if (retry[c.key] && c.retried) again(c.k, c.key, `「${c.name}」で読み直しても読めない`); else if (!retry[c.key]) { retry[c.key] = { at: when }; note(c.k, "読めなかった", `「${c.name}」を読めなかった → 次から少し待ってもう1回読む`, c.key); } }
     else if (c.retried && retry[c.key] && !retry[c.key].ok) { retry[c.key].ok = when; note(c.k, "読み直しで読めた", `「${c.name}」は読み直しで読めた（覚えた事が効いた）`, c.key + "|ok"); }
     // ③新しい異常の型
-    if (c.st !== "ok") { const pat = c.key + "|" + norm(c.msg); if (!known[pat]) { known[pat] = { k: c.k, first: when, n: 1 }; if (!/^読めない/.test(c.msg) && (p?.st === "ok" || !p || norm(p.msg) !== norm(c.msg)) note(c.k, "新しい異常の型", `「${c.name}」で初めての形：${String(c.msg).slice(0, 60)}`, pat)); } else known[pat] = { ...known[pat], n: (known[pat].n || 0) + (p?.st === "ok" ? 1 : 0), last: when }; }
+    if (c.st !== "ok") { const pat = c.key + "|" + norm(c.msg); if (!known[pat]) { known[pat] = { k: c.k, first: when, n: 1 }; if (!/^読めない/.test(c.msg) && (p?.st === "ok" || !p || norm(p.msg) !== norm(c.msg))) note(c.k, "新しい異常の型", `「${c.name}」で初めての形：${String(c.msg).slice(0, 60)}`, pat); } else known[pat] = { ...known[pat], n: (known[pat].n || 0) + (p?.st === "ok" ? 1 : 0), last: when }; }
   }
   // ④自分で直した → 直し方
   for (const y of out.healed) if (y.at === out.at) note(y.k, "直し方", `「${y.name}」が止まったら ${y.wf} を起こせば直る（${y.took}で戻った）`, y.key + "|heal");
