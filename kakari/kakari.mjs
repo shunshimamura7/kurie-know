@@ -24,7 +24,7 @@ const ageH = (t) => { const x = typeof t === "number" ? t : Date.parse(t); retur
 const hTxt = (h) => (h < 1 ? `${Math.round(h * 60)}分前` : h < 48 ? `${Math.round(h)}時間前` : `${Math.round(h / 24)}日前`);
 // 古さの判定：warn 時間を過ぎたら黄・bad 時間を過ぎたら赤
 // 日付だけ（"2026-12-19"）は「その日（日本時間）の分」＝その日の終わりから数える（12/20 分身：UTC の 0時と読んで「33時間前」と古く見えていた）
-const rTxt = (warn, bad) => `${hTxt(warn).replace("前", "")}で黄・${hTxt(bad).replace("前", "")}で赤`;
+const hh = (h) => (h < 1 ? `${Math.round(h * 60)}分` : h < 100 ? `${+h.toFixed(1)}時間` : `${Math.round(h / 24)}日`), rTxt = (warn, bad) => `${hh(warn)}で黄・${hh(bad)}で赤`;
 export function fresh(t, warn, bad) {
   const rule = rTxt(warn, bad);
   if (typeof t === "string" && /^\d{4}-\d{2}-\d{2}$/.test(t)) { const x = Math.min(now, Date.parse(t + "T23:59:59+09:00")), h = ageH(x), [, m, d] = t.split("-").map(Number);
