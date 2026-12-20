@@ -1,6 +1,6 @@
 // 係の見張りの決まり（通信なし）
 import assert from "node:assert/strict";
-import { fresh, winOf, KAKARI, settle, score, week, need, lvOf, dayGain, levels, KEYLIKE, ADVICE } from "./kakari.mjs";
+import { fresh, winOf, KAKARI, settle, score, week, need, lvOf, dayGain, levels, bossGain, KEYLIKE, ADVICE } from "./kakari.mjs";
 const t = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 assert.equal(fresh(t(1), 2, 4).st, "ok"); assert.equal(fresh(t(3), 2, 4).st, "warn"); assert.equal(fresh(t(5), 2, 4).st, "bad");
 assert.equal(fresh(null, 2, 4).st, "bad"); assert.equal(fresh(new Date(Date.now() + 3600e3).toISOString(), 2, 4).st, "ok");
@@ -31,9 +31,13 @@ assert.equal(lvOf(0), 1); assert.equal(lvOf(need(99)), 99); assert.ok(need(99) /
 assert.equal(dayGain({ h: 0, miss: 0, flap: 0, fail: 0, fix: 0 }), 40); assert.equal(dayGain({ h: 10, miss: 0, flap: 0, fail: 1, fix: 0 }), 0); assert.equal(dayGain({ h: 0, miss: 0, flap: 0, fail: 0, fix: 1 }), 45);
 { const T = Date.parse("2026-12-21T03:00:00Z"); const sc = { "2026-12-20": Object.fromEntries(KAKARI.map((k) => [k.id, { h: 0, miss: 0, flap: 0, fail: 0, fix: 0 }])), "2026-12-21": {} };
   const l0 = levels({}, {}, [{ id: "kaku", pt: 100 }], Date.parse("2026-12-20T03:00:00Z")); assert.equal(l0.kaku.lv, 8);
-  const l1 = levels({ lv: l0, lvv: 1 }, sc, [], T); assert.equal(l1.kaku.exp, need(8) + 40); assert.ok(l1.kaku.lv > 8 && l1.kaku.up);
-  const l2 = levels({ lv: l1, lvv: 1 }, sc, [], T + 3600e3); assert.equal(l2.kaku.exp, l1.kaku.exp); }
+  const l1 = levels({ lv: l0, lvv: 2 }, sc, [], T); assert.equal(l1.kaku.exp, need(8) + 40); assert.ok(l1.kaku.lv > 8 && l1.kaku.up);
+  const l2 = levels({ lv: l1, lvv: 2 }, sc, [], T + 3600e3); assert.equal(l2.kaku.exp, l1.kaku.exp); }
 // まもり係の形
 assert.ok(KEYLIKE.test("x ghp_" + "a".repeat(36))); assert.ok(!KEYLIKE.test("https://ntfy.sh/app")); assert.ok(KEYLIKE.test("https://ntfy.sh/abcdef123"));
 assert.ok(ADVICE.test("今が買い時です")); assert.ok(!ADVICE.test("買い時かどうかは分かりません。過去の結果は将来を約束しません"));
+// 係長：始めは部下の最高＋3・見回りをしない日は下がる・部下に抜かれたら behind
+{ const l = levels({}, {}, [], Date.parse("2026-12-20T03:00:00Z")); const top = Math.max(...KAKARI.filter((k) => k.id !== "boss").map((k) => l[k.id].lv)); assert.equal(l.boss.lv, top + 3); assert.equal(l.boss.behind, null);
+  assert.ok(bossGain({ h: 0 }, [40, 40]) > 20); assert.ok(bossGain({ h: 5 }, [0]) < 0);
+  const l2 = levels({ lvv: 2, lv: { ...l, kaku: { ...l.kaku, exp: need(50) } } }, {}, [], Date.parse("2026-12-20T04:00:00Z")); assert.equal(l2.boss.behind, 50); }
 console.log("kakari test ok");
