@@ -63,8 +63,11 @@ add("miharu", "KN", "自動の更新の合図（Cloudflare → GitHub）", async
   if (!d.key) return { st: "bad", msg: "合図の鍵が無い" }; if (d.ok === false) return { st: "bad", msg: "合図が断られた" };
   const p = d.problems || []; return p.length ? { st: "bad", msg: `止まっている更新 ${p.length}つ：${p.join("・")}` } : { st: "ok", msg: "止まっている更新なし" }; });
 add("miharu", "KN", "PC の見張り（毎日）", async () => { const j = await getJson(W + "/watch.json"); const f = fresh(j.generated, 30, 48); return { ...f, msg: `${f.msg}・見張れるリンク ${j.count?.watched ?? "?"}本` }; });
-add("miharu", "DS", "部屋①の合図の見張り（2時間ごと）", async () => { const d = await getWin(DS + "/r1v2-live.js"); const f = fresh(d.at, 8, 14), e = (d.err || []).length;
-  return { rule: f.rule, st: worst(f.st, e >= 3 ? "warn" : "ok"), msg: `${f.msg}${e ? `・読めなかった所 ${e}件（${d.err.slice(0, 3).join("・")}）` : ""}` }; });
+// 12/20 しゅん「やっぱこうなる」：部屋①が「15:30 時点」のまま5時間。線が8時間で黄だったので拾えなかった → 2時間ごとの物は3時間で黄・5時間で赤。
+//   さらに同じ回（lsw-2h）で作る速報より2.5時間以上遅れていたら、その段だけ止まっている＝赤
+add("miharu", "DS", "部屋①の合図の見張り（2時間ごと）", async () => { const [d, l] = await Promise.all([getWin(DS + "/r1v2-live.js"), getWin(DS + "/lsw-data.js").catch(() => ({}))]); const f = fresh(d.at, 3, 5), e = (d.err || []).length;
+  const lag = l.at && d.at ? (Date.parse(l.at) - Date.parse(d.at)) / H : 0;
+  return { rule: f.rule + "・同じ回の速報より2.5時間以上遅れたら赤", st: worst(f.st, e >= 3 ? "warn" : "ok", lag > 2.5 ? "bad" : "ok"), msg: `${f.msg}${lag > 2.5 ? `・同じ回の速報より ${Math.round(lag)}時間 遅れている（この段だけ止まっている）` : ""}${e ? `・読めなかった所 ${e}件（${d.err.slice(0, 3).join("・")}）` : ""}` }; });
 
 // 12/20 中身の深い確かめ：値段（ありえない値・抜け・時刻は進むのに同じ値）とニュース（一番新しい記事の古さ・同じ見出しのまま）
 add("atsumeru", "KN", "値段（5分ごと）", async () => { const j = await getJson(KN + "/api/prices"); const f = fresh(j.updatedAt, 20 / 60, 1), cs = j.coins || [];
@@ -86,7 +89,7 @@ for (const [name, p, at, warnM, badM] of [
   const arrs = Object.values(j).filter(Array.isArray); const empty = arrs.length && arrs.every((a) => !a.length);
   return empty ? { st: "bad", msg: f.msg + "・中身が空", rule: f.rule + "・中身が空なら赤" } : f; });
 // ── あつめる係（DS）
-add("atsumeru", "DS", "ロング・ショート速報（2時間ごと）", async () => { const d = await getWin(DS + "/lsw-data.js"); const f = fresh(d.at, 8, 14), r = d.seen ? d.miss / d.seen : 1;
+add("atsumeru", "DS", "ロング・ショート速報（2時間ごと）", async () => { const d = await getWin(DS + "/lsw-data.js"); const f = fresh(d.at, 3, 5), r = d.seen ? d.miss / d.seen : 1;
   return { rule: f.rule + "・読めない銘柄が20%を超えたら黄", st: worst(f.st, r > 0.2 ? "warn" : "ok"), msg: `${f.msg}・読めなかった銘柄 ${d.miss}/${d.seen}` }; });
 add("atsumeru", "DS", "ロック解除の予定（毎日）", async () => { const d = await getWin(DS + "/unlock-data.js"); const f = fresh(d.at, 30, 54);
   return { rule: f.rule, st: worst(f.st, d.miss > 0 ? "warn" : "ok", (d.items || []).length ? "ok" : "warn"), msg: `${f.msg}・14日以内 ${(d.items || []).length}件・読めない ${d.miss}` }; });
@@ -114,9 +117,9 @@ add("kaku", "KN", "姉さんの声（レポートの読み上げ）", async () =
 add("kaku", "DS", "毎晩の数え直し（部屋①の成績）", async () => { const d = await getWin(DS + "/r1v2-stats.js"); return fresh(d.at, 30, 54); });
 
 // ── こたえあわせ係
-add("kotae", "DS", "答え合わせ係（2時間ごと）", async () => { const d = await getWin(DS + "/kotae-data.js"); const f = fresh(d.at, 8, 14), s = d.sum || {}, c = (x) => (x ? x.chui + x.yasumi : 0);
+add("kotae", "DS", "答え合わせ係（2時間ごと）", async () => { const d = await getWin(DS + "/kotae-data.js"); const f = fresh(d.at, 3, 5), s = d.sum || {}, c = (x) => (x ? x.chui + x.yasumi : 0);
   return { rule: f.rule, st: worst(f.st, (d.err || []).length ? "warn" : "ok"), msg: `${f.msg}・外れが多い型 ${c(s.r1) + c(s.tr)}つ（数え中 ${(s.r1?.kazoe || 0) + (s.tr?.kazoe || 0)}）` }; });
-add("kotae", "DS", "③試行中の記録（2時間ごと）", async () => { const d = await getWin(DS + "/r1v2-trial.js"); const f = fresh(d.at, 8, 14), e = (d.err || []).length;
+add("kotae", "DS", "③試行中の記録（2時間ごと）", async () => { const d = await getWin(DS + "/r1v2-trial.js"); const f = fresh(d.at, 3, 5), e = (d.err || []).length;
   return { rule: f.rule, st: worst(f.st, e >= 3 ? "warn" : "ok"), msg: `${f.msg}・${d.ty.length}通りを記録${e ? `・読めない ${e}件` : ""}` }; });
 add("kotae", "KN", "分析レポートの自己採点", async () => { const j = await getJson(KN + "/tools/market/analysis.json"); return j.selfCheck ? { st: "ok", msg: "レポートに自己採点あり" } : { st: "warn", msg: "レポートに自己採点が無い" }; });
 
@@ -165,6 +168,33 @@ for (const [nm, url] of [
   ["GitHub Actions の料金", "https://raw.githubusercontent.com/github/docs/main/content/billing/concepts/product-billing/github-actions.md"],
 ]) add("mamori", "外", `規約・料金：${nm}`, async () => { const t = await getText(url), nums = (t.match(/\$?\d[\d,.]*\s*(%|ms|MB|GB|KB|minutes?|requests?|Neurons|million|per day|\/day)?/g) || []).join(" ");
   return { rule: "文書の数字が変わったら7日 黄（言い回しだけの直しでは鳴らない）", st: "ok", msg: `数字 ${nums.split(" ").length}個を見張り中`, val: nums, watch: 7 * 24 }; });
+
+// ── みため係：bitcat の部屋（room.bitcat88・DropScope の部屋を鍵の向こうに映す）（12/20 しゅん「部下たちもここじゃあないのか」）
+//   部屋のタブが DropScope と同じか（12/20 ④仕手銘柄が部屋だけ消えていた＝room-guard.js が /shite を通さなかった）・部屋の中の時点が DropScope と同じか。
+//   中を見るには部屋の鍵（kurie-know の秘密 ROOM_KEY）が要る。無い時は DropScope 側の並びだけ見て黄
+const ROOM = "https://room.bitcat88.workers.dev";
+const navOf = (html) => [...(/<nav class="site-nav"[\s\S]*?<\/nav>/.exec(html)?.[0] || "").matchAll(/<a href="(\/[^"]*)"[^>]*>[\s\S]*?<span class="ns">([^<]*)<\/span>/g)].map((m) => ({ href: m[1], name: m[2] }));
+async function roomCookie() {
+  if (!process.env.ROOM_KEY) return null;
+  const r = await fetch(ROOM + "/key", { method: "POST", body: new URLSearchParams({ k: process.env.ROOM_KEY }), redirect: "manual", headers: { "user-agent": "kurie-know kakari (GitHub Actions)" }, signal: AbortSignal.timeout(20000) });
+  const c = /room=[^;]+/.exec(r.headers.get("set-cookie") || "")?.[0]; if (!c) throw new Error("部屋に入れない（HTTP " + r.status + "）"); return c;
+}
+let ROOMC; const roomGet = async (p) => { ROOMC ??= roomCookie(); const c = await ROOMC; const r = await fetch(ROOM + p, { headers: { cookie: c, "cache-control": "no-cache", "user-agent": "kurie-know kakari (GitHub Actions)" }, signal: AbortSignal.timeout(25000) }); if (!r.ok) throw new Error("部屋 HTTP " + r.status); return r.text(); };
+add("mitame", "部屋", "部屋のタブが DropScope と同じか", async () => { const ds = navOf(await getText(DS + "/room1"));
+  if (!ds.length) return { st: "warn", msg: "DropScope のタブを読めない（作りが変わった）" };
+  if (!process.env.ROOM_KEY) return { st: "warn", msg: `部屋の鍵（ROOM_KEY）が無く中を見られない・DropScope のタブ ${ds.map((x) => x.name).join("・")}` };
+  const [html, guard] = await Promise.all([roomGet("/room1"), roomGet("/room-guard.js").catch(() => "")]);
+  // 部屋の room-guard.js が画面に出た後に消すタブも数える（OK の決まりをそのまま使う）
+  const okSrc = /const OK = (p => [^;]+);/.exec(guard)?.[1]; let OK = () => true; try { if (okSrc) OK = new Function("return " + okSrc)(); } catch {}
+  const miss = ds.filter((x) => !html.includes(`href="${x.href}"`) || !OK(x.href));
+  return { rule: "DropScope にあって部屋に出ないタブが1つでもあれば赤", st: miss.length ? "bad" : "ok", msg: miss.length ? `部屋に出ないタブ：${miss.map((x) => x.name).join("・")}` : `${ds.length}つのタブが同じ（${ds.map((x) => x.name).join("・")}）` }; });
+add("mitame", "部屋", "部屋の中の時点（DropScope と同じか）", async () => { if (!process.env.ROOM_KEY) return { st: "warn", msg: "部屋の鍵（ROOM_KEY）が無く中を見られない" };
+  const [a, b] = await Promise.all([roomGet("/r1v2-live.js").then(winOf), getWin(DS + "/r1v2-live.js")]); const gap = Math.abs(Date.parse(a.at) - Date.parse(b.at)) / H;
+  return { rule: "部屋の合図の時点が DropScope と1時間以上ちがえば赤", st: gap > 1 ? "bad" : "ok", msg: gap > 1 ? `部屋は ${a.at.slice(11, 16)}Z の分・DropScope は ${b.at.slice(11, 16)}Z の分` : `部屋も DropScope と同じ回（${new Date(Date.parse(a.at) + 9 * H).toISOString().slice(5, 16).replace("-", "/").replace("T", " ")}）` }; });
+// 作りかけの文：部屋の画面（DropScope の /room1〜4・/shite）の元の HTML に、出てはいけない言葉が無いか
+add("mitame", "DS", "部屋の画面の作りかけの文", async () => { const hits = [];
+  for (const p of ["/room1", "/room2", "/room3", "/room4", "/shite"]) { const t = (await getText(DS + p)).replace(/<script[\s\S]*?<\/script>/g, ""); const m = /undefined|NaN|記録を貯め始めたら|\[object Object\]/.exec(t); if (m) hits.push(`${p}「${m[0]}」`); }
+  return { rule: "undefined・NaN・「記録を貯め始めたら」などが1つでもあれば赤", st: hits.length ? "bad" : "ok", msg: hits.length ? hits.join("・") : "5ページに作りかけの文なし" }; });
 
 // ── なおす係
 add("naosu", "KN", "毎日の自動の見直し（PC）", async () => { const j = await getJson(KN + "/auto/status.json"); return fresh(j.at, 30, 54); });
