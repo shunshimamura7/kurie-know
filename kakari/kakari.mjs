@@ -267,7 +267,7 @@ const hash = (v) => { if (v == null || v === "") return null; const s = String(v
 const jday = (t) => new Date(t + 9 * H).toISOString().slice(0, 10);
 
 /** 直しの帳：前の結果（prev）と今の結果（res）と Kurie Nova の記録（opsHeal・opsLast）から、直しに行く物・直った物・直せなかった物を決める（通信なし・試験できる） */
-export function settle(prev, res, opsHeal = {}, opsLast = {}, t = now) {
+export function settle(prev, res, opsHeal = {}, opsLast = {}, t = now, quiet = {}) {
   const heals = { ...(prev.heals || {}) }, healed = [...(prev.healed || [])], tell = [], local = [];
   for (const c of res) {
     const p = (prev.checks || []).find((x) => x.key === c.key), h0 = heals[c.key], hl = c.heal;
@@ -283,7 +283,8 @@ export function settle(prev, res, opsHeal = {}, opsLast = {}, t = now) {
     }
     // 赤
     const isNew = p?.st !== "bad", canHeal = !!(hl && hl.repo && c.stale);
-    if (!canHeal) { if (isNew) tell.push({ c, why: hl?.ops ? "（Kurie Nova の合図が起こし直す）" : "" }); if (h) heals[c.key] = h; continue; }
+    // 学び（誤報の形）：前にすぐ戻った赤を出した項目は、2回続けて赤の時だけ知らせる（c.hold＝1回目は待つ）
+    if (!canHeal) { if (isNew && quiet[c.key]) c.hold = 1; else if (isNew || p?.hold) tell.push({ c, why: (hl?.ops ? "（Kurie Nova の合図が起こし直す）" : "") + (p?.hold ? "（2回続けて赤）" : "") }); if (h) heals[c.key] = h; continue; }
     if (h && h.res === "待ち" && t - Date.parse(h.at) > HEAL_WAIT) { h.res = "直らない"; tell.push({ c, why: `起こし直したが ${hTxt((t - Date.parse(h.at)) / H).replace("前", "")}たっても直らない` }); }
     if (h && h.res === "頼んだ" && t - Date.parse(h.asked) > 2 * H) { h.res = "起こせない"; tell.push({ c, why: "Kurie Nova の cron が起こしに行かなかった" }); }
     const day = jday(t), n = h?.day === day ? h.n || 0 : 0, busy = h && (h.res === "待ち" || h.res === "頼んだ");
@@ -305,7 +306,12 @@ export function settle(prev, res, opsHeal = {}, opsLast = {}, t = now) {
 
 export async function run(prev = {}, boss = null, ops = {}) {
   BOSS = boss || prev.boss || null;
-  const res = await Promise.all(C.map((c) => ALS.run({}, async () => { const ctx = ALS.getStore(); let r; try { r = await c.run(); } catch (e) { r = { st: "bad", msg: "読めない（" + String(e.message).slice(0, 80) + "）" }; }
+  const L = prev.learn || {};
+  const res = await Promise.all(C.map((c) => ALS.run({}, async () => { const ctx = ALS.getStore(); let r; const key0 = `${c.k}|${c.name}`;
+    try { r = await c.run(); } catch (e) {
+      // 学び（読めなかった）：前に読めなかった項目は、少し待ってもう1回読む
+      if (L.retry?.[key0]) { await new Promise((ok) => setTimeout(ok, 4000)); try { r = await c.run(); r.retried = 1; } catch (e2) { e = e2; } }
+      r ||= { st: "bad", msg: "読めない（" + String(e.message).slice(0, 80) + "）" }; }
     const key = `${c.k}|${c.name}`, p = (prev.checks || []).find((x) => x.key === key);
     // 時刻は進んでいるのに中身が同じ（値段が動かない・同じ文）を数える。val は短い指紋だけ残す
     const val = hash(r.val), same = r.watch ? 0 : val && p?.val === val ? (p.valAt !== r.valAt ? (p.same || 0) + 1 : p.same || 0) : 0;
@@ -315,8 +321,8 @@ export async function run(prev = {}, boss = null, ops = {}) {
     let chg = p?.chg || null; if (r.watch && val && p?.val && p.val !== val) chg = new Date(now).toISOString();
     if (r.watch && chg && ageH(chg) < r.watch) { st = worst(st, "warn"); msg = `数字が変わった（${new Date(Date.parse(chg) + 9 * H).toISOString().slice(5, 10).replace("-", "/")}）・中身を確かめる`; }
     const since = st === "ok" ? null : p && p.st !== "ok" && p.since ? p.since : new Date(now).toISOString();   // 黄・赤になった時刻（続いている間は前の時刻）
-    return { key, k: c.k, site: c.site, name: c.name, st, msg, rule: r.rule || c.rule || "", since, ...(val ? { val, valAt: r.valAt ?? null, same } : {}), ...(chg && r.watch ? { chg } : {}), ...(c.heal ? { heal: c.heal } : {}), stale: !!ctx.stale && st === "bad" }; })));
-  const s = settle(prev, res, ops.heal || {}, ops.last || {});
+    return { key, k: c.k, site: c.site, name: c.name, st, msg, rule: r.rule || c.rule || "", since, ...(val ? { val, valAt: r.valAt ?? null, same } : {}), ...(chg && r.watch ? { chg } : {}), ...(c.heal ? { heal: c.heal } : {}), ...(r.retried ? { retried: 1 } : {}), stale: !!ctx.stale && st === "bad" }; })));
+  const s = settle(prev, res, ops.heal || {}, ops.last || {}, now, L.quiet || {});
   for (const c of res) { const h = s.heals[c.key]; if (h) c.fix = { res: h.res, by: h.by, at: h.at || h.asked, wf: h.wf }; delete c.stale; }
   const kakari = KAKARI.map((k) => { const cs = res.filter((r) => r.k === k.id); return { ...k, st: worst(...cs.map((c) => c.st)), n: cs.length, bad: cs.filter((c) => c.st === "bad").length, warn: cs.filter((c) => c.st === "warn").length }; });
   return { out: { v: 2, at: new Date(now).toISOString(), kakari, checks: res, boss: BOSS, heals: s.heals, healed: s.healed }, tell: s.tell, local: s.local };
@@ -364,8 +370,9 @@ export function week(sc, t = now) {
 // 今 赤・黄の係は 3・1 低く始める。Lv の線：Lv L に要る経験値 = 0.75 ×（L−1）²（Lv99 ＝ 7,203 ＝ 毎日完璧でも約半年）。始めは今の点に合わせて低め（100点でも Lv.8）
 export const need = (L) => Math.ceil(0.75 * (L - 1) ** 2);
 export const lvOf = (exp) => { let L = 1; while (L < 99 && exp >= need(L + 1)) L++; return L; };
-export function dayGain(x) { if (!x) return 0; const perfect = !x.h && !x.miss && !x.flap && !x.fail;
-  return Math.max(0, (perfect ? 40 : 30) - Math.ceil(x.h || 0) * 3 - (x.miss || 0) * 5 - (x.flap || 0) * 8 - (x.fail || 0) * 15) + Math.min(10, (x.fix || 0) * 5); }
+// 12/20 しゅん「日々勉強して人間みたいに毎日成長」：覚えた事 1つ +3（9まで）・同じ間違いを2回した −10
+export function dayGain(x) { if (!x) return 0; const perfect = !x.h && !x.miss && !x.flap && !x.fail && !x.rep;
+  return Math.max(0, (perfect ? 40 : 30) - Math.ceil(x.h || 0) * 3 - (x.miss || 0) * 5 - (x.flap || 0) * 8 - (x.fail || 0) * 15 - (x.rep || 0) * 10) + Math.min(10, (x.fix || 0) * 5) + Math.min(9, (x.learn || 0) * 3); }
 // 係長（ぶんしん）は部下より上（12/20 しゅん「部下より高くないといかんだろ」）：始めは部下の最高 Lv＋3。
 //   1日の経験値＝朝の見回りをした 20（しなかった日は −40＝下がる）・赤を直して main に入れた1つ 5（15まで）・日曜に鍛えた 15・誤報を見つけた 5・部下の経験値の合計の1割
 //   部下に抜かれたら behind（画面に「⚠ 部下に抜かれた」）
@@ -390,6 +397,40 @@ export function levels(prev, sc, wk, t = now) {
   return st;
 }
 
+// ── 学びノート（12/20 しゅん「日々勉強して人間みたいに毎日毎日成長する仕組み・部下たちと分身も」）
+// 毎回の結果から係ごとに「覚えた事」を書き、費用0で直せる物はその場で自分の決まりにする：
+//   ①誤報の形（赤がすぐ戻った・誤報の帳に入った）→ その項目は「2回続けて赤の時だけ知らせる」（quiet）
+//   ②読めなかった → 次から「少し待ってもう1回読む」（retry）
+//   ③新しい異常の型（その項目で初めて見た赤・黄の文の形）→ 型を覚える（known）。次に同じ型が出たら「前にも出た」と分かる
+//   ④自分で直した → 「止まったら○○を起こせば直る」を覚える
+// 覚えた後に同じ間違い（同じ項目の誤報・読めない）をもう一度したら rep（Lv が下がる）。朝の見回り（係長）がノートを読み、分身の学びに足す
+const norm = (m) => String(m || "").replace(/[0-9０-９]+([.,:/][0-9]+)*/g, "#").replace(/#[^・]*前/g, "#").slice(0, 60);
+export function manabi(prev, out, t = now) {
+  const L = prev.learn || {}, known = { ...(L.known || {}) }, quiet = { ...(L.quiet || {}) }, retry = { ...(L.retry || {}) }, cnt = { ...(L.cnt || {}) }, rep = { ...(L.rep || {}) };
+  const notes = [...(L.notes || [])], day = jday(t), add = [], when = new Date(t).toISOString();
+  const note = (k, type, text, key) => { if (notes.some((n) => n.day === day && n.key === key && n.type === type)) return; const n = { day, at: when, k, type, text, key }; notes.unshift(n); add.push(n); cnt[k] = (cnt[k] || 0) + 1; };
+  const again = (k, key, what) => { const n = { day, at: when, k, type: "同じ間違い", text: `${what}をもう一度した（覚えた後なのに）`, key }; notes.unshift(n); add.push(n); rep[k] = (rep[k] || 0) + 1; };
+  for (const c of out.checks) {
+    const p = (prev.checks || []).find((y) => y.key === c.key);
+    // ①誤報の形：赤がすぐ戻った（自分で直したのではない）
+    if (p?.st === "bad" && c.st === "ok" && !out.healed.some((y) => y.key === c.key && y.at === out.at) && p.since && t - Date.parse(p.since) < 1.5 * H) {
+      if (quiet[c.key]) again(c.k, c.key, `「${c.name}」ですぐ戻る赤`); else { quiet[c.key] = { at: when, why: "すぐ戻った赤" }; note(c.k, "誤報の形", `「${c.name}」はすぐ戻る赤を出した → 2回続けて赤の時だけ知らせる`, c.key); } }
+    // ②読めなかった
+    if (/^読めない/.test(c.msg)) { if (retry[c.key] && c.retried) again(c.k, c.key, `「${c.name}」で読み直しても読めない`); else if (!retry[c.key]) { retry[c.key] = { at: when }; note(c.k, "読めなかった", `「${c.name}」を読めなかった → 次から少し待ってもう1回読む`, c.key); } }
+    else if (c.retried && retry[c.key] && !retry[c.key].ok) { retry[c.key].ok = when; note(c.k, "読み直しで読めた", `「${c.name}」は読み直しで読めた（覚えた事が効いた）`, c.key + "|ok"); }
+    // ③新しい異常の型
+    if (c.st !== "ok") { const pat = c.key + "|" + norm(c.msg); if (!known[pat]) { known[pat] = { k: c.k, first: when, n: 1 }; if (!/^読めない/.test(c.msg) && (p?.st === "ok" || !p || norm(p.msg) !== norm(c.msg)) note(c.k, "新しい異常の型", `「${c.name}」で初めての形：${String(c.msg).slice(0, 60)}`, pat)); } else known[pat] = { ...known[pat], n: (known[pat].n || 0) + (p?.st === "ok" ? 1 : 0), last: when }; }
+  }
+  // ④自分で直した → 直し方
+  for (const y of out.healed) if (y.at === out.at) note(y.k, "直し方", `「${y.name}」が止まったら ${y.wf} を起こせば直る（${y.took}で戻った）`, y.key + "|heal");
+  // 誤報の帳に入った物（人や係長が見つけた誤報）
+  for (const g of GOHOU.concat(out.gohouLearn || [])) if (!(L.gohouSeen || []).includes(g.id)) note(g.k, "誤報の形", `誤報：${g.note}`, "gohou|" + g.id);
+  // 古い型は60日で忘れる・ノートは200件まで
+  for (const [k, v] of Object.entries(known)) if (t - Date.parse(v.last || v.first) > 60 * 24 * H) delete known[k];
+  const sc = out.score?.[day]; if (sc) for (const n of add) { const x = (sc[n.k] ||= { h: 0, miss: 0, fix: 0, fail: 0, flap: 0 }); if (n.type === "同じ間違い") x.rep = (x.rep || 0) + 1; else x.learn = (x.learn || 0) + 1; }
+  return { known, quiet, retry, cnt, rep, notes: notes.slice(0, 200), gohouSeen: [...new Set([...(L.gohouSeen || []), ...GOHOU.map((g) => g.id), ...(out.gohouLearn || []).map((g) => g.id)])], today: add.length };
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const prev = (() => { try { return JSON.parse(fs.readFileSync(arg("prev", "prev.json"), "utf8")); } catch { return {}; } })();
   const e = process.env, num = (x) => (x === undefined || x === "" ? null : Number(x));
@@ -406,9 +447,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   // 成績と鍛えた所（毎週日曜の朝の見回りが BOSS_TRAIN に入れる）
   if (e.BOSS_GOHOU) { const [k, ...n] = String(e.BOSS_GOHOU).split(":"); if (KAKARI.some((x) => x.id === k)) out.gohouNew = [{ id: "boss-" + now, day: jday(now), k, note: n.join(":").slice(0, 120) }]; }
+  out.gohouLearn = out.gohouNew ? [...out.gohouNew] : [];
   out.score = score(prev, out); out.week = week(out.score); // 係長の1日の働き（朝の見回りの入力）を成績に足す
   { const dd = out.score[jday(now)] ||= {}; const b = (dd.boss = { h: 0, miss: 0, fix: 0, fail: 0, flap: 0, ...(dd.boss || {}) });
     if (boss) b.fixed = (b.fixed || 0) + (boss.fixed || 0); if (e.BOSS_TRAIN) b.train = 1; if (e.BOSS_GOHOU) b.gohou = (b.gohou || 0) + 1; }
+  out.learn = manabi(prev, out); delete out.gohouLearn;   // 学びノート（その日の成績に覚えた数・同じ間違いを入れる＝次の日の Lv に入る）
   out.lv = levels(prev, out.score, out.week); out.lvv = 2;
   out.train = [...(prev.train || [])]; if (e.BOSS_TRAIN) out.train.unshift({ at: new Date(now).toISOString(), note: String(e.BOSS_TRAIN).slice(0, 200) }); out.train = out.train.slice(0, 12);
   fs.writeFileSync(arg("out", "kakari.json"), JSON.stringify(out, null, 1));
