@@ -51,3 +51,19 @@ console.log("kakari test ok");
   const old = journalCheck({ entries: [e("2026-11-10"), e("2026-12-19")], checks: [] }, T); assert.equal(old.st, "bad"); assert.match(old.msg, /遅れ 1/);
   assert.equal(journalCheck({ entries: [e("2026-11-10"), e("2026-12-19")].map((x, i) => x), checks: [{ key: "2026-11-10:s" }] }, T).msg.includes("遅れ"), false); }
 console.log("journal ok");
+
+// 学びノート（12/20）
+{ const { manabi, settle, dayGain } = await import("./kakari.mjs"); const T = Date.parse("2026-12-20T13:00:00Z");
+  const p = { checks: [{ key: "atsumeru|A", k: "atsumeru", name: "A", st: "bad", msg: "x", since: new Date(T - 3600e3).toISOString() }, { key: "kaku|B", k: "kaku", name: "B", st: "ok", msg: "ok" }] };
+  const out = { at: new Date(T).toISOString(), healed: [], checks: [{ key: "atsumeru|A", k: "atsumeru", name: "A", st: "ok", msg: "ok" }, { key: "kaku|B", k: "kaku", name: "B", st: "bad", msg: "読めない（HTTP 500）" }], score: { "2026-12-20": {} } };
+  const L = manabi(p, out, T);
+  assert.ok(L.quiet["atsumeru|A"]); assert.ok(L.retry["kaku|B"]); assert.equal(out.score["2026-12-20"].atsumeru.learn, 1); assert.ok(!L.notes.some((n) => n.type === "新しい異常の型" && n.k === "kaku"));   // 読めない時は「読めなかった」だけ（二重に数えない）
+  // 覚えた後にまたすぐ戻る赤 → 同じ間違い
+  const p2 = { ...p, learn: L }, out2 = { ...out, checks: [out.checks[0], { ...out.checks[1], st: "ok", msg: "ok" }], score: { "2026-12-20": {} } };
+  const L2 = manabi(p2, out2, T + 60e3); assert.equal(L2.rep.atsumeru, 1); assert.equal(out2.score["2026-12-20"].atsumeru.rep, 1);
+  // quiet の項目は1回目の赤では知らせない・2回目で知らせる
+  const c = { key: "kaku|C", k: "kaku", name: "C", st: "bad", msg: "x" };
+  const s1 = settle({ checks: [{ key: "kaku|C", st: "ok" }] }, [c], {}, {}, T, { "kaku|C": {} }); assert.equal(s1.tell.length, 0); assert.equal(c.hold, 1);
+  const s2 = settle({ checks: [{ key: "kaku|C", st: "bad", hold: 1 }] }, [{ ...c, hold: undefined }], {}, {}, T, { "kaku|C": {} }); assert.equal(s2.tell.length, 1);
+  assert.equal(dayGain({ h: 0, learn: 2 }), 46); assert.equal(dayGain({ h: 0, rep: 1, learn: 0 }), 20); }
+console.log("manabi ok");
