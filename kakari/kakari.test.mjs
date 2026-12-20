@@ -57,7 +57,7 @@ console.log("journal ok");
   const p = { checks: [{ key: "atsumeru|A", k: "atsumeru", name: "A", st: "bad", msg: "x", since: new Date(T - 3600e3).toISOString() }, { key: "kaku|B", k: "kaku", name: "B", st: "ok", msg: "ok" }] };
   const out = { at: new Date(T).toISOString(), healed: [], checks: [{ key: "atsumeru|A", k: "atsumeru", name: "A", st: "ok", msg: "ok" }, { key: "kaku|B", k: "kaku", name: "B", st: "bad", msg: "読めない（HTTP 500）" }], score: { "2026-12-20": {} } };
   const L = manabi(p, out, T);
-  assert.ok(L.quiet["atsumeru|A"]); assert.ok(L.retry["kaku|B"]); assert.equal(out.score["2026-12-20"].atsumeru.learn, 1); assert.ok(L.notes.some((n) => n.type === "新しい異常の型" && n.k === "kaku"));
+  assert.ok(L.quiet["atsumeru|A"]); assert.ok(L.retry["kaku|B"]); assert.equal(out.score["2026-12-20"].atsumeru.learn, 1); assert.ok(!L.notes.some((n) => n.type === "新しい異常の型" && n.k === "kaku"));   // 読めない時は「読めなかった」だけ（二重に数えない）
   // 覚えた後にまたすぐ戻る赤 → 同じ間違い
   const p2 = { ...p, learn: L }, out2 = { ...out, checks: [out.checks[0], { ...out.checks[1], st: "ok", msg: "ok" }], score: { "2026-12-20": {} } };
   const L2 = manabi(p2, out2, T + 60e3); assert.equal(L2.rep.atsumeru, 1); assert.equal(out2.score["2026-12-20"].atsumeru.rep, 1);
