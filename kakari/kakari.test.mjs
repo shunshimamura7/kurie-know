@@ -41,3 +41,13 @@ assert.ok(ADVICE.test("今が買い時です")); assert.ok(!ADVICE.test("買い�
   assert.ok(bossGain({ h: 0 }, [40, 40]) > 20); assert.ok(bossGain({ h: 5 }, [0]) < 0);
   const l2 = levels({ lvv: 2, lv: { ...l, kaku: { ...l.kaku, exp: need(50) } } }, {}, [], Date.parse("2026-12-20T04:00:00Z")); assert.equal(l2.boss.behind, 50); }
 console.log("kakari test ok");
+
+// 投資日誌の答え合わせ（12/20）
+{ const { journalCheck } = await import("./kakari.mjs"); const T = Date.parse("2026-12-20T13:00:00Z");
+  const e = (date) => ({ date, views: { s: { days: 30, call: "上", p: 0.6 }, y: { days: 365, call: "上", p: 0.8 } } });
+  const ok = journalCheck({ entries: [e("2026-12-18"), e("2026-12-19")], checks: [] }, T); assert.equal(ok.st, "ok"); assert.match(ok.msg, /12\/19 の分まで 2件・答え合わせ 0\/0・次の期限 1\/17/);
+  assert.equal(journalCheck({ entries: [e("2026-12-16")], checks: [] }, T).st, "bad");
+  assert.equal(journalCheck({ entries: [e("2026-12-17"), e("2026-12-19")], checks: [] }, T).st, "warn");
+  const old = journalCheck({ entries: [e("2026-11-10"), e("2026-12-19")], checks: [] }, T); assert.equal(old.st, "bad"); assert.match(old.msg, /遅れ 1/);
+  assert.equal(journalCheck({ entries: [e("2026-11-10"), e("2026-12-19")].map((x, i) => x), checks: [{ key: "2026-11-10:s" }] }, T).msg.includes("遅れ"), false); }
+console.log("journal ok");

@@ -123,6 +123,21 @@ add("kotae", "DS", "③試行中の記録（合図が変わった時・6時間�
 add("kotae", "KN", "分析レポートの自己採点", async () => { const j = await getJson(KN + "/tools/market/analysis.json"); return j.selfCheck ? { st: "ok", msg: "レポートに自己採点あり" } : { st: "warn", msg: "レポートに自己採点が無い" }; });
 
 // 12/20 しゅん「エリートにしろ」：クリエ（AI アシスタント）の答えの質。Kurie Nova が毎週月曜 5時に決まった10問を本番のクリエに聞き、決まった言葉で採点（AI の採点は使わない＝枠を食わない）
+// 12/20 しゅん「部下はこの人数でいいのか」：分身の投資日誌（KN journal.json）が毎日書かれ、30・90・365日の期限が来た見立てが答え合わせされているか
+export function journalCheck(j, t = now) {
+  const D = 864e5, day = (s) => Date.parse(s + "T00:00:00Z"), ymd = (x) => new Date(x).toISOString().slice(0, 10), md = (s) => `${+s.slice(5, 7)}/${+s.slice(8, 10)}`;
+  const es = j.entries || [], rule = "日誌（前の日の終値の分）が2日抜けたら黄・3日抜けたら赤／期限が来て2日たっても答え合わせが無い見立てがあれば赤";
+  if (!es.length) return { rule, st: "bad", msg: "日誌が1件も無い" };
+  const last = es.at(-1).date, gap = Math.round((day(ymd(t)) - day(last)) / D) - 1;   // 0＝昨日の分まである
+  const have = new Set(es.map((e) => e.date)); let holes = 0; for (let x = day(es[0].date); x <= day(last); x += D) if (!have.has(ymd(x))) holes++;
+  const done = new Set((j.checks || []).map((c) => c.key)); let due = 0, late = 0, next = null;
+  for (const e of es) for (const [k, v] of Object.entries(e.views || {})) { if (!v || v.call === "なし" || typeof v.p !== "number") continue;
+    const dd = day(e.date) + v.days * D; if (dd > t) { if (!next || dd < next) next = dd; continue; }
+    due++; if (!done.has(`${e.date}:${k}`) && t - dd > 2 * D) late++; }
+  const st = worst(gap >= 3 || late ? "bad" : gap >= 2 || holes ? "warn" : "ok"), c = ALS.getStore(); if (c) c.stale = gap >= 3;   // 書かれていない＝止まった（起こし直す）
+  return { rule, st, msg: `${md(last)} の分まで ${es.length}件${holes ? `・抜け ${holes}日` : ""}・答え合わせ ${done.size}/${due}${late ? `（遅れ ${late}）` : ""}${next ? `・次の期限 ${md(ymd(next))}` : ""}` };
+}
+add("kotae", "KN", "分身の投資日誌の答え合わせ（毎日）", async () => journalCheck(await getJson(KN + "/tools/market/journal.json")));
 add("kotae", "KN", "クリエの答えの質（週1・決まった10問）", async () => { const r = await fetch(KN + "/api/askq", { signal: AbortSignal.timeout(25000) }); if (r.status === 404) return { st: "warn", msg: "まだ採点の仕組みが本番に無い" };
   const j = await r.json(); if (!j.at) return { st: "warn", msg: `まだ1回も採点していない（初回 12/21 5時${j.i ? `・${j.i}問目まで` : ""}）` }; const f = fresh(j.at, 8 * 24, 15 * 24), pr = j.n ? j.pass / j.n : 0;
   return { rule: f.rule + "・10問中7問未満で黄・5問未満で赤", st: worst(f.st, pr < 0.5 ? "bad" : pr < 0.7 ? "warn" : "ok"), msg: `${f.msg.replace("最後の更新", "最後の採点")}・${j.pass}/${j.n}問 合格${(j.fails || []).length ? "・落ちた：" + j.fails.slice(0, 3).map((x) => x.q).join("／") : ""}` }; });
@@ -235,7 +250,7 @@ add("kaku", "KN", "姉さんの声（ニュース・30分ごと）", async () =>
 
 // 止まった時の手当て（名前 → 起こす workflow）。DropScope の多くは PC の実行機（止まった PC は DropScope の rescue が GitHub の機械で回し直す）
 const HEAL = {
-  "PC の見張り（毎日）": { ops: "pc-watch.yml" }, "見た目の健康診断（PC・毎日）": { ops: "pc-watch.yml" }, "相場の地図のデータ（毎日）": { ops: "market-data.yml" },
+  "PC の見張り（毎日）": { ops: "pc-watch.yml" }, "見た目の健康診断（PC・毎日）": { ops: "pc-watch.yml" }, "相場の地図のデータ（毎日）": { ops: "market-data.yml" }, "分身の投資日誌の答え合わせ（毎日）": { ops: "market-data.yml" },
   "分析レポート（4時間ごと）": { ops: "market-data.yml#brief" }, "毎日の自動の見直し（PC）": { ops: "auto-update.yml" },
   "取引所の注意報（毎時）": { repo: "kurie-know", wf: "watch.yml" }, "知識の帳（クリエの調べ物・週1）": { repo: "kurie-know", wf: "build.yml" },
   "取引所の注意報の日本の分（PC）": { repo: "kurie-nova", wf: "exwatch.yml" },
