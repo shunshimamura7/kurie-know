@@ -346,16 +346,27 @@ export const need = (L) => Math.ceil(0.75 * (L - 1) ** 2);
 export const lvOf = (exp) => { let L = 1; while (L < 99 && exp >= need(L + 1)) L++; return L; };
 export function dayGain(x) { if (!x) return 0; const perfect = !x.h && !x.miss && !x.flap && !x.fail;
   return Math.max(0, (perfect ? 40 : 30) - Math.ceil(x.h || 0) * 3 - (x.miss || 0) * 5 - (x.flap || 0) * 8 - (x.fail || 0) * 15) + Math.min(10, (x.fix || 0) * 5); }
+// 係長（ぶんしん）は部下より上（12/20 しゅん「部下より高くないといかんだろ」）：始めは部下の最高 Lv＋3。
+//   1日の経験値＝朝の見回りをした 20（しなかった日は −40＝下がる）・赤を直して main に入れた1つ 5（15まで）・日曜に鍛えた 15・誤報を見つけた 5・部下の経験値の合計の1割
+//   部下に抜かれたら behind（画面に「⚠ 部下に抜かれた」）
+export function bossGain(b, subs) { if (!b) return 0; const sum = subs.reduce((s, x) => s + x, 0);
+  return (b.h > 0 ? -40 : 20) + Math.min(15, (b.fixed || 0) * 5) + (b.train ? 15 : 0) + Math.min(10, (b.gohou || 0) * 5) + Math.round(sum * 0.1); }
 export function levels(prev, sc, wk, t = now) {
-  const st = { ...(prev.lvv === 1 ? prev.lv || {} : {}) }, today = jday(t);   // lvv：レベルの決め方の版（変えたら始めからつけ直す）
-  for (const k of KAKARI) {
+  const st = { ...(prev.lvv === 2 ? prev.lv || {} : {}) }, today = jday(t);   // lvv：レベルの決め方の版（変えたら始めからつけ直す）
+  const subs = KAKARI.filter((k) => k.id !== "boss");
+  for (const k of subs) {
     let x = st[k.id] ? { ...st[k.id] } : null;
     if (!x) { const pt = wk.find((w) => w.id === k.id)?.pt ?? 60, cur = prev.kakari?.find((y) => y.id === k.id)?.st, L0 = Math.min(8, Math.max(1, Math.round(pt / 12) - (cur === "bad" ? 3 : cur === "warn" ? 1 : 0))); x = { exp: need(L0), lv: L0, last: jday(t - 24 * H) }; }
     for (const d of Object.keys(sc).sort()) if (d > x.last && d < today) { x.exp += dayGain(sc[d]?.[k.id]); x.last = d; }
-    const L = lvOf(x.exp); if (L > x.lv) x.up = { at: new Date(t).toISOString(), from: x.lv, to: L }; x.lv = L;
-    x.next = L >= 99 ? null : need(L + 1); x.base = need(L);
     st[k.id] = x;
   }
+  const top = Math.max(...subs.map((k) => lvOf(st[k.id].exp)));
+  let b = st.boss ? { ...st.boss } : null;
+  if (!b) { const L0 = Math.min(99, top + 3); b = { exp: need(L0), lv: L0, last: jday(t - 24 * H) }; }
+  for (const d of Object.keys(sc).sort()) if (d > b.last && d < today) { b.exp = Math.max(0, b.exp + bossGain(sc[d]?.boss, subs.map((k) => dayGain(sc[d]?.[k.id])))); b.last = d; }
+  st.boss = b;
+  for (const k of KAKARI) { const x = st[k.id], L = lvOf(x.exp); if (L > x.lv) x.up = { at: new Date(t).toISOString(), from: x.lv, to: L }; x.lv = L; x.next = L >= 99 ? null : need(L + 1); x.base = need(L); }
+  st.boss.behind = top > st.boss.lv ? top : null;
   return st;
 }
 
@@ -375,7 +386,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   // 成績と鍛えた所（毎週日曜の朝の見回りが BOSS_TRAIN に入れる）
   if (e.BOSS_GOHOU) { const [k, ...n] = String(e.BOSS_GOHOU).split(":"); if (KAKARI.some((x) => x.id === k)) out.gohouNew = [{ id: "boss-" + now, day: jday(now), k, note: n.join(":").slice(0, 120) }]; }
-  out.score = score(prev, out); out.week = week(out.score); out.lv = levels(prev, out.score, out.week); out.lvv = 1;
+  out.score = score(prev, out); out.week = week(out.score); // 係長の1日の働き（朝の見回りの入力）を成績に足す
+  { const dd = out.score[jday(now)] ||= {}; const b = (dd.boss = { h: 0, miss: 0, fix: 0, fail: 0, flap: 0, ...(dd.boss || {}) });
+    if (boss) b.fixed = (b.fixed || 0) + (boss.fixed || 0); if (e.BOSS_TRAIN) b.train = 1; if (e.BOSS_GOHOU) b.gohou = (b.gohou || 0) + 1; }
+  out.lv = levels(prev, out.score, out.week); out.lvv = 2;
   out.train = [...(prev.train || [])]; if (e.BOSS_TRAIN) out.train.unshift({ at: new Date(now).toISOString(), note: String(e.BOSS_TRAIN).slice(0, 200) }); out.train = out.train.slice(0, 12);
   fs.writeFileSync(arg("out", "kakari.json"), JSON.stringify(out, null, 1));
   for (const k of out.kakari) console.log(`${{ ok: "🟢", warn: "🟡", bad: "🔴" }[k.st]} ${k.name}：${k.n}つ中 赤${k.bad}・黄${k.warn}`);
