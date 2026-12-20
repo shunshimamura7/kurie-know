@@ -34,7 +34,7 @@ assert.equal(dayGain({ h: 0, miss: 0, flap: 0, fail: 0, fix: 0 }), 40); assert.e
   const l1 = levels({ lv: l0, lvv: 2 }, sc, [], T); assert.equal(l1.kaku.exp, need(8) + 40); assert.ok(l1.kaku.lv > 8 && l1.kaku.up);
   const l2 = levels({ lv: l1, lvv: 2 }, sc, [], T + 3600e3); assert.equal(l2.kaku.exp, l1.kaku.exp); }
 // まもり係の形
-assert.ok(KEYLIKE.test("x ghp_" + "a".repeat(36))); assert.ok(!KEYLIKE.test("https://ntfy.sh/app")); assert.ok(KEYLIKE.test("https://ntfy.sh/abcdef123"));
+assert.ok(KEYLIKE.test("x ghp_" + "a".repeat(36))); assert.ok(!KEYLIKE.test("https://ntfy.sh/app")); assert.ok(KEYLIKE.test("https://ntfy.sh" + "/abcdef123"));
 assert.ok(ADVICE.test("今が買い時です")); assert.ok(!ADVICE.test("買い時かどうかは分かりません。過去の結果は将来を約束しません"));
 // 係長：始めは部下の最高＋3・見回りをしない日は下がる・部下に抜かれたら behind
 { const l = levels({}, {}, [], Date.parse("2026-12-20T03:00:00Z")); const top = Math.max(...KAKARI.filter((k) => k.id !== "boss").map((k) => l[k.id].lv)); assert.equal(l.boss.lv, top + 3); assert.equal(l.boss.behind, null);

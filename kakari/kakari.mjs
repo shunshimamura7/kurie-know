@@ -315,6 +315,7 @@ export async function run(prev = {}, boss = null, ops = {}) {
 export const GOHOU = [
   { id: "1220-r1live", day: "2026-12-20", k: "miharu", note: "部屋①の合図を「2時間ごと」と見て赤（本当は合図が変わらなければ6時間ごと）" },
   { id: "1220-kotae", day: "2026-12-20", k: "kotae", note: "答え合わせ・③試行中を「2時間ごと」と見て黄（同じ理由）" },
+  { id: "1220-mamori", day: "2026-12-20", k: "mamori", note: "見張りの試し（kakari.test.mjs）の作り物の宛先を鍵の漏れと見て赤（本物の宛先ではない）" },
 ];
 export function score(prev, out, t = now) {
   const sc = { ...(prev.score || {}) }, day = jday(t), dt = prev.at ? Math.min(2, Math.max(0, (t - Date.parse(prev.at)) / H)) : 1;
