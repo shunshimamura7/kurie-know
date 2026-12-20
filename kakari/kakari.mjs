@@ -115,7 +115,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const was = new Set((prev.checks || []).filter((c) => c.st === "bad").map((c) => c.key)), fresh_ = out.checks.filter((c) => c.st === "bad" && !was.has(c.key));
   if (fresh_.length && process.env.NTFY_KAKARI) {
     try { const u = new URL(process.env.NTFY_KAKARI);
-      await fetch(u.origin, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: u.pathname.slice(1), title: `係の見張り：赤 ${fresh_.length}つ`, message: fresh_.map((c) => `${KAKARI.find((k) => k.id === c.k).name}｜${c.site} ${c.name}：${c.msg}`).join("\n").slice(0, 1500), priority: 4, click: "https://shunshimamura7.github.io/kurie-know/" }), signal: AbortSignal.timeout(15000) });
+      await fetch(u.origin, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: u.pathname.slice(1), title: `係の見張り：赤 ${fresh_.length}つ`, message: fresh_.map((c) => `${KAKARI.find((k) => k.id === c.k).name}｜${c.site} ${c.name}：${c.msg}`).join("\n").slice(0, 1500), priority: 4, click: "https://kurie-nova.kurie88nova-bitcoin.workers.dev/dev/kakari/" }), signal: AbortSignal.timeout(15000) });
       console.log(`スマホへ：赤 ${fresh_.length}つ`); } catch (e) { console.log("スマホへ送れない", e.message); }
   }
 }

@@ -1,5 +1,5 @@
 # 係の見張り（2026-12-20 しゅん「パッとみてサボってる部署1発でわかる仕組み」）：Kurie Nova と DropScope の自動の仕組みを係ごとに毎時数え、
-# kakari 枝（index.html＋kakari.json）へ。係の画面は GitHub Pages（https://shunshimamura7.github.io/kurie-know/）。公開リポジトリなので GitHub の機械は無料。
+# kakari 枝（kakari.json）へ。係の画面は Kurie Nova の開発者モード /dev/kakari/（鍵つき・/api/dev/kakari がこの kakari.json を読む）。公開リポジトリなので GitHub の機械は無料。
 # 赤が新しく出た時だけスマホへ（鍵 NTFY_KAKARI＝ntfy の URL があれば）。
 name: kakari
 on:
