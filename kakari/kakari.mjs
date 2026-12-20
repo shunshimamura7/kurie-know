@@ -127,7 +127,7 @@ add("kotae", "KN", "クリエの答えの質（週1・決まった10問）", asy
 
 // ── おさいふ係（12/20）：無料の枠。過去に枠を超えて本番が止まった（12/16 AI の枠・11月 GitHub の機械 2,098分）。8割で黄・このままだと超えそうで赤
 const dayFrac = (t = now) => { const d = new Date(t); return (d.getUTCHours() * 60 + d.getUTCMinutes()) / 1440; };   // AI の枠は UTC 0時（日本 9時）に戻る
-add("osaifu", "KN", "Cloudflare AI の枠（1日1万）", async () => { const j = await getJson(KN + "/api/aiwatch"), u = Number(j.used) || 0, f = Math.max(dayFrac(), 1 / 24), proj = u / f;
+add("osaifu", "KN", "Cloudflare AI の枠（1日1万）", async () => { const w = await getJson(KN + "/api/aiwatch"), j = w.kv && w.kv.d === w.day ? w.kv : { used: w.probe?.used, at: null }; if (j.used == null) return { st: "warn", msg: "使った量を読めない（AI 枠の見張りの鍵）" }; const u = Number(j.used) || 0, f = Math.max(dayFrac(), 1 / 24), proj = u / f;
   const st = u >= 9500 ? "bad" : f > 0.3 && proj > 10000 ? "bad" : u >= 8000 ? "warn" : "ok";
   return { rule: "8,000で黄・9,500か、このままの早さで1日1万を超えそうなら赤（クリエの試験は1日3,000まで）", st, msg: `今日 ${Math.round(u).toLocaleString("en-US")}（${Math.round(u / 100)}%）・このままだと1日 約${Math.round(proj).toLocaleString("en-US")}${j.at ? `・${hTxt(ageH(j.at))}に数えた` : ""}` }; });
 add("osaifu", "KN・DS", "GitHub の機械（非公開は月2,000分）", async () => { const j = await getJson(KN + "/api/quota"); if (!j.month) return { st: "warn", msg: "まだ数えていない（毎時15分に Kurie Nova が数える）" };
@@ -138,7 +138,7 @@ add("osaifu", "KN・DS", "GitHub の機械（非公開は月2,000分）", async 
 
 // ── まもり係（12/20）：鍵の漏れ・買え売れの文・規約や料金の変更
 // 鍵らしい文字の形（GitHub・OpenAI 型・AWS・秘密鍵・Slack・Google・ntfy の宛先）。ntfy のトピック名は人に見せない決まり（DropScope 台帳 #34）
-export const KEYLIKE = /(ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{60,}|\bsk-[A-Za-z0-9_-]{32,}|AKIA[0-9A-Z]{16}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|xox[bp]-[A-Za-z0-9-]{20,}|AIza[0-9A-Za-z_-]{35}|ntfy\.sh\/(?!app\b|docs\b)[A-Za-z0-9_-]{6,})/;
+export const KEYLIKE = /(ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{60,}|\bsk-(?:proj-|ant-[a-z0-9]+-)?[A-Za-z0-9]{32,}|AKIA[0-9A-Z]{16}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|xox[bp]-[A-Za-z0-9-]{20,}|AIza[0-9A-Za-z_-]{35}|ntfy\.sh\/(?!app\b|docs\b)[A-Za-z0-9_-]{6,})/;
 const scanText = (txt) => { const m = KEYLIKE.exec(txt); return m ? m[0].slice(0, 8) + "…" : null; };
 add("mamori", "公開リポジトリ", "鍵の漏れ（kurie-know・kurie-voice）", async () => { const hits = [];
   for (const r of ["kurie-know", "kurie-voice"]) { const dir = `/tmp/mamori-${r}`;
@@ -301,16 +301,16 @@ export function week(sc, t = now) {
 // ── レベル（12/20 しゅん「レベル書いてよ 最高レベル99で」）
 // 経験値は日本時間の1日が終わるたびに、その日の成績から入る：ほぼ完璧な日（赤の時間0・見えなかった0・誤報0・直せなかった0）＝40、
 // 赤の時間1時間で −3・見えなかった −5・誤報の疑い −8・直せなかった −15（0より下にはしない）、自分で直した 1回 +5（10まで）
-// Lv の線：Lv L に要る経験値 = 0.75 ×（L−1）²（Lv99 ＝ 7,203 ＝ 毎日完璧でも約半年）。始めは今の点に合わせて低め（100点でも Lv.8）
+// 今 赤・黄の係は 3・1 低く始める。Lv の線：Lv L に要る経験値 = 0.75 ×（L−1）²（Lv99 ＝ 7,203 ＝ 毎日完璧でも約半年）。始めは今の点に合わせて低め（100点でも Lv.8）
 export const need = (L) => Math.ceil(0.75 * (L - 1) ** 2);
 export const lvOf = (exp) => { let L = 1; while (L < 99 && exp >= need(L + 1)) L++; return L; };
 export function dayGain(x) { if (!x) return 0; const perfect = !x.h && !x.miss && !x.flap && !x.fail;
   return Math.max(0, (perfect ? 40 : 30) - Math.ceil(x.h || 0) * 3 - (x.miss || 0) * 5 - (x.flap || 0) * 8 - (x.fail || 0) * 15) + Math.min(10, (x.fix || 0) * 5); }
 export function levels(prev, sc, wk, t = now) {
-  const st = { ...(prev.lv || {}) }, today = jday(t);
+  const st = { ...(prev.lvv === 1 ? prev.lv || {} : {}) }, today = jday(t);   // lvv：レベルの決め方の版（変えたら始めからつけ直す）
   for (const k of KAKARI) {
     let x = st[k.id] ? { ...st[k.id] } : null;
-    if (!x) { const pt = wk.find((w) => w.id === k.id)?.pt ?? 60, L0 = Math.min(8, Math.max(1, Math.round(pt / 12))); x = { exp: need(L0), lv: L0, last: jday(t - 24 * H) }; }
+    if (!x) { const pt = wk.find((w) => w.id === k.id)?.pt ?? 60, cur = prev.kakari?.find((y) => y.id === k.id)?.st, L0 = Math.min(8, Math.max(1, Math.round(pt / 12) - (cur === "bad" ? 3 : cur === "warn" ? 1 : 0))); x = { exp: need(L0), lv: L0, last: jday(t - 24 * H) }; }
     for (const d of Object.keys(sc).sort()) if (d > x.last && d < today) { x.exp += dayGain(sc[d]?.[k.id]); x.last = d; }
     const L = lvOf(x.exp); if (L > x.lv) x.up = { at: new Date(t).toISOString(), from: x.lv, to: L }; x.lv = L;
     x.next = L >= 99 ? null : need(L + 1); x.base = need(L);
@@ -334,7 +334,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     c.fix = { res: h.res, by: h.by, at: h.at, wf: h.wf };
   }
   // 成績と鍛えた所（毎週日曜の朝の見回りが BOSS_TRAIN に入れる）
-  out.score = score(prev, out); out.week = week(out.score); out.lv = levels(prev, out.score, out.week);
+  out.score = score(prev, out); out.week = week(out.score); out.lv = levels(prev, out.score, out.week); out.lvv = 1;
   out.train = [...(prev.train || [])]; if (e.BOSS_TRAIN) out.train.unshift({ at: new Date(now).toISOString(), note: String(e.BOSS_TRAIN).slice(0, 200) }); out.train = out.train.slice(0, 12);
   fs.writeFileSync(arg("out", "kakari.json"), JSON.stringify(out, null, 1));
   for (const k of out.kakari) console.log(`${{ ok: "🟢", warn: "🟡", bad: "🔴" }[k.st]} ${k.name}：${k.n}つ中 赤${k.bad}・黄${k.warn}`);
