@@ -229,17 +229,19 @@ add("mitame", "KN・DS", "見た目の健康診断（PC・毎日）", async () =
   return { rule: f.rule + "・開けない/エラーがあれば赤・新しい気になる所があれば黄", st: worst(f.st, hard ? "bad" : is.some((i) => i.new) ? "warn" : "ok"), msg: `${f.msg}・${j.pages}ページ・気になる所 ${is.length}件（新しい ${is.filter((i) => i.new).length}・開けない/エラー ${hard}${hp ? "：" + hp : ""}）` }; });
 
 // ── とりひき・しらべ・リスク係（12/20）：DropScope の仮のお金の口座（別のスレッドが作る）。口座の記録ができるまでは「準備中」（prep）
-//   読む所：DS の /paper-data.js（window.DSPaper）か forward-data 枝の paper/summary.json。中身：at・bal・pnl（始めからの損益の割合）・dd（最大のへこみ）・n・win・open・stopped・tried・added・err
-async function paper() { for (const u of [DS + "/paper-data.js", "https://raw.githubusercontent.com/shunshimamura7/dropscope/forward-data/paper/summary.json"]) { try { const t = await getText(u); return u.endsWith(".js") ? winOf(t) : JSON.parse(t); } catch {} } return null; }
+//   読む所：DS の /acct.json（鍵なし・lsw-2h で2時間ごと）か main の dist/acct.json。中身：at・st・cash0・bal・pnl（円）・pct・dd（割合）・n・win・open・stopped{n,why,halt}・tried{vars,types,used,best,promoted}・err
+async function paper() { for (const u of [DS + "/acct.json", "https://raw.githubusercontent.com/shunshimamura7/dropscope/main/dist/acct.json"]) { try { const d = JSON.parse(await getText(u)); if (d && d.bal != null) return d; } catch {} } return null; }
 let PAPER; const P = () => (PAPER ??= paper());
 const PREP = { st: "ok", prep: 1, msg: "準備中（仮のお金の口座ができたら数え始める）", rule: "口座の記録ができてから線を引く" };
 const yen = (x) => (x == null ? "—" : `${Math.round(x).toLocaleString("ja-JP")}円`), pc = (x) => (x == null ? "—" : `${x >= 0 ? "+" : ""}${(x * 100).toFixed(1)}%`);
-add("torihiki", "DS", "仮のお金の口座（残高・損益）", async () => { const d = await P(); if (!d) return PREP; const f = fresh(d.at, 26, 50);
-  return { rule: f.rule + "・読めない物があれば黄", st: worst(f.st, (d.err || []).length ? "warn" : "ok"), msg: `${f.msg}・残高 ${yen(d.bal)}（${pc(d.pnl)}）・閉じた ${d.n ?? 0}回中 勝ち ${d.win ?? 0}・持っている ${d.open ?? 0}`, num: d.pnl }; });
-add("risk", "DS", "最大のへこみと止めた回数", async () => { const d = await P(); if (!d) return PREP; const dd = Math.abs(d.dd || 0);
-  return { rule: "最大のへこみ 15%で黄・25%で赤（仮のお金）", st: dd >= 0.25 ? "bad" : dd >= 0.15 ? "warn" : "ok", msg: `最大のへこみ ${(dd * 100).toFixed(1)}%・損の上限で止めた ${Array.isArray(d.stopped) ? d.stopped.length : d.stopped ?? 0}回` }; });
-add("shirabe", "DS", "過去で試した手法と足した型", async () => { const d = await P(); if (!d) return PREP; const f = fresh(d.triedAt || d.at, 8 * 24, 15 * 24);
-  return { rule: f.rule, st: f.st, msg: `試した ${d.tried ?? 0}通り・③に足した ${d.added ?? 0}つ` }; });
+const ratio = (d) => (d.cash0 ? (d.bal - d.cash0) / d.cash0 : null), stSafe = (x) => (x === "bad" || x === "warn" ? x : "ok");
+add("torihiki", "DS", "仮のお金の口座（残高・損益）", async () => { const d = await P(); if (!d) return PREP; const f = fresh(d.at, 7, 9), r = ratio(d), errN = Array.isArray(d.err) ? d.err.length : d.err ? 1 : 0;
+  return { rule: f.rule + "（DS の2時間ごとは最大6時間）・口座の印が黄/赤ならそのまま・読めない物があれば黄", st: worst(f.st, errN ? "warn" : "ok", stSafe(d.st)), msg: `${f.msg}・残高 ${yen(d.bal)}（${pc(r)}）・閉じた ${d.n ?? 0}回中 勝ち ${d.win ?? 0}・持っている ${d.open ?? 0}`, num: r }; });
+add("risk", "DS", "最大のへこみと止めた回数", async () => { const d = await P(); if (!d) return PREP; const dd = Math.abs(d.dd || 0), s = d.stopped || {}, halt = s.halt;
+  const why = Object.entries(s.why || {}).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, v]) => `${k} ${v}`).join("・");
+  return { rule: "最大のへこみ 15%で黄・25%で赤（仮のお金）・全体で止めていれば黄", st: worst(dd >= 0.25 ? "bad" : dd >= 0.15 ? "warn" : "ok", halt ? "warn" : "ok"), msg: `最大のへこみ ${(dd * 100).toFixed(1)}%・見送った ${s.n ?? 0}回${why ? `（${why}）` : ""}${halt ? `・全体で止めている（${halt.why || "理由なし"}）` : ""}` }; });
+add("shirabe", "DS", "過去で試した手法と足した型", async () => { const d = await P(); if (!d) return PREP; const f = fresh(d.at, 7, 9), t = d.tried || {};
+  return { rule: f.rule, st: f.st, msg: `比べている口座 ${t.vars ?? 0}・型 ${t.types ?? 0}・通した ${t.used ?? 0}・本線に上げた ${t.promoted ?? 0}回${t.best ? `・いちばん良い版 ${t.best}` : ""}` }; });
 
 // ── ぶんしん（係長）：毎朝 7:23 の見回り（Claude の予定のタスク）が終わりにこの workflow を boss_* の入力つきで動かす → kakari.json の boss に残る。動かなかった日は赤
 let BOSS = null;
