@@ -1,5 +1,6 @@
 # 係の見張り（2026-12-20 しゅん「パッとみてサボってる部署1発でわかる仕組み」）：Kurie Nova と DropScope の自動の仕組みを係ごとに毎時数え、
-# kakari 枝（kakari.json）へ。係の画面は Kurie Nova の開発者モード /dev/kakari/（鍵つき・/api/dev/kakari がこの kakari.json を読む）。公開リポジトリなので GitHub の機械は無料。
+# kakari 枝（kakari.json）へ。係の画面は Kurie Nova の /kakari/（/api/kakari がこの kakari.json を読む）。公開リポジトリなので GitHub の機械は無料。
+# 12/20 から：止まった kurie-know の仕組みはここで起こし直す（actions: write）。他のリポジトリの分は Kurie Nova の cron が kakari.json の want を見て起こす。
 # 赤が新しく出た時だけスマホへ（鍵 NTFY_KAKARI＝ntfy の URL があれば）。
 name: kakari
 on:
@@ -11,10 +12,12 @@ on:
       boss_fixed: { required: false, default: "" }
       boss_asked: { required: false, default: "" }
       boss_note: { required: false, default: "" }
+      # 毎週日曜の朝の見回りが一番弱い係を鍛えた時：何を足したか（係の画面の「今週鍛えた所」）
+      boss_train: { required: false, default: "" }
   push:
     branches: [claude/project-thread-l02rc5]
     paths: [kakari/**, .github/workflows/kakari.yml]
-permissions: { contents: write }
+permissions: { contents: write, actions: write }
 concurrency: { group: kakari, cancel-in-progress: false }
 jobs:
   kakari:
@@ -28,7 +31,7 @@ jobs:
       - name: 前の結果（赤が「新しく」出たか・いつから赤かを見るため。無ければ白紙）
         run: git fetch -q --depth 1 origin kakari && git show FETCH_HEAD:kakari.json > prev.json || echo '{}' > prev.json
       - name: 数える
-        env: { NTFY_KAKARI: "${{ secrets.NTFY_KAKARI }}", BOSS_RED: "${{ inputs.boss_red }}", BOSS_FIXED: "${{ inputs.boss_fixed }}", BOSS_ASKED: "${{ inputs.boss_asked }}", BOSS_NOTE: "${{ inputs.boss_note }}" }
+        env: { NTFY_KAKARI: "${{ secrets.NTFY_KAKARI }}", BOSS_RED: "${{ inputs.boss_red }}", BOSS_FIXED: "${{ inputs.boss_fixed }}", BOSS_ASKED: "${{ inputs.boss_asked }}", BOSS_NOTE: "${{ inputs.boss_note }}", BOSS_TRAIN: "${{ inputs.boss_train }}", GH_TOKEN: "${{ github.token }}" }
         run: node kakari/kakari.mjs --prev=prev.json --out=kakari.json | tee r.txt
       - name: kakari 枝へ（履歴を残さない1つのコミット）
         run: |
