@@ -11,6 +11,7 @@ const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=
 
 // 係（画面の順）
 export const KAKARI = [
+  { id: "boss", name: "ぶんしん（係長）", job: "係をまとめる・毎朝 7:23 に赤を見回って直す" },
   { id: "miharu", name: "みはる係", job: "止まった所・不具合を探す" },
   { id: "atsumeru", name: "あつめる係", job: "値段・ニュース・注意報・銘柄のデータ" },
   { id: "kaku", name: "かく係", job: "分析レポート・要約・声・数え直し" },
@@ -96,18 +97,45 @@ add("mitame", "KN・DS", "見た目の健康診断（PC・毎日）", async () =
   const hp = [...new Set(is.filter((i) => /開けない|エラー/.test(i.kind)).map((i) => `${i.page}（${i.kind}）`))].slice(0, 4).join("・");
   return { st: worst(f.st, hard ? "bad" : is.some((i) => i.new) ? "warn" : "ok"), msg: `${f.msg}・${j.pages}ページ・気になる所 ${is.length}件（新しい ${is.filter((i) => i.new).length}・開けない/エラー ${hard}${hp ? "：" + hp : ""}）` }; });
 
-export async function run(prev = {}) {
+// ── ぶんしん（係長）：毎朝 7:23 の見回り（Claude の予定のタスク）が終わりにこの workflow を boss_* の入力つきで動かす → kakari.json の boss に残る。動かなかった日は赤
+let BOSS = null;
+add("boss", "分身", "朝の見回り（毎朝 7:23）", async () => { if (!BOSS?.at) return { st: "warn", msg: "まだ1回も見回っていない（初回 12/21 7:23）" }; const f = fresh(BOSS.at, 26, 30);
+  return { ...f, msg: `${f.msg.replace("最後の更新", "最後の見回り")}・赤 ${BOSS.red ?? "?"}件 → 直した ${BOSS.fixed ?? 0}・しゅんに聞いた ${BOSS.asked ?? 0}${BOSS.note ? "・" + String(BOSS.note).slice(0, 80) : ""}` }; });
+
+// ── 12/20 棚卸しで足した物（どの係も見ていなかった）
+add("atsumeru", "KN", "ニュースの帳（クリエが覚えるニュース）", async () => { const j = await getJson(KN + "/api/newsmem"); const f = fresh(j.to || j.at, 40, 64);
+  return { st: worst(f.st, (j.items || 0) < 50 ? "bad" : "ok"), msg: `${f.msg}・${j.days ?? "?"}日分 ${j.items ?? "?"}本` }; });
+add("atsumeru", "KN", "知識の帳（クリエの調べ物・週1）", async () => { const j = await getJson("https://raw.githubusercontent.com/shunshimamura7/kurie-know/data/idx.json"); const f = fresh(j.at, 8 * 24, 15 * 24), n = (j.arts || []).length;
+  return { st: worst(f.st, n < 20 ? "bad" : "ok"), msg: `${f.msg}・${n}項目` }; });
+add("atsumeru", "DS", "部屋の速報の表（毎日）", async () => { const d = await getWin(DS + "/room2-data.js"); const f = fresh(d.at, 40, 64), n = (d.shortTop || []).length;
+  return { st: worst(f.st, n ? "ok" : "warn"), msg: `${f.msg}・ショートの候補 ${n}件` }; });
+add("atsumeru", "DS", "大百科の上位（1日4回）", async () => { const d = await getWin(DS + "/room4-data.js"); const q = d.quick ? d.quick.replace(" ", "T") + ":00+09:00" : d.asof; const f = fresh(q, 10, 26), n = (d.top || []).length + (d.mid || []).length;
+  return { st: worst(f.st, n ? "ok" : "bad"), msg: `${f.msg}・上位と中位 ${n}銘柄` }; });
+add("atsumeru", "DS", "新しい上場の印（毎日）", async () => { const d = await getWin(DS + "/upc-data.js"); const f = fresh(d.at, 40, 64); return { ...f, msg: `${f.msg}・新しい ${(d.fresh || []).length}・前から ${(d.old || []).length}` }; });
+add("atsumeru", "DS", "実際に使われているか（DefiLlama・毎日）", async () => { const d = await getWin(DS + "/usage-data.js"); const f = fresh(d.at, 40, 64), n = Object.keys(d.syms || {}).length;
+  return { st: worst(f.st, n < 100 ? "bad" : "ok"), msg: `${f.msg}・${n}銘柄` }; });
+add("kaku", "DS", "成績の表（部屋①の上・毎日）", async () => { const d = await getWin(DS + "/board-data.js"); const f = fresh(d.at, 40, 64); return { st: worst(f.st, (d.rows || []).length ? "ok" : "bad"), msg: `${f.msg}・${(d.rows || []).length}行` }; });
+add("kaku", "DS", "途中の成績（毎日）", async () => { const d = await getWin(DS + "/cand-stats.js"); return fresh(d.at, 40, 64); });
+add("kaku", "DS", "最近の成績表（週1）", async () => { const d = await getWin(DS + "/hyou-recent.js"); const f = fresh(d.made, 8 * 24, 15 * 24); return { st: worst(f.st, (d.rows || []).length ? "ok" : "bad"), msg: `${f.msg}・${(d.rows || []).length}行` }; });
+add("kaku", "DS", "大百科の過去の検証（月1）", async () => { const d = await getWin(DS + "/r4v2-data.js"); return fresh(d.asof, 35 * 24, 45 * 24); });
+add("kaku", "KN", "姉さんの声（ニュース・30分ごと）", async () => { const j = await getJson("https://shunshimamura7.github.io/kurie-voice/news/index.json"); const n = Object.keys(j.k || {}).length, t = j.at || j.made;
+  const f = t ? fresh(t, 3, 8) : { st: "ok", msg: "時刻なし" }; return { st: worst(f.st, n ? "ok" : "bad"), msg: `${f.msg}・作ってある文 ${n}` }; });
+
+export async function run(prev = {}, boss = null) {
+  BOSS = boss || prev.boss || null;
   const res = await Promise.all(C.map(async (c) => { let r; try { r = await c.run(); } catch (e) { r = { st: "bad", msg: "読めない（" + String(e.message).slice(0, 80) + "）" }; }
     const key = `${c.k}|${c.name}`, p = (prev.checks || []).find((x) => x.key === key);
     const since = r.st === "ok" ? null : p && p.st !== "ok" && p.since ? p.since : new Date(now).toISOString();   // 黄・赤になった時刻（続いている間は前の時刻）
     return { key, k: c.k, site: c.site, name: c.name, st: r.st, msg: r.msg, since }; }));
   const kakari = KAKARI.map((k) => { const cs = res.filter((r) => r.k === k.id); return { ...k, st: worst(...cs.map((c) => c.st)), n: cs.length, bad: cs.filter((c) => c.st === "bad").length, warn: cs.filter((c) => c.st === "warn").length }; });
-  return { v: 1, at: new Date(now).toISOString(), kakari, checks: res };
+  return { v: 1, at: new Date(now).toISOString(), kakari, checks: res, boss: BOSS };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const prev = (() => { try { return JSON.parse(fs.readFileSync(arg("prev", "prev.json"), "utf8")); } catch { return {}; } })();
-  const out = await run(prev);
+  const e = process.env, num = (x) => (x === undefined || x === "" ? null : Number(x));
+  const boss = e.BOSS_RED !== undefined && e.BOSS_RED !== "" ? { at: new Date(now).toISOString(), red: num(e.BOSS_RED), fixed: num(e.BOSS_FIXED) ?? 0, asked: num(e.BOSS_ASKED) ?? 0, note: String(e.BOSS_NOTE || "").slice(0, 200) } : null;
+  const out = await run(prev, boss);
   fs.writeFileSync(arg("out", "kakari.json"), JSON.stringify(out, null, 1));
   for (const k of out.kakari) console.log(`${{ ok: "🟢", warn: "🟡", bad: "🔴" }[k.st]} ${k.name}：${k.n}つ中 赤${k.bad}・黄${k.warn}`);
   for (const c of out.checks.filter((c) => c.st !== "ok")) console.log(`  ${c.st === "bad" ? "赤" : "黄"} ${c.site} ${c.name}：${c.msg}`);
