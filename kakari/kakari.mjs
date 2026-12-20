@@ -136,6 +136,10 @@ add("osaifu", "KN", "Cloudflare AI の枠（1日1万）", async () => { const w 
 add("osaifu", "KN・DS", "GitHub の機械（非公開は月2,000分）", async () => { const j = await getJson(KN + "/api/quota"); if (!j.month) return { st: "warn", msg: "まだ数えていない（毎時15分に Kurie Nova が数える）" };
   const rs = Object.entries(j.repos || {}), used = rs.reduce((s, [, r]) => s + (r.min || 0), 0), blind = rs.filter(([, r]) => r.err).map(([k]) => k);
   const d = new Date(now), days = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(), fr = (d.getUTCDate() - 1 + dayFrac()) / days, proj = fr > 0.15 ? used / fr : used;
+  // 月の初めからの数えが今に追いついていない間は「このままだと」を出さない（12/20 分身：数え始めの1分から「月 約2分」と出ていた）
+  const lag = rs.filter(([, r]) => !r.err && !r.done && (ageH(r.upTo) ?? 0) > 2);
+  if (lag.length && used < 1600) { const [, r] = lag.reduce((a, b) => (Date.parse(a[1].upTo) < Date.parse(b[1].upTo) ? a : b)), u = new Date(Date.parse(r.upTo) + 9 * H);
+    return { rule: "1,600分で黄・このままの早さで月2,000分を超えそうなら赤・見えないリポジトリがあれば黄", st: blind.length ? "warn" : "ok", msg: `数え途中（${u.getUTCMonth() + 1}/${u.getUTCDate()} ${u.getUTCHours()}時の分まで・今月 ${used}分）${blind.length ? `・見えない：${blind.join("・")}` : ""}` }; }
   const st = used >= 2000 || (fr > 0.15 && proj > 2000) ? "bad" : used >= 1600 || blind.length ? "warn" : "ok";
   return { rule: "1,600分で黄・このままの早さで月2,000分を超えそうなら赤・見えないリポジトリがあれば黄", st, msg: `今月 ${used}分（${rs.filter(([, r]) => !r.err).map(([k, r]) => `${k} ${r.min}分`).join("・") || "なし"}）・このままだと月 約${Math.round(proj)}分${blind.length ? `・見えない：${blind.join("・")}（鍵に入っていない）` : ""}` }; });
 
