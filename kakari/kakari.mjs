@@ -2,8 +2,14 @@
 // Kurie Nova と DropScope の自動の仕組みを「係」に分け、毎時：①動いたか（最後の更新が古すぎないか）②中身が抜けていないか（空・記録なしの割合・エラー）を数える。
 // 結果は kakari 枝の kakari.json（係の画面 index.html が読む）。赤が新しく出た時だけ ntfy（鍵 NTFY_KAKARI があれば）。
 // 公開リポジトリの GitHub の機械で動く（費用0・Claude のクレジット0）。読むだけ・書かない・鍵なしで読める所だけ。
+// 12/20 しゅん「お前の部下だろ。エリートにしろ」→ 見つけるだけでなく自分で直す：
+//   ①止まった（古すぎて赤）仕組みは、その仕組みを起こし直す（kurie-know の分はここで・他のリポジトリの分は Kurie Nova の cron が鍵で起こす＝want）
+//   ②次の回に直ったかを自分で確かめ、直ったら healed（画面の「自分で直した」）。3時間たっても赤なら「直せなかった」としてスマホへ
+//   ③直しに行ける赤はすぐには鳴らさない（直せなかった時だけ鳴る）。直しようのない赤（中身の抜け等）は今までどおりすぐ鳴る
+//   ④中身の深い確かめ：時刻は進んでいるのに中身が同じ（値段が動かない・同じ文のレポート）・ありえない値・食い違い
 // 使い方：node kakari/kakari.mjs [--prev=prev.json] [--out=kakari.json]
 import fs from "node:fs";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 const KN = "https://kurie-nova.kurie88nova-bitcoin.workers.dev", DS = "https://dropscope.shun622shun39.workers.dev", W = "https://watch-kurie-nova.kurie88nova-bitcoin.workers.dev";
 const H = 3600e3, now = Date.now();
@@ -25,7 +31,9 @@ const hTxt = (h) => (h < 1 ? `${Math.round(h * 60)}分前` : h < 48 ? `${Math.ro
 // 古さの判定：warn 時間を過ぎたら黄・bad 時間を過ぎたら赤
 // 日付だけ（"2026-12-19"）は「その日（日本時間）の分」＝その日の終わりから数える（12/20 分身：UTC の 0時と読んで「33時間前」と古く見えていた）
 const hh = (h) => (h < 1 ? `${Math.round(h * 60)}分` : h < 100 ? `${+h.toFixed(1)}時間` : `${Math.round(h / 24)}日`), rTxt = (warn, bad) => `${hh(warn)}で黄・${hh(bad)}で赤`;
-export function fresh(t, warn, bad) {
+const ALS = new AsyncLocalStorage();   // その確かめの中で fresh が赤を出したか（＝止まった。起こし直す意味がある赤）を覚える
+export function fresh(t, warn, bad) { const r = fresh0(t, warn, bad), c = ALS.getStore(); if (c) c.stale = r.st === "bad"; return r; }
+function fresh0(t, warn, bad) {
   const rule = rTxt(warn, bad);
   if (typeof t === "string" && /^\d{4}-\d{2}-\d{2}$/.test(t)) { const x = Math.min(now, Date.parse(t + "T23:59:59+09:00")), h = ageH(x), [, m, d] = t.split("-").map(Number);
     return { st: h > bad ? "bad" : h > warn ? "warn" : "ok", msg: `${m}/${d} の分`, h: +h.toFixed(2), rule }; }
@@ -39,9 +47,12 @@ const getJson = async (u) => JSON.parse(await getText(u));
 export function winOf(txt) { const w = {}; new Function("window", txt)(w); return Object.values(w)[0]; }
 const getWin = async (u) => winOf(await getText(u));
 
-// 1つの確かめ：{ k: 係, site, name, run: async () => ({ st, msg }) }
+// 1つの確かめ：{ k: 係, site, name, run: async () => ({ st, msg }), heal }
+//   heal＝止まった時の手当て：{ repo, wf }＝その workflow を起こし直す（kurie-know はここ・他は Kurie Nova の cron）／{ ops: "market-data.yml" }＝Kurie Nova の合図（src/dispatch.ts）が
+//   もう起こし直している物（ここからは起こさず、直った時に誰が直したかを書くだけ）
 const C = [];
-const add = (k, site, name, run) => C.push({ k, site, name, run });
+const add = (k, site, name, run, heal = null) => C.push({ k, site, name, run, heal });
+const DSW = (wf) => ({ repo: "dropscope", wf });
 
 // ── みはる係
 add("miharu", "KN", "自動の更新の合図（Cloudflare → GitHub）", async () => { const d = (await getJson(KN + "/api/ops")).dispatch || {};
@@ -51,10 +62,17 @@ add("miharu", "KN", "PC の見張り（毎日）", async () => { const j = await
 add("miharu", "DS", "部屋①の合図の見張り（2時間ごと）", async () => { const d = await getWin(DS + "/r1v2-live.js"); const f = fresh(d.at, 8, 14), e = (d.err || []).length;
   return { rule: f.rule, st: worst(f.st, e >= 3 ? "warn" : "ok"), msg: `${f.msg}${e ? `・読めなかった所 ${e}件（${d.err.slice(0, 3).join("・")}）` : ""}` }; });
 
+// 12/20 中身の深い確かめ：値段（ありえない値・抜け・時刻は進むのに同じ値）とニュース（一番新しい記事の古さ・同じ見出しのまま）
+add("atsumeru", "KN", "値段（5分ごと）", async () => { const j = await getJson(KN + "/api/prices"); const f = fresh(j.updatedAt, 20 / 60, 1), cs = j.coins || [];
+  const btc = cs.find((c) => c.symbol === "BTC")?.usd, nul = cs.filter((c) => c.usd == null).length, odd = !(btc > 1000 && btc < 1e7);
+  return { rule: f.rule + "・BTC がありえない値なら赤・値の無い銘柄が3つ以上で黄・時刻が進んでも BTC が同じ値のまま3回で赤", st: worst(f.st, odd ? "bad" : nul > 2 ? "warn" : "ok"),
+    msg: `${f.msg}・BTC ${btc ? "$" + Math.round(btc).toLocaleString("en-US") : "なし"}${nul ? `・値の無い銘柄 ${nul}` : ""}`, val: btc, valAt: j.updatedAt, stuck: { n: 3, st: "bad", what: "値段" } }; });
+add("atsumeru", "KN", "ニュース（30分ごと）", async () => { const j = await getJson(KN + "/api/news"); const f = fresh(j.updatedAt || j.at, 1.5, 3), it = j.items || [];
+  const top = it.reduce((m, x) => Math.max(m, Date.parse(x.publishedAt) || 0), 0), nh = top ? (now - top) / H : null;
+  return { rule: f.rule + "・中身が空なら赤・一番新しい記事が6時間より古いと黄・12時間で赤", st: worst(f.st, !it.length ? "bad" : nh == null || nh > 12 ? "bad" : nh > 6 ? "warn" : "ok"),
+    msg: `${f.msg}・${it.length}本・一番新しい記事 ${nh == null ? "時刻なし" : hTxt(nh)}`, val: it[0]?.title, valAt: j.updatedAt, stuck: { n: 8, st: "warn", what: "一番上の見出し" } }; });
 // ── あつめる係（KN）
 for (const [name, p, at, warnM, badM] of [
-  ["ニュース（30分ごと）", "/api/news", (j) => j.updatedAt || j.at, 90, 180],
-  ["値段（5分ごと）", "/api/prices", (j) => j.updatedAt, 20, 60],
   ["異変レーダー（5分ごと）", "/api/radar", (j) => j.at, 20, 60],
   ["為替（平日）", "/api/fx", (j) => j.date && j.date + "T16:00:00Z", 3 * 24 * 60, 5 * 24 * 60],
   ["相場の地図のデータ（毎日）", "/tools/market/data.json", (j) => j.at, 30 * 60, 48 * 60],
@@ -77,8 +95,12 @@ add("atsumeru", "DS", "今日の熱量（6時間ごと）", async () => { const 
 add("atsumeru", "DS", "仕手っぽい急騰（毎日）", async () => { const d = await getWin(DS + "/shite-data.js"); const f = fresh(d.asof, 30, 54); return { rule: f.rule + "・300銘柄未満なら黄", st: worst(f.st, d.n < 300 ? "warn" : "ok"), msg: `${f.msg}・${d.n}銘柄を見た` }; });
 
 // ── かく係
-add("kaku", "KN", "分析レポート（4時間ごと）", async () => { const j = await getJson(KN + "/tools/market/analysis.json"); const f = fresh(j.at, 5, 9);
-  return { rule: f.rule, st: worst(f.st, j.ai === false ? "warn" : "ok"), msg: `${f.msg}${j.ai === false ? "・AI のひとことが作れていない" : ""}` }; });
+add("kaku", "KN", "分析レポート（4時間ごと）", async () => { const [j, p] = await Promise.all([getJson(KN + "/tools/market/analysis.json"), getJson(KN + "/api/prices").catch(() => ({}))]); const f = fresh(j.at, 5, 9);
+  // 12/9 しゅん「レポートの文言全然かわらん」の再発を見る：新しい回なのに頭の文が同じ・レポートの値段が今の値段と大きく違う
+  const btc = (p.coins || []).find((c) => c.symbol === "BTC")?.usd, lv = j.live?.usd, gap = btc && lv ? Math.abs(lv / btc - 1) : 0;
+  return { rule: f.rule + "・AI のひとことが無いと黄・レポートの値段が今と10%以上違うと黄・新しい回でも頭の文が3回同じで黄", st: worst(f.st, j.ai === false ? "warn" : "ok", gap > 0.1 ? "warn" : "ok"),
+    msg: `${f.msg}${j.ai === false ? "・AI のひとことが作れていない" : ""}${gap > 0.1 ? `・レポートの値段 $${lv} と今 $${Math.round(btc)} が ${Math.round(gap * 100)}% 違う` : ""}`,
+    val: [j.story?.head, ...(j.story?.today || [])].join("|") || null, valAt: j.at, stuck: { n: 2, st: "warn", what: "頭の文" } }; });
 add("kaku", "KN", "ニュースの要約（30分ごと）", async () => { const j = await getJson(KN + "/api/digest"); const f = fresh(j.at, 2, 4), all = [...(j.day || []), ...(j.week || [])], none = all.filter((x) => !x.s).length;
   return { rule: f.rule + "・要約なしが3件以上で黄・6件以上で赤", st: worst(f.st, none > 5 ? "bad" : none > 2 ? "warn" : "ok"), msg: `${f.msg}・要約なし ${none}/${all.length}件` }; });
 // 姉さんの声は kurie-voice の Pages（report/latest.json の at＝読み上げたレポートの時刻）。今のレポートと同じ回か・遅れは何時間か
@@ -93,6 +115,11 @@ add("kotae", "DS", "答え合わせ係（2時間ごと）", async () => { const 
 add("kotae", "DS", "③試行中の記録（2時間ごと）", async () => { const d = await getWin(DS + "/r1v2-trial.js"); const f = fresh(d.at, 8, 14), e = (d.err || []).length;
   return { rule: f.rule, st: worst(f.st, e >= 3 ? "warn" : "ok"), msg: `${f.msg}・${d.ty.length}通りを記録${e ? `・読めない ${e}件` : ""}` }; });
 add("kotae", "KN", "分析レポートの自己採点", async () => { const j = await getJson(KN + "/tools/market/analysis.json"); return j.selfCheck ? { st: "ok", msg: "レポートに自己採点あり" } : { st: "warn", msg: "レポートに自己採点が無い" }; });
+
+// 12/20 しゅん「エリートにしろ」：クリエ（AI アシスタント）の答えの質。Kurie Nova が毎週月曜 5時に決まった10問を本番のクリエに聞き、決まった言葉で採点（AI の採点は使わない＝枠を食わない）
+add("kotae", "KN", "クリエの答えの質（週1・決まった10問）", async () => { const r = await fetch(KN + "/api/askq", { signal: AbortSignal.timeout(25000) }); if (r.status === 404) return { st: "warn", msg: "まだ採点の仕組みが本番に無い" };
+  const j = await r.json(); if (!j.at) return { st: "warn", msg: `まだ1回も採点していない（初回 12/21 5時${j.i ? `・${j.i}問目まで` : ""}）` }; const f = fresh(j.at, 8 * 24, 15 * 24), pr = j.n ? j.pass / j.n : 0;
+  return { rule: f.rule + "・10問中7問未満で黄・5問未満で赤", st: worst(f.st, pr < 0.5 ? "bad" : pr < 0.7 ? "warn" : "ok"), msg: `${f.msg.replace("最後の更新", "最後の採点")}・${j.pass}/${j.n}問 合格${(j.fails || []).length ? "・落ちた：" + j.fails.slice(0, 3).map((x) => x.q).join("／") : ""}` }; });
 
 // ── なおす係
 add("naosu", "KN", "毎日の自動の見直し（PC）", async () => { const j = await getJson(KN + "/auto/status.json"); return fresh(j.at, 30, 54); });
@@ -127,29 +154,127 @@ add("kaku", "DS", "大百科の過去の検証（月1）", async () => { const d
 add("kaku", "KN", "姉さんの声（ニュース・30分ごと）", async () => { const j = await getJson("https://shunshimamura7.github.io/kurie-voice/news/index.json"); const n = Object.keys(j.k || {}).length, t = j.at || j.made;
   const f = t ? fresh(t, 3, 8) : { st: "ok", msg: "時刻なし" }; return { rule: f.rule, st: worst(f.st, n ? "ok" : "bad"), msg: `${f.msg}・作ってある文 ${n}` }; });
 
-export async function run(prev = {}, boss = null) {
+// 止まった時の手当て（名前 → 起こす workflow）。DropScope の多くは PC の実行機（止まった PC は DropScope の rescue が GitHub の機械で回し直す）
+const HEAL = {
+  "PC の見張り（毎日）": { ops: "pc-watch.yml" }, "見た目の健康診断（PC・毎日）": { ops: "pc-watch.yml" }, "相場の地図のデータ（毎日）": { ops: "market-data.yml" },
+  "分析レポート（4時間ごと）": { ops: "market-data.yml#brief" }, "毎日の自動の見直し（PC）": { ops: "auto-update.yml" },
+  "取引所の注意報（毎時）": { repo: "kurie-know", wf: "watch.yml" }, "知識の帳（クリエの調べ物・週1）": { repo: "kurie-know", wf: "build.yml" },
+  "取引所の注意報の日本の分（PC）": { repo: "kurie-nova", wf: "exwatch.yml" },
+  "姉さんの声（レポートの読み上げ）": { repo: "kurie-voice", wf: "make.yml" }, "姉さんの声（ニュース・30分ごと）": { repo: "kurie-voice", wf: "news.yml" },
+  "部屋①の合図の見張り（2時間ごと）": DSW("lsw-2h.yml"), "ロング・ショート速報（2時間ごと）": DSW("lsw-2h.yml"), "答え合わせ係（2時間ごと）": DSW("lsw-2h.yml"), "③試行中の記録（2時間ごと）": DSW("lsw-2h.yml"),
+  "ロック解除の予定（毎日）": DSW("unlock-daily.yml"), "大百科の一覧（毎日）": DSW("alt-daily.yml"), "開発者の数（毎日）": DSW("dev-daily.yml"), "今日の熱量（6時間ごと）": DSW("heat-daily.yml"),
+  "仕手っぽい急騰（毎日）": DSW("shite-daily.yml"), "毎晩の数え直し（部屋①の成績）": DSW("r1v2-nightly.yml"), "実際に使われているか（DefiLlama・毎日）": DSW("usage-daily.yml"),
+  "部屋の速報の表（毎日）": DSW("cand-stats.yml"), "成績の表（部屋①の上・毎日）": DSW("cand-stats.yml"), "途中の成績（毎日）": DSW("cand-stats.yml"), "最近の成績表（週1）": DSW("hyou-recent-weekly.yml"),
+};
+for (const c of C) c.heal ??= HEAL[c.name] || null;
+
+const HEAL_GAP = 6 * H, HEAL_WAIT = 3 * H, HEAL_MAX = 3;   // 同じ物は6時間に1回・1日3回まで。起こして3時間たっても赤なら「直せなかった」
+const hash = (v) => { if (v == null || v === "") return null; const s = String(v); let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36) + s.length; };
+const jday = (t) => new Date(t + 9 * H).toISOString().slice(0, 10);
+
+/** 直しの帳：前の結果（prev）と今の結果（res）と Kurie Nova の記録（opsHeal・opsLast）から、直しに行く物・直った物・直せなかった物を決める（通信なし・試験できる） */
+export function settle(prev, res, opsHeal = {}, opsLast = {}, t = now) {
+  const heals = { ...(prev.heals || {}) }, healed = [...(prev.healed || [])], tell = [], local = [];
+  for (const c of res) {
+    const p = (prev.checks || []).find((x) => x.key === c.key), h0 = heals[c.key], hl = c.heal;
+    // Kurie Nova の cron が起こした記録（/api/ops の heal）を取り込む
+    const o = opsHeal[c.key]; let h = h0 ? { ...h0 } : null;
+    if (o && h?.res === "頼んだ" && Date.parse(o.at) >= Date.parse(h.asked) - 60e3) { h = { ...h, at: o.at, by: "Kurie Nova の cron", res: o.ok ? "待ち" : "起こせない", err: o.err || undefined }; if (!o.ok) tell.push({ c, why: `起こせなかった（${String(o.err || "").slice(0, 60)}）` }); }
+    if (c.st !== "bad") {
+      if (h && (h.res === "待ち" || h.res === "頼んだ")) { if (h.res === "待ち") healed.unshift({ key: c.key, k: c.k, site: c.site, name: c.name, at: new Date(t).toISOString(), by: h.by, wf: h.wf, took: hTxt((t - Date.parse(h.at)) / H).replace("前", "") }); delete heals[c.key]; continue; }
+      // ops：Kurie Nova の合図がもう起こし直している物。赤から戻った時、合図の時刻が赤の間にあれば「Kurie Nova の合図が直した」
+      if (p?.st === "bad" && hl?.ops && p.since) { const la = Date.parse(opsLast[hl.ops] || 0); if (la >= Date.parse(p.since)) healed.unshift({ key: c.key, k: c.k, site: c.site, name: c.name, at: new Date(t).toISOString(), by: "Kurie Nova の合図", wf: hl.ops.replace(/#.*/, ""), took: hTxt((t - Date.parse(p.since)) / H).replace("前", "") }); }
+      if (h && h.res !== "待ち") delete heals[c.key];
+      continue;
+    }
+    // 赤
+    const isNew = p?.st !== "bad", canHeal = !!(hl && hl.repo && c.stale);
+    if (!canHeal) { if (isNew) tell.push({ c, why: hl?.ops ? "（Kurie Nova の合図が起こし直す）" : "" }); if (h) heals[c.key] = h; continue; }
+    if (h && h.res === "待ち" && t - Date.parse(h.at) > HEAL_WAIT) { h.res = "直らない"; tell.push({ c, why: `起こし直したが ${hTxt((t - Date.parse(h.at)) / H).replace("前", "")}たっても直らない` }); }
+    if (h && h.res === "頼んだ" && t - Date.parse(h.asked) > 2 * H) { h.res = "起こせない"; tell.push({ c, why: "Kurie Nova の cron が起こしに行かなかった" }); }
+    const day = jday(t), n = h?.day === day ? h.n || 0 : 0, busy = h && (h.res === "待ち" || h.res === "頼んだ");
+    if (!busy && (!h || t - Date.parse(h.at || h.asked) > HEAL_GAP) && n < HEAL_MAX) {
+      // 同じ workflow を同じ回に2度起こさない（lsw-2h は4項目の元）
+      const dup = Object.values(heals).some((x) => x !== h && x.repo === hl.repo && x.wf === hl.wf && (x.res === "待ち" || x.res === "頼んだ") && t - Date.parse(x.at || x.asked) < HEAL_WAIT);
+      if (dup) { heals[c.key] = { ...(h || {}), repo: hl.repo, wf: hl.wf, by: "同じ仕組みを起こし中", at: new Date(t).toISOString(), res: "待ち", n: n + 1, day }; continue; }
+      if (hl.repo === "kurie-know") { local.push(c); heals[c.key] = { repo: hl.repo, wf: hl.wf, by: "係（kurie-know）", at: new Date(t).toISOString(), res: "待ち", n: n + 1, day }; }
+      else { c.want = { repo: hl.repo, wf: hl.wf }; heals[c.key] = { repo: hl.repo, wf: hl.wf, asked: new Date(t).toISOString(), at: h?.at, res: "頼んだ", n: n + 1, day }; }
+      continue;
+    }
+    if (h) heals[c.key] = h;
+    if (isNew && !h) tell.push({ c, why: "" });
+  }
+  // 消えた項目の記録は捨てる・直したの一覧は30件まで
+  for (const k of Object.keys(heals)) if (!res.some((c) => c.key === k)) delete heals[k];
+  return { heals, healed: healed.slice(0, 30), tell, local };
+}
+
+export async function run(prev = {}, boss = null, ops = {}) {
   BOSS = boss || prev.boss || null;
-  const res = await Promise.all(C.map(async (c) => { let r; try { r = await c.run(); } catch (e) { r = { st: "bad", msg: "読めない（" + String(e.message).slice(0, 80) + "）" }; }
+  const res = await Promise.all(C.map((c) => ALS.run({}, async () => { const ctx = ALS.getStore(); let r; try { r = await c.run(); } catch (e) { r = { st: "bad", msg: "読めない（" + String(e.message).slice(0, 80) + "）" }; }
     const key = `${c.k}|${c.name}`, p = (prev.checks || []).find((x) => x.key === key);
-    const since = r.st === "ok" ? null : p && p.st !== "ok" && p.since ? p.since : new Date(now).toISOString();   // 黄・赤になった時刻（続いている間は前の時刻）
-    return { key, k: c.k, site: c.site, name: c.name, st: r.st, msg: r.msg, rule: r.rule || c.rule || "", since }; }));
+    // 時刻は進んでいるのに中身が同じ（値段が動かない・同じ文）を数える。val は短い指紋だけ残す
+    const val = hash(r.val), same = val && p?.val === val ? (p.valAt !== r.valAt ? (p.same || 0) + 1 : p.same || 0) : 0;
+    let st = r.st, msg = r.msg;
+    if (r.stuck && same + 1 >= r.stuck.n) { st = worst(st, r.stuck.st); msg += `・時刻は進んでいるのに同じ${r.stuck.what}が${same + 1}回続いている`; }
+    const since = st === "ok" ? null : p && p.st !== "ok" && p.since ? p.since : new Date(now).toISOString();   // 黄・赤になった時刻（続いている間は前の時刻）
+    return { key, k: c.k, site: c.site, name: c.name, st, msg, rule: r.rule || c.rule || "", since, ...(val ? { val, valAt: r.valAt ?? null, same } : {}), ...(c.heal ? { heal: c.heal } : {}), stale: !!ctx.stale && st === "bad" }; })));
+  const s = settle(prev, res, ops.heal || {}, ops.last || {});
+  for (const c of res) { const h = s.heals[c.key]; if (h) c.fix = { res: h.res, by: h.by, at: h.at || h.asked, wf: h.wf }; delete c.stale; }
   const kakari = KAKARI.map((k) => { const cs = res.filter((r) => r.k === k.id); return { ...k, st: worst(...cs.map((c) => c.st)), n: cs.length, bad: cs.filter((c) => c.st === "bad").length, warn: cs.filter((c) => c.st === "warn").length }; });
-  return { v: 1, at: new Date(now).toISOString(), kakari, checks: res, boss: BOSS };
+  return { out: { v: 2, at: new Date(now).toISOString(), kakari, checks: res, boss: BOSS, heals: s.heals, healed: s.healed }, tell: s.tell, local: s.local };
+}
+
+// ── 係の成績（12/20 しゅん「部下を鍛え続ける仕組み・俺が見なくても甲子園レベルに」）
+// 日本時間の日ごとに係ごと：赤の時間（h）・見えなかった回（読めない＝見る事すらできていない：miss）・自分で直した（fix）・直せなかった（fail）・すぐ戻った赤（誤報の疑い：flap）
+// 点＝100 − 赤の時間×2 − 見えなかった×3 − 直せなかった×10 − 誤報の疑い×5 ＋ 直した×5（0〜100）。7日の合計で一番低い係を、毎週日曜の朝の見回りが1つ鍛える（train）
+export function score(prev, out, t = now) {
+  const sc = { ...(prev.score || {}) }, day = jday(t), dt = prev.at ? Math.min(2, Math.max(0, (t - Date.parse(prev.at)) / H)) : 1;
+  const d = (sc[day] = { ...(sc[day] || {}) });
+  for (const k of KAKARI) d[k.id] = { h: 0, miss: 0, fix: 0, fail: 0, flap: 0, ...(d[k.id] || {}) };
+  for (const c of out.checks) {
+    const x = d[c.k], p = (prev.checks || []).find((y) => y.key === c.key);
+    if (c.st === "bad") x.h = +(x.h + dt).toFixed(2);
+    if (/^読めない/.test(c.msg)) x.miss++;
+    if (p?.st === "bad" && c.st === "ok" && !out.healed.some((y) => y.key === c.key && y.at === out.at) && p.since && t - Date.parse(p.since) < 1.5 * H) x.flap++;
+  }
+  for (const y of out.healed) if (y.at === out.at && d[y.k]) d[y.k].fix++;
+  for (const [key, h] of Object.entries(out.heals)) { const was = prev.heals?.[key]?.res; if ((h.res === "直らない" || h.res === "起こせない") && was !== h.res) { const k = key.split("|")[0]; if (d[k]) d[k].fail++; } }
+  for (const k of Object.keys(sc).sort().slice(0, -14)) delete sc[k];
+  return sc;
+}
+export function week(sc, t = now) {
+  const days = Object.keys(sc).sort().filter((x) => x > jday(t - 7 * 24 * H));
+  return KAKARI.map((k) => { const s = { h: 0, miss: 0, fix: 0, fail: 0, flap: 0 }; for (const dd of days) for (const f in s) s[f] += sc[dd]?.[k.id]?.[f] || 0;
+    const pt = days.length ? Math.max(0, Math.min(100, Math.round(100 - (s.h * 2) / days.length * 1 - s.miss * 3 / days.length - s.fail * 10 - s.flap * 5 + s.fix * 5))) : null;
+    return { id: k.id, pt, ...s, h: +s.h.toFixed(1), days: days.length }; });
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const prev = (() => { try { return JSON.parse(fs.readFileSync(arg("prev", "prev.json"), "utf8")); } catch { return {}; } })();
   const e = process.env, num = (x) => (x === undefined || x === "" ? null : Number(x));
   const boss = e.BOSS_RED !== undefined && e.BOSS_RED !== "" ? { at: new Date(now).toISOString(), red: num(e.BOSS_RED), fixed: num(e.BOSS_FIXED) ?? 0, asked: num(e.BOSS_ASKED) ?? 0, note: String(e.BOSS_NOTE || "").slice(0, 200) } : null;
-  const out = await run(prev, boss);
+  // Kurie Nova の記録：合図が起こした時刻（dispatch.last）・cron が他のリポジトリを起こした記録（heal）
+  const ops = await getJson(KN + "/api/ops").then((j) => ({ heal: j.heal || {}, last: j.dispatch?.last || {} })).catch(() => ({}));
+  const { out, tell, local } = await run(prev, boss, ops);
+  // kurie-know の分は自分で起こす（GITHUB_TOKEN・workflow_dispatch は同じリポジトリなら動く）
+  for (const c of local) {
+    const h = out.heals[c.key]; if (!process.env.GH_TOKEN) { h.res = "起こせない"; h.err = "鍵なし"; continue; }
+    try { const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY || "shunshimamura7/kurie-know"}/actions/workflows/${c.heal.wf}/dispatches`, { method: "POST", headers: { Authorization: "Bearer " + process.env.GH_TOKEN, Accept: "application/vnd.github+json", "Content-Type": "application/json", "User-Agent": "kurie-know kakari" }, body: JSON.stringify({ ref: "main" }), signal: AbortSignal.timeout(15000) });
+      if (r.status !== 204) { h.res = "起こせない"; h.err = "HTTP " + r.status; tell.push({ c, why: `起こせなかった（HTTP ${r.status}）` }); } else console.log(`起こした：${c.heal.wf}（${c.name}）`); } catch (e) { h.res = "起こせない"; h.err = String(e.message).slice(0, 60); }
+    c.fix = { res: h.res, by: h.by, at: h.at, wf: h.wf };
+  }
+  // 成績と鍛えた所（毎週日曜の朝の見回りが BOSS_TRAIN に入れる）
+  out.score = score(prev, out); out.week = week(out.score);
+  out.train = [...(prev.train || [])]; if (e.BOSS_TRAIN) out.train.unshift({ at: new Date(now).toISOString(), note: String(e.BOSS_TRAIN).slice(0, 200) }); out.train = out.train.slice(0, 12);
   fs.writeFileSync(arg("out", "kakari.json"), JSON.stringify(out, null, 1));
   for (const k of out.kakari) console.log(`${{ ok: "🟢", warn: "🟡", bad: "🔴" }[k.st]} ${k.name}：${k.n}つ中 赤${k.bad}・黄${k.warn}`);
-  for (const c of out.checks.filter((c) => c.st !== "ok")) console.log(`  ${c.st === "bad" ? "赤" : "黄"} ${c.site} ${c.name}：${c.msg}`);
-  // 赤が新しく出た時だけスマホへ（同じ赤は続いている間は鳴らさない）
-  const was = new Set((prev.checks || []).filter((c) => c.st === "bad").map((c) => c.key)), fresh_ = out.checks.filter((c) => c.st === "bad" && !was.has(c.key));
-  if (fresh_.length && process.env.NTFY_KAKARI) {
+  for (const c of out.checks.filter((c) => c.st !== "ok")) console.log(`  ${c.st === "bad" ? "赤" : "黄"} ${c.site} ${c.name}：${c.msg}${c.fix ? `【${c.fix.res}：${c.fix.wf}】` : ""}`);
+  for (const c of out.checks.filter((c) => c.want)) console.log(`  Kurie Nova に頼む：${c.want.repo}/${c.want.wf}（${c.name}）`);
+  // スマホへ：直しようのない新しい赤と、直しに行ったが直せなかった赤だけ（同じ赤は続いている間は鳴らさない）
+  if (tell.length && process.env.NTFY_KAKARI) {
     try { const u = new URL(process.env.NTFY_KAKARI);
-      await fetch(u.origin, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: u.pathname.slice(1), title: `係の見張り：赤 ${fresh_.length}つ`, message: fresh_.map((c) => `${KAKARI.find((k) => k.id === c.k).name}｜${c.site} ${c.name}：${c.msg}`).join("\n").slice(0, 1500), priority: 4, click: "https://kurie-nova.kurie88nova-bitcoin.workers.dev/dev/kakari/" }), signal: AbortSignal.timeout(15000) });
-      console.log(`スマホへ：赤 ${fresh_.length}つ`); } catch (e) { console.log("スマホへ送れない", e.message); }
+      await fetch(u.origin, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: u.pathname.slice(1), title: `係の見張り：赤 ${tell.length}つ（自分で直せない分）`, message: tell.map(({ c, why }) => `${KAKARI.find((k) => k.id === c.k).name}｜${c.site} ${c.name}：${c.msg}${why ? "・" + why : ""}`).join("\n").slice(0, 1500), priority: 4, click: KN + "/kakari/" }), signal: AbortSignal.timeout(15000) });
+      console.log(`スマホへ：赤 ${tell.length}つ`); } catch (e) { console.log("スマホへ送れない", e.message); }
   }
 }
