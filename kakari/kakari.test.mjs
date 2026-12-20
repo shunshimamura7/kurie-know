@@ -5,7 +5,7 @@ const t = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 assert.equal(fresh(t(1), 2, 4).st, "ok"); assert.equal(fresh(t(3), 2, 4).st, "warn"); assert.equal(fresh(t(5), 2, 4).st, "bad");
 assert.equal(fresh(null, 2, 4).st, "bad"); assert.equal(fresh(new Date(Date.now() + 3600e3).toISOString(), 2, 4).st, "ok");
 assert.deepEqual(winOf("// x\nwindow.DSX = {\"a\":1};\n"), { a: 1 });
-assert.equal(KAKARI.length, 9);
+assert.equal(KAKARI.length, 12);   // 12/20 とりひき・しらべ・リスクを足した
 // 直しの帳：止まった kurie-know の仕組みはここで起こす（local）・他は Kurie Nova に頼む（want）・直ったら healed・3時間たっても赤なら tell
 { const T = Date.parse("2026-12-20T10:00:00Z"), iso = (h) => new Date(T + h * 3600e3).toISOString();
   const ck = (st, o = {}) => ({ key: "atsumeru|X", k: "atsumeru", site: "KN", name: "X", st, msg: "m", since: st === "ok" ? null : iso(-1), heal: { repo: "kurie-know", wf: "watch.yml" }, stale: st === "bad", ...o });
@@ -67,3 +67,9 @@ console.log("journal ok");
   const s2 = settle({ checks: [{ key: "kaku|C", st: "bad", hold: 1 }] }, [{ ...c, hold: undefined }], {}, {}, T, { "kaku|C": {} }); assert.equal(s2.tell.length, 1);
   assert.equal(dayGain({ h: 0, learn: 2 }), 46); assert.equal(dayGain({ h: 0, rep: 1, learn: 0 }), 20); }
 console.log("manabi ok");
+
+// とりひき係（12/20）：その日の損益で経験値が動く
+{ const { dayGain, KAKARI } = await import("./kakari.mjs");
+  assert.ok(["torihiki", "shirabe", "risk"].every((id) => KAKARI.some((k) => k.id === id)));
+  assert.equal(dayGain({ h: 0, pnl: 0.005 }), 45); assert.equal(dayGain({ h: 0, pnl: -0.05 }), 20); }
+console.log("torihiki ok");

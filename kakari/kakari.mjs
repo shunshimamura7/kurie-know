@@ -28,6 +28,10 @@ export const KAKARI = [
   // 12/20 しゅん「部下これでぜんぶでいいのか」で足した2匹
   { id: "osaifu", name: "おさいふ係", job: "無料の枠の残り（AI・GitHub の機械）" },
   { id: "mamori", name: "まもり係", job: "鍵の漏れ・買え売れの文・規約や料金の変更" },
+  // 12/20 しゅん「プロの取引マニアみたいな部下」：仮のお金の口座（DropScope・本物のお金は使わない）を担当する3匹
+  { id: "torihiki", name: "とりひき係", job: "仮のお金で売買する・残高と損益" },
+  { id: "shirabe", name: "しらべ係", job: "売買の手法を過去のデータで試す" },
+  { id: "risk", name: "リスク係", job: "損の上限で止める・最大のへこみ" },
 ];
 
 const ageH = (t) => { const x = typeof t === "number" ? t : Date.parse(t); return Number.isFinite(x) ? Math.max(0, (now - x) / H) : null; };
@@ -224,6 +228,19 @@ add("mitame", "KN・DS", "見た目の健康診断（PC・毎日）", async () =
   const hp = [...new Set(is.filter((i) => /開けない|エラー/.test(i.kind)).map((i) => `${i.page}（${i.kind}）`))].slice(0, 4).join("・");
   return { rule: f.rule + "・開けない/エラーがあれば赤・新しい気になる所があれば黄", st: worst(f.st, hard ? "bad" : is.some((i) => i.new) ? "warn" : "ok"), msg: `${f.msg}・${j.pages}ページ・気になる所 ${is.length}件（新しい ${is.filter((i) => i.new).length}・開けない/エラー ${hard}${hp ? "：" + hp : ""}）` }; });
 
+// ── とりひき・しらべ・リスク係（12/20）：DropScope の仮のお金の口座（別のスレッドが作る）。口座の記録ができるまでは「準備中」（prep）
+//   読む所：DS の /paper-data.js（window.DSPaper）か forward-data 枝の paper/summary.json。中身：at・bal・pnl（始めからの損益の割合）・dd（最大のへこみ）・n・win・open・stopped・tried・added・err
+async function paper() { for (const u of [DS + "/paper-data.js", "https://raw.githubusercontent.com/shunshimamura7/dropscope/forward-data/paper/summary.json"]) { try { const t = await getText(u); return u.endsWith(".js") ? winOf(t) : JSON.parse(t); } catch {} } return null; }
+let PAPER; const P = () => (PAPER ??= paper());
+const PREP = { st: "ok", prep: 1, msg: "準備中（仮のお金の口座ができたら数え始める）", rule: "口座の記録ができてから線を引く" };
+const yen = (x) => (x == null ? "—" : `${Math.round(x).toLocaleString("ja-JP")}円`), pc = (x) => (x == null ? "—" : `${x >= 0 ? "+" : ""}${(x * 100).toFixed(1)}%`);
+add("torihiki", "DS", "仮のお金の口座（残高・損益）", async () => { const d = await P(); if (!d) return PREP; const f = fresh(d.at, 26, 50);
+  return { rule: f.rule + "・読めない物があれば黄", st: worst(f.st, (d.err || []).length ? "warn" : "ok"), msg: `${f.msg}・残高 ${yen(d.bal)}（${pc(d.pnl)}）・閉じた ${d.n ?? 0}回中 勝ち ${d.win ?? 0}・持っている ${d.open ?? 0}`, num: d.pnl }; });
+add("risk", "DS", "最大のへこみと止めた回数", async () => { const d = await P(); if (!d) return PREP; const dd = Math.abs(d.dd || 0);
+  return { rule: "最大のへこみ 15%で黄・25%で赤（仮のお金）", st: dd >= 0.25 ? "bad" : dd >= 0.15 ? "warn" : "ok", msg: `最大のへこみ ${(dd * 100).toFixed(1)}%・損の上限で止めた ${Array.isArray(d.stopped) ? d.stopped.length : d.stopped ?? 0}回` }; });
+add("shirabe", "DS", "過去で試した手法と足した型", async () => { const d = await P(); if (!d) return PREP; const f = fresh(d.triedAt || d.at, 8 * 24, 15 * 24);
+  return { rule: f.rule, st: f.st, msg: `試した ${d.tried ?? 0}通り・③に足した ${d.added ?? 0}つ` }; });
+
 // ── ぶんしん（係長）：毎朝 7:23 の見回り（Claude の予定のタスク）が終わりにこの workflow を boss_* の入力つきで動かす → kakari.json の boss に残る。動かなかった日は赤
 let BOSS = null;
 add("boss", "分身", "朝の見回り（毎朝 7:23）", async () => { if (!BOSS?.at) return { st: "warn", msg: "まだ1回も見回っていない（初回 12/21 7:23）" }; const f = fresh(BOSS.at, 26, 30);
@@ -321,7 +338,7 @@ export async function run(prev = {}, boss = null, ops = {}) {
     let chg = p?.chg || null; if (r.watch && val && p?.val && p.val !== val) chg = new Date(now).toISOString();
     if (r.watch && chg && ageH(chg) < r.watch) { st = worst(st, "warn"); msg = `数字が変わった（${new Date(Date.parse(chg) + 9 * H).toISOString().slice(5, 10).replace("-", "/")}）・中身を確かめる`; }
     const since = st === "ok" ? null : p && p.st !== "ok" && p.since ? p.since : new Date(now).toISOString();   // 黄・赤になった時刻（続いている間は前の時刻）
-    return { key, k: c.k, site: c.site, name: c.name, st, msg, rule: r.rule || c.rule || "", since, ...(val ? { val, valAt: r.valAt ?? null, same } : {}), ...(chg && r.watch ? { chg } : {}), ...(c.heal ? { heal: c.heal } : {}), ...(r.retried ? { retried: 1 } : {}), stale: !!ctx.stale && st === "bad" }; })));
+    return { key, k: c.k, site: c.site, name: c.name, st, msg, rule: r.rule || c.rule || "", since, ...(val ? { val, valAt: r.valAt ?? null, same } : {}), ...(chg && r.watch ? { chg } : {}), ...(c.heal ? { heal: c.heal } : {}), ...(r.retried ? { retried: 1 } : {}), ...(r.prep ? { prep: 1 } : {}), ...(typeof r.num === "number" ? { num: r.num } : {}), stale: !!ctx.stale && st === "bad" }; })));
   const s = settle(prev, res, ops.heal || {}, ops.last || {}, now, L.quiet || {});
   for (const c of res) { const h = s.heals[c.key]; if (h) c.fix = { res: h.res, by: h.by, at: h.at || h.asked, wf: h.wf }; delete c.stale; }
   const kakari = KAKARI.map((k) => { const cs = res.filter((r) => r.k === k.id); return { ...k, st: worst(...cs.map((c) => c.st)), n: cs.length, bad: cs.filter((c) => c.st === "bad").length, warn: cs.filter((c) => c.st === "warn").length }; });
@@ -371,23 +388,26 @@ export function week(sc, t = now) {
 export const need = (L) => Math.ceil(0.75 * (L - 1) ** 2);
 export const lvOf = (exp) => { let L = 1; while (L < 99 && exp >= need(L + 1)) L++; return L; };
 // 12/20 しゅん「日々勉強して人間みたいに毎日成長」：覚えた事 1つ +3（9まで）・同じ間違いを2回した −10
-export function dayGain(x) { if (!x) return 0; const perfect = !x.h && !x.miss && !x.flap && !x.fail && !x.rep;
+// とりひき係は儲かったかが一番（12/20 しゅん）：その日の損益（始めの残高に対する割合）0.1% ごとに ±1（±20 まで）
+export function dayGain(x) { if (!x) return 0; if (x.pnl != null) return dayGain0(x) + Math.max(-20, Math.min(20, Math.round(x.pnl * 1000)));
+  return dayGain0(x); }
+function dayGain0(x) { const perfect = !x.h && !x.miss && !x.flap && !x.fail && !x.rep;
   return Math.max(0, (perfect ? 40 : 30) - Math.ceil(x.h || 0) * 3 - (x.miss || 0) * 5 - (x.flap || 0) * 8 - (x.fail || 0) * 15 - (x.rep || 0) * 10) + Math.min(10, (x.fix || 0) * 5) + Math.min(9, (x.learn || 0) * 3); }
 // 係長（ぶんしん）は部下より上（12/20 しゅん「部下より高くないといかんだろ」）：始めは部下の最高 Lv＋3。
 //   1日の経験値＝朝の見回りをした 20（しなかった日は −40＝下がる）・赤を直して main に入れた1つ 5（15まで）・日曜に鍛えた 15・誤報を見つけた 5・部下の経験値の合計の1割
 //   部下に抜かれたら behind（画面に「⚠ 部下に抜かれた」）
 export function bossGain(b, subs) { if (!b) return 0; const sum = subs.reduce((s, x) => s + x, 0);
   return (b.h > 0 ? -40 : 20) + Math.min(15, (b.fixed || 0) * 5) + (b.train ? 15 : 0) + Math.min(10, (b.gohou || 0) * 5) + Math.round(sum * 0.1); }
-export function levels(prev, sc, wk, t = now) {
+export function levels(prev, sc, wk, t = now, prep = new Set()) {   // prep：準備中の係（Lv.1 から・準備中の日は経験値が入らない）
   const st = { ...(prev.lvv === 2 ? prev.lv || {} : {}) }, today = jday(t);   // lvv：レベルの決め方の版（変えたら始めからつけ直す）
   const subs = KAKARI.filter((k) => k.id !== "boss");
   for (const k of subs) {
     let x = st[k.id] ? { ...st[k.id] } : null;
-    if (!x) { const pt = wk.find((w) => w.id === k.id)?.pt ?? 60, cur = prev.kakari?.find((y) => y.id === k.id)?.st, L0 = Math.min(8, Math.max(1, Math.round(pt / 12) - (cur === "bad" ? 3 : cur === "warn" ? 1 : 0))); x = { exp: need(L0), lv: L0, last: jday(t - 24 * H) }; }
-    for (const d of Object.keys(sc).sort()) if (d > x.last && d < today) { x.exp += dayGain(sc[d]?.[k.id]); x.last = d; }
+    if (!x) { const pt = wk.find((w) => w.id === k.id)?.pt ?? 60, cur = prev.kakari?.find((y) => y.id === k.id)?.st, L0 = prep.has(k.id) ? 1 : Math.min(8, Math.max(1, Math.round(pt / 12) - (cur === "bad" ? 3 : cur === "warn" ? 1 : 0))); x = { exp: need(L0), lv: L0, last: jday(t - 24 * H) }; }
+    for (const d of Object.keys(sc).sort()) if (d > x.last && d < today) { if (!sc[d]?.[k.id]?.prep) x.exp = Math.max(0, x.exp + dayGain(sc[d]?.[k.id])); x.last = d; }
     st[k.id] = x;
   }
-  const top = Math.max(...subs.map((k) => lvOf(st[k.id].exp)));
+  const top = Math.max(...subs.filter((k) => !prep.has(k.id)).map((k) => lvOf(st[k.id].exp)));
   let b = st.boss ? { ...st.boss } : null;
   if (!b) { const L0 = Math.min(99, top + 3); b = { exp: need(L0), lv: L0, last: jday(t - 24 * H) }; }
   for (const d of Object.keys(sc).sort()) if (d > b.last && d < today) { b.exp = Math.max(0, b.exp + bossGain(sc[d]?.boss, subs.map((k) => dayGain(sc[d]?.[k.id])))); b.last = d; }
@@ -451,8 +471,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   out.score = score(prev, out); out.week = week(out.score); // 係長の1日の働き（朝の見回りの入力）を成績に足す
   { const dd = out.score[jday(now)] ||= {}; const b = (dd.boss = { h: 0, miss: 0, fix: 0, fail: 0, flap: 0, ...(dd.boss || {}) });
     if (boss) b.fixed = (b.fixed || 0) + (boss.fixed || 0); if (e.BOSS_TRAIN) b.train = 1; if (e.BOSS_GOHOU) b.gohou = (b.gohou || 0) + 1; }
+  // とりひき係のその日の損益（始めの残高に対する割合の、その日の動き）
+  { const c = out.checks.find((x) => x.k === "torihiki" && !x.prep && typeof x.num === "number"), today = jday(now);
+    if (c) { const pd = prev.paperDay?.day === today ? prev.paperDay : { day: today, start: prev.paperDay?.last ?? c.num }; out.paperDay = { ...pd, last: c.num };
+      const x = (out.score[today].torihiki ||= { h: 0, miss: 0, fix: 0, fail: 0, flap: 0 }); x.pnl = +(c.num - pd.start).toFixed(5); } }
   out.learn = manabi(prev, out); delete out.gohouLearn;   // 学びノート（その日の成績に覚えた数・同じ間違いを入れる＝次の日の Lv に入る）
-  out.lv = levels(prev, out.score, out.week); out.lvv = 2;
+  const prepK = new Set(KAKARI.filter((k) => { const cs = out.checks.filter((c) => c.k === k.id); return cs.length && cs.every((c) => c.prep); }).map((k) => k.id));
+  for (const id of prepK) { const x = (out.score[jday(now)][id] ||= { h: 0, miss: 0, fix: 0, fail: 0, flap: 0 }); x.prep = 1; }
+  out.lv = levels(prev, out.score, out.week, now, prepK); out.lvv = 2;
   out.train = [...(prev.train || [])]; if (e.BOSS_TRAIN) out.train.unshift({ at: new Date(now).toISOString(), note: String(e.BOSS_TRAIN).slice(0, 200) }); out.train = out.train.slice(0, 12);
   fs.writeFileSync(arg("out", "kakari.json"), JSON.stringify(out, null, 1));
   for (const k of out.kakari) console.log(`${{ ok: "🟢", warn: "🟡", bad: "🔴" }[k.st]} ${k.name}：${k.n}つ中 赤${k.bad}・黄${k.warn}`);
