@@ -14,6 +14,8 @@ on:
       boss_note: { required: false, default: "" }
       # 毎週日曜の朝の見回りが一番弱い係を鍛えた時：何を足したか（係の画面の「今週鍛えた所」）
       boss_train: { required: false, default: "" }
+      # 係の赤・黄が間違いだった時（"係のid:ひとこと"）。その係の誤報の数に入る
+      boss_gohou: { required: false, default: "" }
   push:
     branches: [claude/project-thread-l02rc5]
     paths: [kakari/**, .github/workflows/kakari.yml]
@@ -31,7 +33,7 @@ jobs:
       - name: 前の結果（赤が「新しく」出たか・いつから赤かを見るため。無ければ白紙）
         run: git fetch -q --depth 1 origin kakari && git show FETCH_HEAD:kakari.json > prev.json || echo '{}' > prev.json
       - name: 数える
-        env: { NTFY_KAKARI: "${{ secrets.NTFY_KAKARI }}", BOSS_RED: "${{ inputs.boss_red }}", BOSS_FIXED: "${{ inputs.boss_fixed }}", BOSS_ASKED: "${{ inputs.boss_asked }}", BOSS_NOTE: "${{ inputs.boss_note }}", BOSS_TRAIN: "${{ inputs.boss_train }}", GH_TOKEN: "${{ github.token }}" }
+        env: { NTFY_KAKARI: "${{ secrets.NTFY_KAKARI }}", ROOM_KEY: "${{ secrets.ROOM_KEY }}", BOSS_RED: "${{ inputs.boss_red }}", BOSS_FIXED: "${{ inputs.boss_fixed }}", BOSS_ASKED: "${{ inputs.boss_asked }}", BOSS_NOTE: "${{ inputs.boss_note }}", BOSS_TRAIN: "${{ inputs.boss_train }}", BOSS_GOHOU: "${{ inputs.boss_gohou }}", GH_TOKEN: "${{ github.token }}" }
         run: node kakari/kakari.mjs --prev=prev.json --out=kakari.json | tee r.txt
       - name: kakari 枝へ（履歴を残さない1つのコミット）
         run: |
