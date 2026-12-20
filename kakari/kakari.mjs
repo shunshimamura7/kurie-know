@@ -10,6 +10,7 @@
 // 使い方：node kakari/kakari.mjs [--prev=prev.json] [--out=kakari.json]
 import fs from "node:fs";
 import { AsyncLocalStorage } from "node:async_hooks";
+import { execSync } from "node:child_process";
 
 const KN = "https://kurie-nova.kurie88nova-bitcoin.workers.dev", DS = "https://dropscope.shun622shun39.workers.dev", W = "https://watch-kurie-nova.kurie88nova-bitcoin.workers.dev";
 const H = 3600e3, now = Date.now();
@@ -24,6 +25,9 @@ export const KAKARI = [
   { id: "kotae", name: "こたえあわせ係", job: "合図やレポートが当たったか" },
   { id: "naosu", name: "なおす係", job: "見つけた物を直す・毎日の見直し" },
   { id: "mitame", name: "みため係", job: "スマホ・PC で見やすいか" },
+  // 12/20 しゅん「部下これでぜんぶでいいのか」で足した2匹
+  { id: "osaifu", name: "おさいふ係", job: "無料の枠の残り（AI・GitHub の機械）" },
+  { id: "mamori", name: "まもり係", job: "鍵の漏れ・買え売れの文・規約や料金の変更" },
 ];
 
 const ageH = (t) => { const x = typeof t === "number" ? t : Date.parse(t); return Number.isFinite(x) ? Math.max(0, (now - x) / H) : null; };
@@ -121,6 +125,47 @@ add("kotae", "KN", "クリエの答えの質（週1・決まった10問）", asy
   const j = await r.json(); if (!j.at) return { st: "warn", msg: `まだ1回も採点していない（初回 12/21 5時${j.i ? `・${j.i}問目まで` : ""}）` }; const f = fresh(j.at, 8 * 24, 15 * 24), pr = j.n ? j.pass / j.n : 0;
   return { rule: f.rule + "・10問中7問未満で黄・5問未満で赤", st: worst(f.st, pr < 0.5 ? "bad" : pr < 0.7 ? "warn" : "ok"), msg: `${f.msg.replace("最後の更新", "最後の採点")}・${j.pass}/${j.n}問 合格${(j.fails || []).length ? "・落ちた：" + j.fails.slice(0, 3).map((x) => x.q).join("／") : ""}` }; });
 
+// ── おさいふ係（12/20）：無料の枠。過去に枠を超えて本番が止まった（12/16 AI の枠・11月 GitHub の機械 2,098分）。8割で黄・このままだと超えそうで赤
+const dayFrac = (t = now) => { const d = new Date(t); return (d.getUTCHours() * 60 + d.getUTCMinutes()) / 1440; };   // AI の枠は UTC 0時（日本 9時）に戻る
+add("osaifu", "KN", "Cloudflare AI の枠（1日1万）", async () => { const j = await getJson(KN + "/api/aiwatch"), u = Number(j.used) || 0, f = Math.max(dayFrac(), 1 / 24), proj = u / f;
+  const st = u >= 9500 ? "bad" : f > 0.3 && proj > 10000 ? "bad" : u >= 8000 ? "warn" : "ok";
+  return { rule: "8,000で黄・9,500か、このままの早さで1日1万を超えそうなら赤（クリエの試験は1日3,000まで）", st, msg: `今日 ${Math.round(u).toLocaleString("en-US")}（${Math.round(u / 100)}%）・このままだと1日 約${Math.round(proj).toLocaleString("en-US")}${j.at ? `・${hTxt(ageH(j.at))}に数えた` : ""}` }; });
+add("osaifu", "KN・DS", "GitHub の機械（非公開は月2,000分）", async () => { const j = await getJson(KN + "/api/quota"); if (!j.month) return { st: "warn", msg: "まだ数えていない（毎時15分に Kurie Nova が数える）" };
+  const rs = Object.entries(j.repos || {}), used = rs.reduce((s, [, r]) => s + (r.min || 0), 0), blind = rs.filter(([, r]) => r.err).map(([k]) => k);
+  const d = new Date(now), days = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate(), fr = (d.getUTCDate() - 1 + dayFrac()) / days, proj = fr > 0.15 ? used / fr : used;
+  const st = used >= 2000 || (fr > 0.15 && proj > 2000) ? "bad" : used >= 1600 || blind.length ? "warn" : "ok";
+  return { rule: "1,600分で黄・このままの早さで月2,000分を超えそうなら赤・見えないリポジトリがあれば黄", st, msg: `今月 ${used}分（${rs.filter(([, r]) => !r.err).map(([k, r]) => `${k} ${r.min}分`).join("・") || "なし"}）・このままだと月 約${Math.round(proj)}分${blind.length ? `・見えない：${blind.join("・")}（鍵に入っていない）` : ""}` }; });
+
+// ── まもり係（12/20）：鍵の漏れ・買え売れの文・規約や料金の変更
+// 鍵らしい文字の形（GitHub・OpenAI 型・AWS・秘密鍵・Slack・Google・ntfy の宛先）。ntfy のトピック名は人に見せない決まり（DropScope 台帳 #34）
+export const KEYLIKE = /(ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{60,}|\bsk-[A-Za-z0-9_-]{32,}|AKIA[0-9A-Z]{16}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|xox[bp]-[A-Za-z0-9-]{20,}|AIza[0-9A-Za-z_-]{35}|ntfy\.sh\/(?!app\b|docs\b)[A-Za-z0-9_-]{6,})/;
+const scanText = (txt) => { const m = KEYLIKE.exec(txt); return m ? m[0].slice(0, 8) + "…" : null; };
+add("mamori", "公開リポジトリ", "鍵の漏れ（kurie-know・kurie-voice）", async () => { const hits = [];
+  for (const r of ["kurie-know", "kurie-voice"]) { const dir = `/tmp/mamori-${r}`;
+    execSync(`rm -rf ${dir} && git clone -q --depth 1 --filter=blob:limit=400k https://github.com/shunshimamura7/${r}.git ${dir}`, { stdio: "ignore", timeout: 60000 });
+    const files = execSync(`git -C ${dir} ls-files`, { encoding: "utf8" }).split("\n").filter((f) => f && !/\.(png|jpe?g|webp|gif|mp3|wav|ogg|enc|bin|pt|onnx|ico|woff2?)$/i.test(f));
+    for (const f of files) { let t = ""; try { const p = `${dir}/${f}`; if (fs.statSync(p).size > 400e3) continue; t = fs.readFileSync(p, "utf8"); } catch { continue; } const h = scanText(t); if (h) hits.push(`${r}/${f}（${h}）`); } }
+  return { rule: "鍵らしい文字（GitHub・AWS・秘密鍵・ntfy の宛先など）が1つでもあれば赤", st: hits.length ? "bad" : "ok", msg: hits.length ? `鍵らしい文字：${hits.slice(0, 3).join("・")}` : "鍵らしい文字なし" }; });
+add("mamori", "KN・DS", "鍵の漏れ（サイトの公開ファイル）", async () => { const hits = []; let n = 0;
+  for (const base of [KN, DS]) { const html = await getText(base + "/"); n++; let h = scanText(html); if (h) hits.push(`${base === KN ? "KN" : "DS"} /（${h}）`);
+    const js = [...html.matchAll(/<script[^>]+src="(\/[^"?#]+\.js)[^"]*"/g)].map((m) => m[1]).slice(0, 12);
+    for (const p of js) { try { const t = await getText(base + p); n++; h = scanText(t); if (h) hits.push(`${base === KN ? "KN" : "DS"} ${p}（${h}）`); } catch {} } }
+  return { rule: "鍵らしい文字が1つでもあれば赤", st: hits.length ? "bad" : "ok", msg: hits.length ? `鍵らしい文字：${hits.slice(0, 3).join("・")}` : `トップと読み込む js ${n}本に鍵らしい文字なし` }; });
+// サイトは買え売れを言わない（KN の決まり・クリエも同じ）。AI が書いた文（分析レポート・ニュースの要約）に、すすめる言い方が出ていないか
+export const ADVICE = /(今が?買い時|買うべき(です|だ|でしょう)|売るべき(です|だ|でしょう)|買いましょう|売りましょう|必ず(上が|儲か)|絶対(に)?(上が|儲か)|全力で買|今すぐ買)/;
+add("mamori", "KN", "買え・売れの言い方（AI が書いた文）", async () => { const [a, d] = await Promise.all([getJson(KN + "/tools/market/analysis.json"), getJson(KN + "/api/digest")]);
+  const texts = [["分析レポート", [a.story?.head, ...(a.story?.today || []), ...(a.say || []), ...(a.summary || [])].join("\n")], ["ニュースの要約", [...(d.day || []), ...(d.week || [])].map((x) => x.s || "").join("\n")]];
+  const hits = texts.map(([nm, t]) => { const m = ADVICE.exec(t || ""); return m ? `${nm}に「${m[0]}」` : null; }).filter(Boolean);
+  return { rule: "すすめる言い方（買い時・買うべき・必ず上がる等）が1つでもあれば赤", st: hits.length ? "bad" : "ok", msg: hits.length ? hits.join("・") : "すすめる言い方なし（分析レポート・ニュースの要約）" }; });
+// 規約・料金：公式の文書（GitHub に置かれた元の文）の「数字」だけを見張る＝言い回しの直しでは鳴らない。変わったら7日 黄（係長が日曜に読んで中身を確かめる）
+for (const [nm, url] of [
+  ["Cloudflare Workers の料金", "https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/workers/platform/pricing.mdx"],
+  ["Cloudflare Workers の上限", "https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/workers/platform/limits.mdx"],
+  ["Workers AI の料金（1日1万）", "https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/workers-ai/platform/pricing.mdx"],
+  ["GitHub Actions の料金", "https://raw.githubusercontent.com/github/docs/main/content/billing/concepts/product-billing/github-actions.md"],
+]) add("mamori", "外", `規約・料金：${nm}`, async () => { const t = await getText(url), nums = (t.match(/\$?\d[\d,.]*\s*(%|ms|MB|GB|KB|minutes?|requests?|Neurons|million|per day|\/day)?/g) || []).join(" ");
+  return { rule: "文書の数字が変わったら7日 黄（言い回しだけの直しでは鳴らない）", st: "ok", msg: `数字 ${nums.split(" ").length}個を見張り中`, val: nums, watch: 7 * 24 }; });
+
 // ── なおす係
 add("naosu", "KN", "毎日の自動の見直し（PC）", async () => { const j = await getJson(KN + "/auto/status.json"); return fresh(j.at, 30, 54); });
 
@@ -214,11 +259,14 @@ export async function run(prev = {}, boss = null, ops = {}) {
   const res = await Promise.all(C.map((c) => ALS.run({}, async () => { const ctx = ALS.getStore(); let r; try { r = await c.run(); } catch (e) { r = { st: "bad", msg: "読めない（" + String(e.message).slice(0, 80) + "）" }; }
     const key = `${c.k}|${c.name}`, p = (prev.checks || []).find((x) => x.key === key);
     // 時刻は進んでいるのに中身が同じ（値段が動かない・同じ文）を数える。val は短い指紋だけ残す
-    const val = hash(r.val), same = val && p?.val === val ? (p.valAt !== r.valAt ? (p.same || 0) + 1 : p.same || 0) : 0;
+    const val = hash(r.val), same = r.watch ? 0 : val && p?.val === val ? (p.valAt !== r.valAt ? (p.same || 0) + 1 : p.same || 0) : 0;
     let st = r.st, msg = r.msg;
     if (r.stuck && same + 1 >= r.stuck.n) { st = worst(st, r.stuck.st); msg += `・時刻は進んでいるのに同じ${r.stuck.what}が${same + 1}回続いている`; }
+    // watch：前と中身が変わったら、その時刻から watch 時間 黄（規約・料金の数字）
+    let chg = p?.chg || null; if (r.watch && val && p?.val && p.val !== val) chg = new Date(now).toISOString();
+    if (r.watch && chg && ageH(chg) < r.watch) { st = worst(st, "warn"); msg = `数字が変わった（${new Date(Date.parse(chg) + 9 * H).toISOString().slice(5, 10).replace("-", "/")}）・中身を確かめる`; }
     const since = st === "ok" ? null : p && p.st !== "ok" && p.since ? p.since : new Date(now).toISOString();   // 黄・赤になった時刻（続いている間は前の時刻）
-    return { key, k: c.k, site: c.site, name: c.name, st, msg, rule: r.rule || c.rule || "", since, ...(val ? { val, valAt: r.valAt ?? null, same } : {}), ...(c.heal ? { heal: c.heal } : {}), stale: !!ctx.stale && st === "bad" }; })));
+    return { key, k: c.k, site: c.site, name: c.name, st, msg, rule: r.rule || c.rule || "", since, ...(val ? { val, valAt: r.valAt ?? null, same } : {}), ...(chg && r.watch ? { chg } : {}), ...(c.heal ? { heal: c.heal } : {}), stale: !!ctx.stale && st === "bad" }; })));
   const s = settle(prev, res, ops.heal || {}, ops.last || {});
   for (const c of res) { const h = s.heals[c.key]; if (h) c.fix = { res: h.res, by: h.by, at: h.at || h.asked, wf: h.wf }; delete c.stale; }
   const kakari = KAKARI.map((k) => { const cs = res.filter((r) => r.k === k.id); return { ...k, st: worst(...cs.map((c) => c.st)), n: cs.length, bad: cs.filter((c) => c.st === "bad").length, warn: cs.filter((c) => c.st === "warn").length }; });
@@ -250,6 +298,27 @@ export function week(sc, t = now) {
     return { id: k.id, pt, ...s, h: +s.h.toFixed(1), days: days.length }; });
 }
 
+// ── レベル（12/20 しゅん「レベル書いてよ 最高レベル99で」）
+// 経験値は日本時間の1日が終わるたびに、その日の成績から入る：ほぼ完璧な日（赤の時間0・見えなかった0・誤報0・直せなかった0）＝40、
+// 赤の時間1時間で −3・見えなかった −5・誤報の疑い −8・直せなかった −15（0より下にはしない）、自分で直した 1回 +5（10まで）
+// Lv の線：Lv L に要る経験値 = 0.75 ×（L−1）²（Lv99 ＝ 7,203 ＝ 毎日完璧でも約半年）。始めは今の点に合わせて低め（100点でも Lv.8）
+export const need = (L) => Math.ceil(0.75 * (L - 1) ** 2);
+export const lvOf = (exp) => { let L = 1; while (L < 99 && exp >= need(L + 1)) L++; return L; };
+export function dayGain(x) { if (!x) return 0; const perfect = !x.h && !x.miss && !x.flap && !x.fail;
+  return Math.max(0, (perfect ? 40 : 30) - Math.ceil(x.h || 0) * 3 - (x.miss || 0) * 5 - (x.flap || 0) * 8 - (x.fail || 0) * 15) + Math.min(10, (x.fix || 0) * 5); }
+export function levels(prev, sc, wk, t = now) {
+  const st = { ...(prev.lv || {}) }, today = jday(t);
+  for (const k of KAKARI) {
+    let x = st[k.id] ? { ...st[k.id] } : null;
+    if (!x) { const pt = wk.find((w) => w.id === k.id)?.pt ?? 60, L0 = Math.min(8, Math.max(1, Math.round(pt / 12))); x = { exp: need(L0), lv: L0, last: jday(t - 24 * H) }; }
+    for (const d of Object.keys(sc).sort()) if (d > x.last && d < today) { x.exp += dayGain(sc[d]?.[k.id]); x.last = d; }
+    const L = lvOf(x.exp); if (L > x.lv) x.up = { at: new Date(t).toISOString(), from: x.lv, to: L }; x.lv = L;
+    x.next = L >= 99 ? null : need(L + 1); x.base = need(L);
+    st[k.id] = x;
+  }
+  return st;
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const prev = (() => { try { return JSON.parse(fs.readFileSync(arg("prev", "prev.json"), "utf8")); } catch { return {}; } })();
   const e = process.env, num = (x) => (x === undefined || x === "" ? null : Number(x));
@@ -265,7 +334,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     c.fix = { res: h.res, by: h.by, at: h.at, wf: h.wf };
   }
   // 成績と鍛えた所（毎週日曜の朝の見回りが BOSS_TRAIN に入れる）
-  out.score = score(prev, out); out.week = week(out.score);
+  out.score = score(prev, out); out.week = week(out.score); out.lv = levels(prev, out.score, out.week);
   out.train = [...(prev.train || [])]; if (e.BOSS_TRAIN) out.train.unshift({ at: new Date(now).toISOString(), note: String(e.BOSS_TRAIN).slice(0, 200) }); out.train = out.train.slice(0, 12);
   fs.writeFileSync(arg("out", "kakari.json"), JSON.stringify(out, null, 1));
   for (const k of out.kakari) console.log(`${{ ok: "🟢", warn: "🟡", bad: "🔴" }[k.st]} ${k.name}：${k.n}つ中 赤${k.bad}・黄${k.warn}`);

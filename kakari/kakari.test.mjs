@@ -1,11 +1,11 @@
 // 係の見張りの決まり（通信なし）
 import assert from "node:assert/strict";
-import { fresh, winOf, KAKARI, settle, score, week } from "./kakari.mjs";
+import { fresh, winOf, KAKARI, settle, score, week, need, lvOf, dayGain, levels, KEYLIKE, ADVICE } from "./kakari.mjs";
 const t = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 assert.equal(fresh(t(1), 2, 4).st, "ok"); assert.equal(fresh(t(3), 2, 4).st, "warn"); assert.equal(fresh(t(5), 2, 4).st, "bad");
 assert.equal(fresh(null, 2, 4).st, "bad"); assert.equal(fresh(new Date(Date.now() + 3600e3).toISOString(), 2, 4).st, "ok");
 assert.deepEqual(winOf("// x\nwindow.DSX = {\"a\":1};\n"), { a: 1 });
-assert.equal(KAKARI.length, 7);
+assert.equal(KAKARI.length, 9);
 // 直しの帳：止まった kurie-know の仕組みはここで起こす（local）・他は Kurie Nova に頼む（want）・直ったら healed・3時間たっても赤なら tell
 { const T = Date.parse("2026-12-20T10:00:00Z"), iso = (h) => new Date(T + h * 3600e3).toISOString();
   const ck = (st, o = {}) => ({ key: "atsumeru|X", k: "atsumeru", site: "KN", name: "X", st, msg: "m", since: st === "ok" ? null : iso(-1), heal: { repo: "kurie-know", wf: "watch.yml" }, stale: st === "bad", ...o });
@@ -26,4 +26,14 @@ assert.equal(KAKARI.length, 7);
   const sc = score({ at: iso(0), checks: [ck("bad")] }, out, T + 3600e3), d = Object.values(sc)[0]; assert.equal(d.atsumeru.fix, 1);
   const w = week(sc, T + 3600e3); assert.equal(w.length, KAKARI.length); assert.ok(w.find((x) => x.id === "atsumeru").pt >= 100);
 }
+// レベル：99は約半年の完璧な日で届く・悪い日は上がりにくい・日が終わった分だけ入る
+assert.equal(lvOf(0), 1); assert.equal(lvOf(need(99)), 99); assert.ok(need(99) / 40 > 150 && need(99) / 40 < 200);
+assert.equal(dayGain({ h: 0, miss: 0, flap: 0, fail: 0, fix: 0 }), 40); assert.equal(dayGain({ h: 10, miss: 0, flap: 0, fail: 1, fix: 0 }), 0); assert.equal(dayGain({ h: 0, miss: 0, flap: 0, fail: 0, fix: 1 }), 45);
+{ const T = Date.parse("2026-12-21T03:00:00Z"); const sc = { "2026-12-20": Object.fromEntries(KAKARI.map((k) => [k.id, { h: 0, miss: 0, flap: 0, fail: 0, fix: 0 }])), "2026-12-21": {} };
+  const l0 = levels({}, {}, [{ id: "kaku", pt: 100 }], Date.parse("2026-12-20T03:00:00Z")); assert.equal(l0.kaku.lv, 8);
+  const l1 = levels({ lv: l0 }, sc, [], T); assert.equal(l1.kaku.exp, need(8) + 40); assert.ok(l1.kaku.lv > 8 && l1.kaku.up);
+  const l2 = levels({ lv: l1 }, sc, [], T + 3600e3); assert.equal(l2.kaku.exp, l1.kaku.exp); }
+// まもり係の形
+assert.ok(KEYLIKE.test("x ghp_" + "a".repeat(36))); assert.ok(!KEYLIKE.test("https://ntfy.sh/app")); assert.ok(KEYLIKE.test("https://ntfy.sh/abcdef123"));
+assert.ok(ADVICE.test("今が買い時です")); assert.ok(!ADVICE.test("買い時かどうかは分かりません。過去の結果は将来を約束しません"));
 console.log("kakari test ok");
