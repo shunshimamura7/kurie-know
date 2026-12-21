@@ -93,7 +93,7 @@ console.log("torihiki ok");
   assert.ok(L.inv.up.some((x) => /止める線で止まった/.test(x)));
   assert.ok(L.inv.orders.some((x) => /様子を見る/.test(x)));
   assert.match(L.site.say, /今週いちばん点が低い：コトハ（70点）/);
-  assert.equal(L.inv.n, 13); assert.equal(KAKARI[0].name, "ぶんしん（監督）");
+  assert.equal(L.inv.n, 18); assert.equal(KAKARI[0].name, "ぶんしん（監督）");
   console.log("leaders ok");
 }
 {
