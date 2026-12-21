@@ -100,7 +100,8 @@ add("atsumeru", "DS", "大百科の一覧（毎日）", async () => { const d = 
 // 2026-12-20 ZAMA の件：④大百科の543銘柄中357銘柄で開発の数が「記録なし」のまま誰も気づかなかった → 記録がある割合を数える
 add("atsumeru", "DS", "開発者の数（毎日）", async () => { const [d, a] = await Promise.all([getWin(DS + "/dev-data.js"), getWin(DS + "/alt-data.js")]); const f = fresh(d.at, 30, 54);
   const all = Object.keys(a.c || {}), has = all.filter((s) => d.m && d.m[s]).length, r = all.length ? has / all.length : 0;
-  return { rule: f.rule + "・記録が50%未満で赤・80%未満で黄", st: worst(f.st, r < 0.5 ? "bad" : r < 0.8 ? "warn" : "ok"), msg: `${f.msg}・記録がある銘柄 ${has}/${all.length}（${Math.round(r * 100)}%）` }; });
+  // 12/21 分身：先物の約2割はミーム等で開発の記録がそもそも無い（dev_unmatched.json で候補0が212中109）・上場半年未満は比べられない＝50%は届かない線だった。今の実力（39%）から下がったら気づく線にする
+  return { rule: f.rule + "・記録が30%未満で赤・40%未満で黄（ミームと上場半年未満は元から記録なし）", st: worst(f.st, r < 0.3 ? "bad" : r < 0.4 ? "warn" : "ok"), msg: `${f.msg}・記録がある銘柄 ${has}/${all.length}（${Math.round(r * 100)}%）` }; });
 add("atsumeru", "DS", "今日の熱量（6時間ごと）", async () => { const d = await getWin(DS + "/heat-data.js"); const f = fresh(d.at, 8, 14); return { rule: f.rule, st: worst(f.st, d.miss > 5 ? "warn" : "ok", d.cgOk === false ? "warn" : "ok"), msg: `${f.msg}・${d.n}銘柄・読めない ${d.miss}` }; });
 add("atsumeru", "DS", "仕手っぽい急騰（毎日）", async () => { const d = await getWin(DS + "/shite-data.js"); const f = fresh(d.asof, 30, 54); return { rule: f.rule + "・300銘柄未満なら黄", st: worst(f.st, d.n < 300 ? "warn" : "ok"), msg: `${f.msg}・${d.n}銘柄を見た` }; });
 
