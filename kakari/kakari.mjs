@@ -242,9 +242,12 @@ add("mitame", "DS", "部屋の画面の作りかけの文", async () => { const 
 // 顔の切れ（12/21 しゅん「ぶんしん耳切れてるだろ」）：KN のテストが全員の顔の丸の縁を測った結果（/kakari/faces-check.json）を毎時読む。
 //   切れた顔がある・測っていない係がいる＝赤（新しい係の顔を入れたのに測っていない時も止める）
 add("mitame", "KN", "顔の切れ（係の画面の丸）", async () => { const j = await getJson(KN + "/kakari/faces-check.json"), f = j.faces || {};
-  const cut = j.cut || [], miss = KAKARI.filter((k) => !(k.id in f)).map((k) => k.name.replace(/（.*$/, ""));
-  return { rule: "頭・耳・あごが丸の縁で切れた顔が1人でも・測っていない係が1人でもいれば赤", st: cut.length || miss.length ? "bad" : "ok",
-    msg: cut.length ? `切れ ${cut.length}人：${cut.map((x) => x.id || x).join("・").slice(0, 80)}` : miss.length ? `測っていない ${miss.length}人：${miss.join("・").slice(0, 80)}` : `${Object.keys(f).length}人とも切れなし` }; });
+  const cut = j.cut || [], miss0 = KAKARI.filter((k) => !(k.id in f)), nm = (k) => k.name.replace(/（.*$/, "");
+  // 測っていない係：絵がまだ無い（新しく入った係）は黄、絵はあるのに測っていないのは赤
+  const has = await Promise.all(miss0.map((k) => fetch(`${KN}/kakari/img/${k.id}.webp`, { method: "HEAD", signal: AbortSignal.timeout(10000) }).then((r) => r.ok).catch(() => false)));
+  const miss = miss0.filter((k, i) => has[i]).map(nm), noimg = miss0.filter((k, i) => !has[i]).map(nm);
+  return { rule: "頭・耳・あごが丸の縁で切れた顔・絵があるのに測っていない係が1人でもいれば赤・絵がまだの係は黄", st: cut.length || miss.length ? "bad" : noimg.length ? "warn" : "ok",
+    msg: cut.length ? `切れ ${cut.length}人：${cut.map((x) => x.id || x).join("・").slice(0, 80)}` : miss.length ? `絵があるのに測っていない ${miss.length}人：${miss.join("・").slice(0, 80)}` : noimg.length ? `${Object.keys(f).length}人は切れなし・絵がまだ ${noimg.length}人：${noimg.join("・").slice(0, 60)}` : `${Object.keys(f).length}人とも切れなし` }; });
 
 // ── なおす係
 add("naosu", "KN", "毎日の自動の見直し（PC）", async () => { const j = await getJson(KN + "/auto/status.json"); return fresh(j.at, 30, 54); });
@@ -386,7 +389,7 @@ export function settle(prev, res, opsHeal = {}, opsLast = {}, t = now, quiet = {
 export function todoAdd(prev = [], raw = "", t = now) { const xs = [...(prev || [])];
   if (raw && String(raw).trim()) xs.unshift({ at: new Date(t).toISOString(), items: String(raw).split("|").map((x) => x.trim()).filter(Boolean).slice(0, 5).map((x) => { const [what, ...r] = x.split("→"); return { what: what.trim().slice(0, 80), res: r.join("→").trim().slice(0, 80) }; }) });
   return xs.filter((x) => t - Date.parse(x.at) < 7 * 24 * H).slice(0, 7); }
-export const INV = new Set(["torihiki", "shirabe", "risk", "kumicho", "naminori", "kinri", "mekiki", "antei", "shubi", "seme", "chou", "kikai", "souatari"]);
+export const INV = new Set(["torihiki", "shirabe", "risk", "kumicho", "naminori", "kinri", "mekiki", "antei", "shubi", "seme", "chou", "kikai", "souatari", "eth", "alt", "dip", "shite", "arb"]);
 // リーダーが持つ決まり（12/21 しゅん「しっかりやるにはちゃんとした知識もいるし、命令しなきゃいけないし、責任がある」）
 //   リーダーは毎時、自分の組の決まりを1つずつ、どの項目を見て確かめたかつきで書く（確かめた跡）。見る項目が無い決まりは「見ていない」＝監督へ上げる
 export const KIMARI = {
