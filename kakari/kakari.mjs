@@ -186,9 +186,9 @@ add("osaifu", "KN・DS", "GitHub の機械（非公開は月2,000分）", async 
   const lag = rs.filter(([, r]) => !r.err && !r.done && (ageH(r.upTo) ?? 0) > 2);
   if (lag.length && used < 1600) { const [, r] = lag.reduce((a, b) => (Date.parse(a[1].upTo) < Date.parse(b[1].upTo) ? a : b)), u = new Date(Date.parse(r.upTo) + 9 * H);
     return { rule: "1,600分で黄・このままの早さで月2,000分を超えそうなら赤・見えないリポジトリがあれば黄", st: blind.length ? "warn" : "ok", msg: `数え途中（${u.getUTCMonth() + 1}/${u.getUTCDate()} ${u.getUTCHours()}時の分まで・今月 ${used}分）${blind.length ? `・見えない：${blind.join("・")}` : ""}` }; }
-  // 12/21 採点ループ：このままの見込みが8割5分（1,700分）を超えたら黄＝重い物を足さない合図
-  const st = used >= 2000 || (fr > 0.15 && proj > 2000) ? "bad" : used >= 1600 || blind.length || (fr > 0.15 && proj > 1700) ? "warn" : "ok";
-  return { rule: "1,600分か、このままの見込みが1,700分（8割5分）を超えたら黄・月2,000分を超えそうなら赤・見えないリポジトリがあれば黄", st, msg: `今月 ${used}分（${rs.filter(([, r]) => !r.err).map(([k, r]) => `${k} ${r.min}分`).join("・") || "なし"}）・このままだと月 約${Math.round(proj)}分${blind.length ? `・見えない：${blind.join("・")}（鍵に入っていない）` : ""}` }; });
+  // 12/22 しゅん「2000分はかなり余裕を持たせといて」→ 目安は7割（1,400分）。使ったか見込みが7割を超えたら黄・9割（1,800分）を使ったか2,000分を超えそうなら赤
+  const st = used >= 1800 || (fr > 0.15 && proj > 2000) ? "bad" : used >= 1400 || blind.length || (fr > 0.15 && proj > 1400) ? "warn" : "ok";
+  return { rule: "使った分か、このままの見込みが1,400分（7割・しゅん「かなり余裕を」）を超えたら黄・1,800分を使ったか月2,000分を超えそうなら赤・見えないリポジトリがあれば黄", st, msg: `今月 ${used}分（${rs.filter(([, r]) => !r.err).map(([k, r]) => `${k} ${r.min}分`).join("・") || "なし"}）・このままだと月 約${Math.round(proj)}分${blind.length ? `・見えない：${blind.join("・")}（鍵に入っていない）` : ""}` }; });
 
 // ── まもり係（12/20）：鍵の漏れ・買え売れの文・規約や料金の変更
 // 鍵らしい文字の形（GitHub・OpenAI 型・AWS・秘密鍵・Slack・Google・ntfy の宛先）。ntfy のトピック名は人に見せない決まり（DropScope 台帳 #34）
@@ -552,7 +552,7 @@ export function board(prev = [], out, t = now) {
 export function kaizen(out, wk = []) {
   const W = (id) => wk.find((x) => x.id === id) || {}, C = (k, re) => out.checks.find((c) => c.k === k && re.test(c.name)), xs = [];
   const add = (k, idea, why, v, reason) => xs.push({ k, who: (KAKARI.find((x) => x.id === k)?.name || k).replace(/（.*$/, ""), idea, why, v, reason });
-  const gh = C("osaifu", /GitHub の機械/); if (gh && gh.st !== "ok") add("osaifu", "GitHub の機械が黄の間は、非公開の起こし直しを1日1回までにする決まりを作る", `このままだと月 ${(String(gh.msg).match(/約[0-9,]+分/) || ["?"])[0]}（2,000分まで）`, "しゅんへ", "枠を守る良い案。ただ起こし直しの決まりを変える＝カードが要る");
+  const gh = C("osaifu", /GitHub の機械/); if (gh && gh.st !== "ok") add("osaifu", "GitHub の機械が黄の間は、非公開の起こし直しを1日1回までにする決まりを作る", `このままだと月 ${(String(gh.msg).match(/約[0-9,]+分/) || ["?"])[0]}（目安 1,400分）`, "採る", "12/22 しゅん「2000分はかなり余裕を持たせといて」で入れた（KN の起こし直しが1日1回まで・黄の線は7割）");
   add("naosu", "同じ元を見る係が多い時は、元が止まったら代表1人だけが起こし、他は掲示板で知る", "lsw-2h を5人が見ている", "採らない", "起こすのは1回だけの作りがもう入っている。知らせ合う所は今回の掲示板で足した");
   if (W("mamori").flap >= 2) add("mamori", "誤報を出したら、次の日に同じ形の試しを自分で足す決まりにする", `今週 誤報の疑い ${W("mamori").flap}回`, "採る", "同じ誤報をくり返さない向き。学びノートに入れる");
   add("kaku", "書いた物の中身の正しさを、ケンジ（答え合わせ係）に週1で抜き打ちしてもらう", "今は古さと件数しか見ていない", "採る", "部下どうしの確かめ。掲示板で頼む形にする");
