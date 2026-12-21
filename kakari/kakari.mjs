@@ -19,8 +19,8 @@ const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=
 // 係（画面の順）
 // 12/21 しゅん「キャラとキャラ名を全部変えたい・全員人間風・男女均等」→ 人の名前（係の名前はかっこに残す）。絵は KN public/kakari/img/<id>.webp
 export const KAKARI = [
-  { id: "boss", name: "ぶんしん（係長）", job: "係をまとめる・毎朝 7:23 に赤を見回って直す" },
-  { id: "miharu", name: "ジン（見張り係）", job: "止まった所・不具合を探す" },
+  { id: "boss", name: "ぶんしん（監督）", job: "2人のリーダーの報告を読んで方針と配分を決める・毎朝 7:23 に見回って直す" },
+  { id: "miharu", name: "ジン（見張り係）", job: "止まった所・不具合を探す", lead: "site" },
   { id: "atsumeru", name: "コトハ（集め係）", job: "値段・ニュース・注意報・銘柄のデータ" },
   { id: "kaku", name: "ユヅキ（書き係）", job: "分析レポート・要約・声・数え直し" },
   { id: "kotae", name: "ケンジ（答え合わせ係）", job: "合図やレポートが当たったか" },
@@ -34,7 +34,7 @@ export const KAKARI = [
   { id: "shirabe", name: "ノエル（しらべ係）", job: "売買の手法を過去のデータで試す" },
   { id: "risk", name: "カグラ（リスク係）", job: "損の上限で止める・最大のへこみ" },
   // 12/21 しゅん「型にハマらず稼ぐ部隊・新しく稼ぐエキスパート組」：稼ぎ屋組（DropScope の別の仮の口座・scripts/kasegi・本物のお金は使わない）。絵と名前は KN PR 167
-  { id: "kumicho", name: "ダイゴ（稼ぎ屋組 組長）", job: "3人の成績を見てお金を配り直す・止める線" },
+  { id: "kumicho", lead: "inv", name: "ダイゴ（稼ぎ屋組 組長）", job: "3人の成績を見てお金を配り直す・止める線" },
   { id: "naminori", name: "ナギ（稼ぎ屋組 波乗り）", job: "BTC の上げの流れに乗る・崩れたら降りる" },
   { id: "kinri", name: "シズク（稼ぎ屋組 金利取り）", job: "値動きに賭けず資金調達料を取る" },
   { id: "mekiki", name: "アキラ（稼ぎ屋組 目利き）", job: "毎朝 材料を読んで理由つきで自由に張る" },
@@ -359,6 +359,38 @@ export function settle(prev, res, opsHeal = {}, opsLast = {}, t = now, quiet = {
   return { heals, healed: healed.slice(0, 30), tell, local };
 }
 
+// ── 監督とサブリーダー（12/21 しゅん「分身は監督みたいな役割・監督の下にサブリーダー・人間の社会と同じ」）
+// 監督ぶんしん → サブリーダー2人（サイトを守る組＝ジン・投資組＝ダイゴ）→ メンバー。リーダーは毎時、自分の組の全員を見て
+//   ①組の調子 ②今いちばん気にかける人（赤・黄・今週の点が一番低い）③自分で出した指示（起こし直し中・様子見・休ませる候補）
+//   ④監督へ上げる事（起こし直しで直らない・起こせない・赤が3時間以上・組が止まった）を書く。クレジット0（この見張りの中で数えるだけ）
+export const INV = new Set(["torihiki", "shirabe", "risk", "kumicho", "naminori", "kinri", "mekiki", "antei", "shubi", "seme", "chou", "kikai", "souatari"]);
+export function leaders(out, wk = [], t = now) {
+  const nm = (id) => (KAKARI.find((k) => k.id === id)?.name || id).replace(/（.*$/, "");
+  const grp = (g) => KAKARI.filter((k) => k.id !== "boss" && (g === "inv" ? INV.has(k.id) : !INV.has(k.id)));
+  const res = {};
+  for (const g of ["site", "inv"]) {
+    const lead = KAKARI.find((k) => k.lead === g)?.id, mem = grp(g), ks = out.kakari.filter((k) => mem.some((m) => m.id === k.id));
+    const cs = out.checks.filter((c) => mem.some((m) => m.id === c.k) && !c.prep), orders = [], up = [];
+    for (const c of cs.filter((c) => c.st !== "ok")) {
+      const who = nm(c.k), hrs = c.since ? (t - Date.parse(c.since)) / H : 0;
+      if (c.fix && (c.fix.res === "直らない" || c.fix.res === "起こせない")) up.push(`${who}の「${c.name}」：起こし直しても${c.fix.res === "起こせない" ? "起こせない" : "直らない"}`);
+      else if (c.fix) orders.push(`${who}に「${c.name}」を起こし直させた（直ったか見ている）`);
+      else if (c.st === "bad" && hrs >= 3) up.push(`${who}の「${c.name}」：赤が${Math.round(hrs)}時間続いている`);
+      else orders.push(`${who}の「${c.name}」は${c.st === "bad" ? "赤" : "黄"}。様子を見る${c.st === "bad" ? "（3時間で監督へ）" : ""}`);
+    }
+    // 投資組：止まった組（−20%）は休ませる候補・BTC 持ちっぱなしに負けている組は数を見て入れ替え候補
+    if (g === "inv") for (const c of cs) if (/止ま/.test(c.msg) && c.st === "bad") up.push(`${nm(c.k)}は止める線で止まった：休ませるか決まりを見直すか（監督が決める）`);
+    const w = wk.filter((x) => mem.some((m) => m.id === x.id) && x.pt != null), low = w.length ? w.reduce((a, b) => (b.pt < a.pt ? b : a)) : null;
+    const bad = ks.filter((k) => k.st === "bad"), warn = ks.filter((k) => k.st === "warn"), prepN = mem.filter((m) => { const x = out.checks.filter((c) => c.k === m.id); return x.length && x.every((c) => c.prep); }).length;
+    const focus = bad[0]?.id || warn[0]?.id || (low && low.pt < 90 ? low.id : null);
+    const mood = bad.length ? `赤 ${bad.length}人` : warn.length ? `黄 ${warn.length}人・赤なし` : "全員 OK";
+    res[g] = { lead, n: mem.length, ok: ks.filter((k) => k.st === "ok").length, bad: bad.length, warn: warn.length, prep: prepN, st: worst(...ks.map((k) => k.st)),
+      say: `${mem.length}人中 ${mood}${prepN ? `（準備中 ${prepN}人）` : ""}${focus ? `。今いちばん気にかける人：${nm(focus)}` : ""}${low && low.pt < 90 ? `。今週いちばん点が低い：${nm(low.id)}（${low.pt}点）` : ""}`,
+      orders: orders.slice(0, 6), up: up.slice(0, 6), at: new Date(t).toISOString() };
+  }
+  return res;
+}
+
 export async function run(prev = {}, boss = null, ops = {}) {
   BOSS = boss || prev.boss || null;
   const L = prev.learn || {};
@@ -517,10 +549,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const prepK = new Set(KAKARI.filter((k) => { const cs = out.checks.filter((c) => c.k === k.id); return cs.length && cs.every((c) => c.prep); }).map((k) => k.id));
   for (const id of prepK) { const x = (out.score[jday(now)][id] ||= { h: 0, miss: 0, fix: 0, fail: 0, flap: 0 }); x.prep = 1; }
   out.lv = levels(prev, out.score, out.week, now, prepK); out.lvv = 2;
+  out.leaders = leaders(out, out.week);   // サブリーダー2人の報告（監督ぶんしんが毎朝読む）
   out.train = [...(prev.train || [])]; if (e.BOSS_TRAIN) out.train.unshift({ at: new Date(now).toISOString(), note: String(e.BOSS_TRAIN).slice(0, 200) }); out.train = out.train.slice(0, 12);
   fs.writeFileSync(arg("out", "kakari.json"), JSON.stringify(out, null, 1));
   for (const k of out.kakari) console.log(`${{ ok: "🟢", warn: "🟡", bad: "🔴" }[k.st]} ${k.name}：${k.n}つ中 赤${k.bad}・黄${k.warn}`);
   for (const c of out.checks.filter((c) => c.st !== "ok")) console.log(`  ${c.st === "bad" ? "赤" : "黄"} ${c.site} ${c.name}：${c.msg}${c.fix ? `【${c.fix.res}：${c.fix.wf}】` : ""}`);
+  for (const [g, L] of Object.entries(out.leaders)) console.log(`📋 ${g === "site" ? "サイトを守る組" : "投資組"}のリーダー：${L.say}${L.up.length ? `・監督へ ${L.up.length}` : ""}`);
   for (const c of out.checks.filter((c) => c.want)) console.log(`  Kurie Nova に頼む：${c.want.repo}/${c.want.wf}（${c.name}）`);
   // スマホへ：直しようのない新しい赤と、直しに行ったが直せなかった赤だけ（同じ赤は続いている間は鳴らさない）
   if (tell.length && process.env.NTFY_KAKARI) {

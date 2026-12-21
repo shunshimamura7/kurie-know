@@ -74,3 +74,25 @@ console.log("manabi ok");
   assert.ok(["torihiki", "shirabe", "risk"].every((id) => KAKARI.some((k) => k.id === id)));
   assert.equal(dayGain({ h: 0, pnl: 0.005 }), 45); assert.equal(dayGain({ h: 0, pnl: -0.05 }), 20); }
 console.log("torihiki ok");
+
+// 監督とサブリーダー（12/21）：リーダー2人が組の中を見て、指示と監督へ上げる事を書く
+{
+  const { leaders } = await import("./kakari.mjs");
+  const T = Date.parse("2026-12-21T12:00:00Z"), ago = (h) => new Date(T - h * 3600e3).toISOString();
+  const out = { kakari: KAKARI.map((k) => ({ id: k.id, st: k.id === "kaku" ? "bad" : k.id === "seme" ? "bad" : k.id === "kinri" ? "warn" : "ok" })),
+    checks: [{ k: "kaku", name: "分析レポート", st: "bad", msg: "止まった", since: ago(1), fix: { res: "待ち", wf: "x.yml" } },
+      { k: "mitame", name: "見た目", st: "bad", msg: "赤", since: ago(4) },
+      { k: "naosu", name: "直し", st: "bad", msg: "赤", since: ago(1), fix: { res: "直らない" } },
+      { k: "seme", name: "自分の組の成績", st: "bad", msg: "−20%・止まった", since: ago(1) },
+      { k: "kinri", name: "金利取り", st: "warn", msg: "黄", since: ago(1) },
+      { k: "mekiki", name: "目利き", st: "ok", msg: "準備中", prep: 1 }] };
+  const L = leaders(out, [{ id: "atsumeru", pt: 70 }, { id: "antei", pt: 95 }], T);
+  assert.equal(L.site.lead, "miharu"); assert.equal(L.inv.lead, "kumicho");
+  assert.ok(L.site.orders.some((x) => /起こし直させた/.test(x)));
+  assert.ok(L.site.up.some((x) => /4時間/.test(x)) && L.site.up.some((x) => /直らない/.test(x)));
+  assert.ok(L.inv.up.some((x) => /止める線で止まった/.test(x)));
+  assert.ok(L.inv.orders.some((x) => /様子を見る/.test(x)));
+  assert.match(L.site.say, /今週いちばん点が低い：コトハ（70点）/);
+  assert.equal(L.inv.n, 13); assert.equal(KAKARI[0].name, "ぶんしん（監督）");
+  console.log("leaders ok");
+}
