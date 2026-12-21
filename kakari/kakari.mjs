@@ -395,7 +395,7 @@ export const INV = new Set(["torihiki", "shirabe", "risk", "kumicho", "naminori"
 export const KIMARI = {
   site: [
     { r: "顔が丸で切れていない（頭・耳・あご）", m: /顔の切れ/ },
-    { r: "画面に作りかけの文が無い（undefined・NaN など）", m: /作りかけ/ },
+    { r: "画面に作りかけの文が無い（中身の抜けた文字・数字にならない値）", m: /作りかけ/ },
     { r: "見た目の健康診断が毎日動き、開けないページが無い", m: /見た目の健康診断/ },
     { r: "鍵・宛先が漏れていない", m: /鍵|漏れ/ },
   ],
