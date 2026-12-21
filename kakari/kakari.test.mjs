@@ -120,3 +120,13 @@ console.log("torihiki ok");
   assert.match(L.site.say, /しゅんに見つけられた間違い 1件/); assert.match(L.inv.shun[0], /数字の間違い/);
   console.log("miss ok");
 }
+// 12/21 採点ループ：準備中の係は点を出さない・練習の赤は赤の時間に数えない・練習が直れば「自分で直した」
+{ const T = Date.parse("2026-12-21T13:00:00Z"), iso = (h) => new Date(T + h * 3600e3).toISOString();
+  const sc = { "2026-12-21": { mekiki: { h: 5, miss: 0, fix: 0, fail: 0, flap: 0 }, naosu: { h: 0, miss: 0, fix: 0, fail: 0, flap: 0 } } };
+  const w = week(sc, T, new Set(["mekiki"])); assert.equal(w.find((x) => x.id === "mekiki").pt, null); assert.equal(w.find((x) => x.id === "mekiki").prep, 1); assert.equal(w.find((x) => x.id === "naosu").pt, 100);
+  const drill = { key: "naosu|起こし直しの練習（毎日）", k: "naosu", site: "係", name: "起こし直しの練習（毎日）", st: "bad", msg: "m", drill: 1, since: iso(-1), heal: { repo: "kurie-know", wf: "practice.yml" }, stale: true };
+  const s1 = settle({ checks: [] }, [drill], {}, {}, T); assert.equal(s1.local.length, 1); assert.equal(s1.tell.length, 0);
+  const sc1 = score({ at: iso(-1) }, { at: iso(0), checks: [drill], healed: [], heals: s1.heals }, T); assert.equal(sc1["2026-12-21"].naosu.h, 0);
+  const s2 = settle({ checks: [drill], heals: s1.heals }, [{ ...drill, st: "ok", stale: false, since: null }], {}, {}, T + 3600e3); assert.equal(s2.healed.length, 1); assert.equal(s2.healed[0].wf, "practice.yml");
+  console.log("drill ok");
+}

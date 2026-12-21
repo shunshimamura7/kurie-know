@@ -1,0 +1,29 @@
+name: practice
+# 12/21 起こし直しの練習：見張り（kakari.yml）がこの印の古さを見て、24時間で古くなったら自分でこれを起こす。
+# 本番の物は何も変えない（practice 枝の practice.json に時刻と回数を書くだけ）。schedule は無い＝起こされた時だけ動く
+on: { workflow_dispatch: {} }
+permissions: { contents: write }
+concurrency: { group: practice, cancel-in-progress: false }
+jobs:
+  mark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 練習の印を書く
+        env: { GH_TOKEN: "${{ github.token }}", REPO: "${{ github.repository }}" }
+        run: |
+          set -e
+          # 枝が無ければ main から作る（消したり上書きしたりはしない）
+          if ! gh api "repos/$REPO/git/ref/heads/practice" >/dev/null 2>&1; then
+            sha=$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)
+            gh api -X POST "repos/$REPO/git/refs" -f ref=refs/heads/practice -f sha="$sha" >/dev/null
+          fi
+          cur=$(gh api "repos/$REPO/contents/practice.json?ref=practice" 2>/dev/null || echo '{}')
+          old=$(echo "$cur" | jq -r '.sha // empty')
+          n=$(echo "$cur" | jq -r '.content // empty' | base64 -d 2>/dev/null | jq -r '.n // 0' 2>/dev/null || echo 0)
+          [ -z "$n" ] && n=0
+          body=$(printf '{"at":"%s","n":%d}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" $((n+1)))
+          args=(-X PUT "repos/$REPO/contents/practice.json" -f branch=practice -f message="練習の印 $((n+1))回目" -f content="$(printf '%s' "$body" | base64 -w0)")
+          [ -n "$old" ] && args+=(-f sha="$old")
+          gh api "${args[@]}" >/dev/null
+          echo "$body"
