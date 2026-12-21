@@ -363,6 +363,9 @@ export function settle(prev, res, opsHeal = {}, opsLast = {}, t = now, quiet = {
 // 監督ぶんしん → サブリーダー2人（サイトを守る組＝ジン・投資組＝ダイゴ）→ メンバー。リーダーは毎時、自分の組の全員を見て
 //   ①組の調子 ②今いちばん気にかける人（赤・黄・今週の点が一番低い）③自分で出した指示（起こし直し中・様子見・休ませる候補）
 //   ④監督へ上げる事（起こし直しで直らない・起こせない・赤が3時間以上・組が止まった）を書く。クレジット0（この見張りの中で数えるだけ）
+export function todoAdd(prev = [], raw = "", t = now) { const xs = [...(prev || [])];
+  if (raw && String(raw).trim()) xs.unshift({ at: new Date(t).toISOString(), items: String(raw).split("|").map((x) => x.trim()).filter(Boolean).slice(0, 5).map((x) => { const [what, ...r] = x.split("→"); return { what: what.trim().slice(0, 80), res: r.join("→").trim().slice(0, 80) }; }) });
+  return xs.filter((x) => t - Date.parse(x.at) < 7 * 24 * H).slice(0, 7); }
 export const INV = new Set(["torihiki", "shirabe", "risk", "kumicho", "naminori", "kinri", "mekiki", "antei", "shubi", "seme", "chou", "kikai", "souatari"]);
 export function leaders(out, wk = [], t = now) {
   const nm = (id) => (KAKARI.find((k) => k.id === id)?.name || id).replace(/（.*$/, "");
@@ -550,6 +553,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const id of prepK) { const x = (out.score[jday(now)][id] ||= { h: 0, miss: 0, fix: 0, fail: 0, flap: 0 }); x.prep = 1; }
   out.lv = levels(prev, out.score, out.week, now, prepK); out.lvv = 2;
   out.leaders = leaders(out, out.week);   // サブリーダー2人の報告（監督ぶんしんが毎朝読む）
+  // 監督の今日やる事（12/21 しゅん「リーダー・サブリーダーどんどん動け、俺が言わなくても」）：朝の見回りが3つ決めて手をつけ、結果つきで入れる。7日分残す
+  out.todo = todoAdd(prev.todo, e.BOSS_TODO, now);
   out.train = [...(prev.train || [])]; if (e.BOSS_TRAIN) out.train.unshift({ at: new Date(now).toISOString(), note: String(e.BOSS_TRAIN).slice(0, 200) }); out.train = out.train.slice(0, 12);
   fs.writeFileSync(arg("out", "kakari.json"), JSON.stringify(out, null, 1));
   for (const k of out.kakari) console.log(`${{ ok: "🟢", warn: "🟡", bad: "🔴" }[k.st]} ${k.name}：${k.n}つ中 赤${k.bad}・黄${k.warn}`);

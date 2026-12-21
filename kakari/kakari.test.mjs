@@ -96,3 +96,10 @@ console.log("torihiki ok");
   assert.equal(L.inv.n, 13); assert.equal(KAKARI[0].name, "ぶんしん（監督）");
   console.log("leaders ok");
 }
+{
+  const { todoAdd } = await import("./kakari.mjs");
+  const T = Date.parse("2026-12-21T22:30:00Z"), x = todoAdd([{ at: "2026-12-10T00:00:00Z", items: [] }], "見た目の赤を直す→PR を出した | ナギの止まりを調べる→決まりのまま", T);
+  assert.equal(x.length, 1); assert.deepEqual(x[0].items[0], { what: "見た目の赤を直す", res: "PR を出した" }); assert.equal(x[0].items.length, 2);
+  assert.equal(todoAdd(x, "", T).length, 1);
+  console.log("todo ok");
+}
