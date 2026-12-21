@@ -495,6 +495,33 @@ export function coach(out, mem, wk = []) {
       : "このまま。毎日の成績を保ち、本番で自分で直した記録を作る";
     return { id: m.id, who: nm(m.id), say }; }).filter(Boolean);
 }
+// 部下からの提案（12/22 しゅん「いつも部下に命令だから、部下から提案もどんどんさせて」）
+//   部下が自分の数字から毎時「こうしたい」を出し、その組のリーダーが 採る／採らない／しゅんへ を理由つきで決めて残す（14日）。
+//   採った提案は監督の朝の見回りが「今日やる事」の候補にする。仮の口座の決まりに触る提案は必ず「しゅんへ」（カード）。ゆるめる向き（大きさ・同時の数を増やす・止める線を遠く）は採らない（A1）
+export function propose(prev = [], out, wk = [], ad = null, t = now) {
+  const nm = (id) => (KAKARI.find((k) => k.id === id)?.name || id).replace(/（.*$/, ""), xs = [];
+  const P = (k, key, what, why, v, reason) => xs.push({ key: `${k}|${key}`, k, who: nm(k), what, why, v, reason });
+  for (const c of out.checks) { if (c.prep || c.drill || c.st === "ok" || !c.since) continue; const h = (t - Date.parse(c.since)) / H;
+    if (h >= 24 && !(c.fix && c.fix.res === "待ち")) P(c.k, "stuck:" + c.name, `「${c.name}」の${c.st === "bad" ? "赤" : "黄"}を終わらせる直し方を決めたい`, `${Math.round(h)}時間続いている：${String(c.msg).slice(0, 60)}`, "採る", "長く続く黄・赤は放っておかない。監督の今日やる事の候補にする"); }
+  for (const w of wk) { if (w.pt == null) continue;
+    if (w.flap >= 2) P(w.id, "flap", "線の前提（元の仕組みが何時間ごとに動くか）を確かめ直したい", `今週 誤報の疑い ${w.flap}回`, "採る", "誤報を減らすのは見張りの中身を良くする向き");
+    if (w.miss >= 3) P(w.id, "miss", "読めない時の別の読み道を持ちたい", `今週 見えなかった ${w.miss}回`, "採る", "見えない時間を減らす向き"); }
+  for (const k of KAKARI.filter((k) => k.id !== "boss")) { const cs = out.checks.filter((c) => c.k === k.id && !c.prep), fo = cs.filter((c) => FRESH_ONLY.test(c.rule || "") && !c.heal);
+    if (fo.length) P(k.id, "heal:" + fo[0].name, `「${fo[0].name}」が止まった時の起こし直し先を持ちたい`, `古さだけ見ていて起こし直し先が無い項目 ${fo.length}つ`, "採る", "止まった時に自分で戻せる向き"); }
+  if (ad) { const fix = Date.parse("2026-12-21T15:22:00Z");
+    for (const [ty, v] of Object.entries(ad.ty || {})) if (v.n >= 3 && !v.w) P("torihiki", "ty:" + ty, `型「${v.sn}」を受けないようにしたい（締める向き）`, `${v.n}回 全部負け（${yen(v.yen)}）`, "しゅんへ", "仮の口座の決まりに触る＝締める向きでもカード");
+    const lim = ad.cash0 * (ad.P?.risk ?? 0.01), big = (ad.closed || []).filter((x) => x.at > fix && x.yen < -lim);
+    if (big.length) P("risk", "big", "1回の大きさをもっと小さくしたい", `直した後も1回の損が上限をこえた ${big.length}回（${big.map((x) => x.s).join("・")}）`, "しゅんへ", "仮の口座の決まりに触る＝カード");
+    for (const v of ad.vars || []) if (v.n >= 30 && v.eq > ad.eq && v.mdd <= Math.max((ad.mdd || 0) * 1.2, 0.02))
+      v.up ? P("shirabe", "var:" + v.id, `版「${v.sn}」を本線にしたい`, `30回以上で本線より上（${yen(v.eq)}）`, "採らない", "大きさや同時の数を増やす版＝ゆるめる向き（A1）")
+        : P("shirabe", "var:" + v.id, `版「${v.sn}」を本線にしたい`, `${v.n}回で本線より上（${yen(v.eq)} 対 ${yen(ad.eq)}・へこみ ${((v.mdd || 0) * 100).toFixed(1)}%）`, "しゅんへ", "締める向きの版でも本線を変える＝カード");
+    for (const v of ad.vars || []) if (v.n >= 5 && v.n < 30 && !v.up && v.eq > ad.eq) P("shirabe", "watch:" + v.id, `版「${v.sn}」を見守りたい（まだ本線にしない）`, `${v.n}回で本線より上（${yen(v.eq)} 対 ${yen(ad.eq)}）・30回まで待つ`, "今は採らない", "回数が30に届かない＝偶然かもしれない。届いたらもう一度出す"); }
+  // 前の記録と合わせる：同じ提案は最初の時刻を残す・14日で消す
+  const old = new Map((prev || []).map((x) => [x.key, x]));
+  const cur = xs.map((x) => ({ ...x, at: old.get(x.key)?.at || new Date(t).toISOString(), now: 1 }));
+  const gone = (prev || []).filter((x) => !xs.some((y) => y.key === x.key) && t - Date.parse(x.at) < 14 * 24 * H).map((x) => ({ ...x, now: 0 }));
+  return [...cur, ...gone].slice(0, 60);
+}
 export function leaders(out, wk = [], t = now) {
   const nm = (id) => (KAKARI.find((k) => k.id === id)?.name || id).replace(/（.*$/, "");
   const grp = (g) => KAKARI.filter((k) => k.id !== "boss" && (g === "inv" ? INV.has(k.id) : !INV.has(k.id)));
@@ -520,6 +547,7 @@ export function leaders(out, wk = [], t = now) {
       orders: orders.slice(0, 6), up: up.slice(0, 6), at: new Date(t).toISOString() };
     // 声かけ（12/22 しゅん「部下たちのチェックと、進化できそうな部下は声かけて促して」）：リーダーが毎時、1人1つ「次に伸ばす所」を決めて伝える
     res[g].coach = coach(out, mem, wk);
+    res[g].props = (out.props || []).filter((x) => x.now && mem.some((m) => m.id === x.k)).slice(0, 12);   // 部下からの提案と、リーダーの答え
     // 確かめた跡：決まりごとに見た項目と結果
     res[g].kimari = KIMARI[g].map((x) => { const hit = out.checks.filter((c) => mem.some((m) => m.id === c.k) && x.m.test(c.name));
       const st = !hit.length ? "none" : hit.some((c) => c.prep) && hit.every((c) => c.prep || c.st === "ok") ? "prep" : worst(...hit.filter((c) => !c.prep).map((c) => c.st));
@@ -707,6 +735,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   out.learn = manabi(prev, out); delete out.gohouLearn;   // 学びノート（その日の成績に覚えた数・同じ間違いを入れる＝次の日の Lv に入る）
   for (const id of prepK) { const x = (out.score[jday(now)][id] ||= { h: 0, miss: 0, fix: 0, fail: 0, flap: 0 }); x.prep = 1; }
   out.lv = levels(prev, out.score, out.week, now, prepK); out.lvv = 2;
+  out.props = propose(prev.props, out, out.week, await AD().catch(() => null));
   out.leaders = leaders(out, out.week);   // サブリーダー2人の報告（監督ぶんしんが毎朝読む）
   // 監督の今日やる事（12/21 しゅん「リーダー・サブリーダーどんどん動け、俺が言わなくても」）：朝の見回りが3つ決めて手をつけ、結果つきで入れる。7日分残す
   out.todo = todoAdd(prev.todo, e.BOSS_TODO, now);
