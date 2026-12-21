@@ -5,8 +5,8 @@ const t = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 assert.equal(fresh(t(1), 2, 4).st, "ok"); assert.equal(fresh(t(3), 2, 4).st, "warn"); assert.equal(fresh(t(5), 2, 4).st, "bad");
 assert.equal(fresh(null, 2, 4).st, "bad"); assert.equal(fresh(new Date(Date.now() + 3600e3).toISOString(), 2, 4).st, "ok");
 assert.deepEqual(winOf("// x\nwindow.DSX = {\"a\":1};\n"), { a: 1 });
-assert.equal(KAKARI.length, 16);   // 12/20 とりひき・しらべ・リスク・12/21 稼ぎ屋組の4人を足した
-assert.deepEqual(KAKARI.slice(-4).map((k) => k.id), ["kumicho", "naminori", "kinri", "mekiki"]);   // KN PR 167 の絵の名前と同じ
+assert.equal(KAKARI.length, 22);   // 12/20 とりひき・しらべ・リスク・12/21 稼ぎ屋組の4人＋性格の違う組の6人を足した
+assert.deepEqual(KAKARI.slice(-10).map((k) => k.id), ["kumicho", "naminori", "kinri", "mekiki", "antei", "shubi", "seme", "chou", "kikai", "souatari"]);   // 絵のファイル名と同じ（KN public/kakari/img）
 // 直しの帳：止まった kurie-know の仕組みはここで起こす（local）・他は Kurie Nova に頼む（want）・直ったら healed・3時間たっても赤なら tell
 { const T = Date.parse("2026-12-20T10:00:00Z"), iso = (h) => new Date(T + h * 3600e3).toISOString();
   const ck = (st, o = {}) => ({ key: "atsumeru|X", k: "atsumeru", site: "KN", name: "X", st, msg: "m", since: st === "ok" ? null : iso(-1), heal: { repo: "kurie-know", wf: "watch.yml" }, stale: st === "bad", ...o });

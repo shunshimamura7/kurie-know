@@ -38,6 +38,13 @@ export const KAKARI = [
   { id: "naminori", name: "ナギ（稼ぎ屋組 波乗り）", job: "BTC の上げの流れに乗る・崩れたら降りる" },
   { id: "kinri", name: "シズク（稼ぎ屋組 金利取り）", job: "値動きに賭けず資金調達料を取る" },
   { id: "mekiki", name: "アキラ（稼ぎ屋組 目利き）", job: "毎朝 材料を読んで理由つきで自由に張る" },
+  // 12/21 しゅん「安定型とか型を作ってできる限り多く通りでやって」：性格の違う組（同じ材料で並べて回す・DS kasegi.json の pf）
+  { id: "antei", name: "ハルカ（稼ぎ屋組 安定型）", job: "へこみを小さく・金利取り多め・200日の流れ" },
+  { id: "shubi", name: "テツ（稼ぎ屋組 守り型）", job: "目利きなしで守る・100日の流れ" },
+  { id: "seme", name: "リン（稼ぎ屋組 攻め型）", job: "波乗り多め・20日の短い流れ" },
+  { id: "chou", name: "ソウマ（稼ぎ屋組 超攻め型）", job: "波乗りと目利きに半分ずつ" },
+  { id: "kikai", name: "ミナ（稼ぎ屋組 機械だけ型）", job: "目利きなし・波乗りと金利取りだけ" },
+  { id: "souatari", name: "タクミ（稼ぎ屋組 総当たり）", job: "細かい違いの48組を並べて比べる" },
 ];
 
 const ageH = (t) => { const x = typeof t === "number" ? t : Date.parse(t); return Number.isFinite(x) ? Math.max(0, (now - x) / H) : null; };
@@ -264,6 +271,13 @@ add("kinri", "DS", "金利取り（資金調達料）", async () => { const d = 
   return { rule: f.rule, st: f.st, msg: `${f.msg}・${d.kinri ? `${d.kinri}銘柄で受け取り中` : "休み（過熱していない）"}・始めてから ${pc(s.ret)}`, num: s.ret }; });
 add("mekiki", "DS", "目利き（毎朝の判断）", async () => { const d = await KG(); if (!d) return KPREP; const s = slOf(d, "mekiki"), f = fresh(d.at, 7, 9);
   return { rule: f.rule + "・朝の見回りが張る（張らない日もある）", st: f.st, msg: `${f.msg}・持っている ${d.mekiki ?? 0}・始めてから ${pc(s.ret)}`, num: s.ret }; });
+
+const pfOf = (d, id) => (d.pf?.named || []).find((x) => x.id === id);
+for (const [k, id] of [["antei", "antei"], ["shubi", "shubi"], ["seme", "seme"], ["chou", "chou"], ["kikai", "kikai"]])
+  add(k, "DS", "自分の組の成績（BTC と比べる）", async () => { const d = await KG(); const x = d && pfOf(d, id); if (!x) return KPREP; const f = fresh(d.at, 7, 9), h = pfOf(d, "hodl");
+    return { rule: f.rule + "・組が −20% で止まったら赤", st: worst(f.st, x.halt ? "bad" : "ok"), msg: `${f.msg}・${pc(x.pct)}（最大のへこみ ${(Math.abs(x.dd || 0) * 100).toFixed(1)}%）${h ? `・BTC 持ちっぱなし ${pc(h.pct)}` : ""}${x.halt ? "・止まった" : ""}`, num: x.pct }; });
+add("souatari", "DS", "総当たりの組（細かい違い）", async () => { const d = await KG(); const g = d?.pf?.grid; if (!g) return KPREP; const f = fresh(d.at, 7, 9);
+  return { rule: f.rule, st: f.st, msg: `${f.msg}・${g.n}組中 プラス ${g.up}・一番上 ${g.best?.sn?.replace("総当たり：", "")}（${pc(g.best?.pct)}）・一番下 ${pc(g.worst?.pct)}` }; });
 
 // ── ぶんしん（係長）：毎朝 7:23 の見回り（Claude の予定のタスク）が終わりにこの workflow を boss_* の入力つきで動かす → kakari.json の boss に残る。動かなかった日は赤
 let BOSS = null;
