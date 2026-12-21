@@ -152,3 +152,12 @@ console.log("torihiki ok");
   assert.equal(c.length, 2); assert.doesNotMatch(c[0].say, /しゅんに見つけられた/); assert.match(c[1].say, /古さだけ見ている項目が 2\/3/);
   console.log("coach ok");
 }
+// 12/22 部下からの提案：ゆるめる版は採らない・口座の決まりはしゅんへ・同じ提案は最初の時刻を残す
+{ const { propose } = await import("./kakari.mjs"); const T = Date.parse("2026-12-22T00:00:00Z");
+  const out = { checks: [{ k: "torihiki", name: "口座", st: "warn", msg: "m", since: new Date(T - 30 * 3600e3).toISOString() }] };
+  const ad = { cash0: 1e6, eq: 1e6, mdd: 0.01, P: { risk: 0.01 }, ty: { a: { n: 3, w: 0, yen: -3000, sn: "A" } }, closed: [], vars: [{ id: "big", sn: "倍", up: 1, eq: 1.1e6, n: 31, mdd: 0.01 }, { id: "half", sn: "半分", up: 0, eq: 1.05e6, n: 31, mdd: 0.005 }] };
+  const p = propose([], out, [], ad, T), v = (k) => p.find((x) => x.key.includes(k))?.v;
+  assert.equal(v("stuck"), "採る"); assert.equal(v("ty:a"), "しゅんへ"); assert.equal(v("var:big"), "採らない"); assert.equal(v("var:half"), "しゅんへ");
+  const p2 = propose(p, out, [], ad, T + 3600e3); assert.equal(p2.find((x) => x.key.includes("stuck")).at, p.find((x) => x.key.includes("stuck")).at);
+  console.log("propose ok");
+}
