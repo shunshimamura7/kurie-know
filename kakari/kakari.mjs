@@ -89,7 +89,9 @@ add("miharu", "KN", "PC の見張り（毎日）", async () => { const j = await
 // 部屋①の合図・答え合わせ・③試行中は lsw-2h（2時間ごと）の中で作るが、合図が変わらず前の公開から6時間未満なら書き換えない作り（DropScope lsw-2h.yml）。
 //   → 7時間で黄・9時間で赤（12/20 に「3時間で黄・5時間で赤・同じ回の速報より遅れたら赤」にしたのは誤報だった＝下の GOHOU）
 add("miharu", "DS", "部屋①の合図の見張り（合図が変わった時・6時間ごと）", async () => { const d = await getWin(DS + "/r1v2-live.js"); const f = fresh(d.at, 7, 9), e = (d.err || []).length;
-  return { rule: f.rule + "（合図が変わらなければ6時間ごとに書く作り）", st: worst(f.st, e >= 3 ? "warn" : "ok"), msg: `${f.msg}${e ? `・読めなかった所 ${e}件（${d.err.slice(0, 3).join("・")}）` : ""}` }; });
+  // 12/21 採点ループ：前の回から続いている読めない所と、新しい読めない所を分ける（続きは元の側の直しが要る・新しいのは混みの事が多い）
+  const pm = (PREVK.checks || []).find((x) => x.k === "miharu" && /部屋①の合図/.test(x.name))?.msg || "", old = (d.err || []).filter((x) => pm.includes(String(x).slice(0, 12))).length;
+  return { rule: f.rule + "（合図が変わらなければ6時間ごとに書く作り）・読めない所3件以上で黄", st: worst(f.st, e >= 3 ? "warn" : "ok"), msg: `${f.msg}${e ? `・読めなかった所 ${e}件（前の回から続き ${old}・新しい ${e - old}：${d.err.slice(0, 3).join("・")}）` : "・読めなかった所 0件"}` }; });
 
 // 12/20 中身の深い確かめ：値段（ありえない値・抜け・時刻は進むのに同じ値）とニュース（一番新しい記事の古さ・同じ見出しのまま）
 add("atsumeru", "KN", "値段（5分ごと）", async () => { const j = await getJson(KN + "/api/prices"); const f = fresh(j.updatedAt, 20 / 60, 1), cs = j.coins || [];
@@ -179,8 +181,9 @@ add("osaifu", "KN・DS", "GitHub の機械（非公開は月2,000分）", async 
   const lag = rs.filter(([, r]) => !r.err && !r.done && (ageH(r.upTo) ?? 0) > 2);
   if (lag.length && used < 1600) { const [, r] = lag.reduce((a, b) => (Date.parse(a[1].upTo) < Date.parse(b[1].upTo) ? a : b)), u = new Date(Date.parse(r.upTo) + 9 * H);
     return { rule: "1,600分で黄・このままの早さで月2,000分を超えそうなら赤・見えないリポジトリがあれば黄", st: blind.length ? "warn" : "ok", msg: `数え途中（${u.getUTCMonth() + 1}/${u.getUTCDate()} ${u.getUTCHours()}時の分まで・今月 ${used}分）${blind.length ? `・見えない：${blind.join("・")}` : ""}` }; }
-  const st = used >= 2000 || (fr > 0.15 && proj > 2000) ? "bad" : used >= 1600 || blind.length ? "warn" : "ok";
-  return { rule: "1,600分で黄・このままの早さで月2,000分を超えそうなら赤・見えないリポジトリがあれば黄", st, msg: `今月 ${used}分（${rs.filter(([, r]) => !r.err).map(([k, r]) => `${k} ${r.min}分`).join("・") || "なし"}）・このままだと月 約${Math.round(proj)}分${blind.length ? `・見えない：${blind.join("・")}（鍵に入っていない）` : ""}` }; });
+  // 12/21 採点ループ：このままの見込みが8割5分（1,700分）を超えたら黄＝重い物を足さない合図
+  const st = used >= 2000 || (fr > 0.15 && proj > 2000) ? "bad" : used >= 1600 || blind.length || (fr > 0.15 && proj > 1700) ? "warn" : "ok";
+  return { rule: "1,600分か、このままの見込みが1,700分（8割5分）を超えたら黄・月2,000分を超えそうなら赤・見えないリポジトリがあれば黄", st, msg: `今月 ${used}分（${rs.filter(([, r]) => !r.err).map(([k, r]) => `${k} ${r.min}分`).join("・") || "なし"}）・このままだと月 約${Math.round(proj)}分${blind.length ? `・見えない：${blind.join("・")}（鍵に入っていない）` : ""}` }; });
 
 // ── まもり係（12/20）：鍵の漏れ・買え売れの文・規約や料金の変更
 // 鍵らしい文字の形（GitHub・OpenAI 型・AWS・秘密鍵・Slack・Google・ntfy の宛先）。ntfy のトピック名は人に見せない決まり（DropScope 台帳 #34）
