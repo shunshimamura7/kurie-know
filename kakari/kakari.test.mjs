@@ -1,6 +1,6 @@
 // 係の見張りの決まり（通信なし）
 import assert from "node:assert/strict";
-import { fresh, winOf, KAKARI, settle, score, week, need, lvOf, dayGain, levels, bossGain, KEYLIKE, ADVICE } from "./kakari.mjs";
+import { fresh, winOf, KAKARI, settle, score, week, need, lvOf, dayGain, levels, bossGain, KEYLIKE, ADVICE, runFails } from "./kakari.mjs";
 const t = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 assert.equal(fresh(t(1), 2, 4).st, "ok"); assert.equal(fresh(t(3), 2, 4).st, "warn"); assert.equal(fresh(t(5), 2, 4).st, "bad");
 assert.equal(fresh(null, 2, 4).st, "bad"); assert.equal(fresh(new Date(Date.now() + 3600e3).toISOString(), 2, 4).st, "ok");
@@ -138,4 +138,10 @@ console.log("torihiki ok");
   assert.equal(riskCheck(a).st, "ok"); assert.equal(riskCheck({ ...a, closed: [{ s: "A", yen: -13000 }] }).st, "warn"); assert.equal(riskCheck({ ...a, closed: [{ s: "A", yen: -25000 }] }).st, "bad");
   assert.equal(riskCheck({ ...a, hold: [{ s: "C", yen: 1 }, { s: "C", yen: 1 }] }).st, "warn");
   console.log("recount ok");
+}
+// 12/22 続けて失敗した仕組み：1回だけは緑・2回続けば黄・まだ数えていなければ黄
+{ const q = (wf) => ({ repos: { "kurie-nova": { min: 1, wf: {} }, dropscope: { min: 1, ...(wf ? { wf } : {}) } } });
+  assert.equal(runFails(q({ a: { f: 1 } })).st, "ok"); assert.equal(runFails(q({ a: { f: 3 }, b: { f: 1 } })).st, "warn"); assert.match(runFails(q({ a: { f: 3 } })).msg, /dropscope\/a 3回/);
+  assert.equal(runFails({ repos: { dropscope: { min: 1 } } }).st, "warn"); assert.equal(runFails({}).st, "warn");
+  console.log("runFails ok");
 }

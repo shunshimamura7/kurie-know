@@ -275,6 +275,13 @@ add("naosu", "係", "公開の仕組みの失敗（kurie-know・kurie-voice）",
     const last = {}; for (const w of (await x.json()).workflow_runs || []) last[w.name] ??= w; for (const w of Object.values(last)) if (w.conclusion === "failure") bad.push(`${r}/${w.name}`); }
   return { rule: "どれかの仕組みの最後の回が失敗なら黄", st: bad.length ? "warn" : "ok", msg: bad.length ? `最後の回が失敗：${bad.join("・").slice(0, 100)}` : "最後の回はどれも成功" }; });
 
+// 12/22 分身：非公開の kurie-nova・dropscope の失敗は誰も見ていなかった（12/21 に KN の保存が3回・DS の pack1-daily が何日も落ちていた）。Kurie Nova が分を数える時に続けて失敗した回数も数える（/api/quota の wf）
+export function runFails(q) { const rs = Object.entries(q?.repos || {}), seen = rs.filter(([, r]) => r.wf), rule = "同じ仕組みが2回続けて失敗したら黄（1回だけは次の回で戻る事が多い）";
+  if (!seen.length) return { rule, st: "warn", msg: "まだ数えていない（Kurie Nova が毎時15分に数える）" };
+  const all = seen.flatMap(([k, r]) => Object.entries(r.wf).map(([w, x]) => ({ n: `${k}/${w}`, f: x.f }))), bad = all.filter((x) => x.f >= 2).sort((a, b) => b.f - a.f), one = all.length - bad.length;
+  return { rule, st: bad.length ? "warn" : "ok", msg: `${bad.length ? `続けて失敗：${bad.slice(0, 4).map((x) => `${x.n} ${x.f}回`).join("・")}` : "続けて失敗している仕組みなし"}${one ? `・最後の1回だけ失敗 ${one}つ` : ""}` }; }
+add("naosu", "KN・DS", "自動の仕組みの続けての失敗（kurie-nova・dropscope）", async () => runFails(await getJson(KN + "/api/quota")));
+
 // ── みため係（PC の見た目の健康診断：KN の全ページと DropScope の部屋）
 add("mitame", "KN・DS", "見た目の健康診断（PC・毎日）", async () => { const j = await getJson(W + "/look/look.json"); const f = fresh(j.generated, 30, 54), is = j.issues || [];
   const hard = is.filter((i) => /開けない|エラー/.test(i.kind)).length;
@@ -365,7 +372,9 @@ add("atsumeru", "DS", "新しい上場の印（毎日）", async () => { const d
 add("atsumeru", "DS", "実際に使われているか（DefiLlama・毎日）", async () => { const d = await getWin(DS + "/usage-data.js"); const f = fresh(d.at, 40, 64), n = Object.keys(d.syms || {}).length;
   return { rule: f.rule, st: worst(f.st, n < 100 ? "bad" : "ok"), msg: `${f.msg}・${n}銘柄` }; });
 add("kaku", "DS", "成績の表（部屋①の上・毎日）", async () => { const d = await getWin(DS + "/board-data.js"); const f = fresh(d.at, 30, 54); return { rule: f.rule + "・0行なら赤", st: worst(f.st, (d.rows || []).length ? "ok" : "bad"), msg: `${f.msg}・${(d.rows || []).length}行` }; });
-add("kaku", "DS", "途中の成績（毎日）", async () => { const d = await getWin(DS + "/cand-stats.js"); return fresh(d.at, 30, 54); });
+add("kaku", "DS", "途中の成績（毎日）", async () => { const d = await getWin(DS + "/cand-stats.js"); const f = fresh(d.at, 8 * 24, 10 * 24);
+  // 12/22 分身：中身が同じ日は書き直さず、7日に1回だけ日付を進める作り（DS scripts/ops/cand_stats.mjs）＝30時間の線は誤報だった。毎日動いたかは同じ仕事が作る「成績の表」の項目で見る
+  return { ...f, rule: f.rule + "（中身が同じ日は書き直さず7日に1回だけ日付を進める作り）" }; });
 add("kaku", "DS", "最近の成績表（週1）", async () => { const d = await getWin(DS + "/hyou-recent.js"); const f = fresh(d.made, 8 * 24, 15 * 24); return { rule: f.rule + "・0行なら赤", st: worst(f.st, (d.rows || []).length ? "ok" : "bad"), msg: `${f.msg}・${(d.rows || []).length}行` }; });
 add("kaku", "DS", "大百科の過去の検証（月1）", async () => { const d = await getWin(DS + "/r4v2-data.js"); return fresh(d.asof, 35 * 24, 45 * 24); });
 add("kaku", "KN", "姉さんの声（ニュース・30分ごと）", async () => { const j = await getJson("https://shunshimamura7.github.io/kurie-voice/news/index.json"); const n = Object.keys(j.k || {}).length, t = j.at || j.made;
