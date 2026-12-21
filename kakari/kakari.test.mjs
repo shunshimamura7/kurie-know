@@ -145,3 +145,10 @@ console.log("torihiki ok");
   assert.equal(runFails({ repos: { dropscope: { min: 1 } } }).st, "warn"); assert.equal(runFails({}).st, "warn");
   console.log("runFails ok");
 }
+// 12/22 声かけ：1人1つ・しゅんに見つけられた形が項目になっていれば次の事へ
+{ const { coach } = await import("./kakari.mjs");
+  const out = { checks: [{ k: "mitame", name: "顔の切れ（係の画面の丸）", st: "ok", rule: "x・y" }, { k: "kaku", name: "A", st: "ok", rule: "30時間で黄・54時間で赤" }, { k: "kaku", name: "B", st: "ok", rule: "30時間で黄・54時間で赤" }, { k: "kaku", name: "C", st: "ok", rule: "30時間で黄・54時間で赤・0なら赤" }], missLog: [{ id: "1221-ears", k: "mitame", note: "耳" }] };
+  const c = coach(out, [{ id: "mitame" }, { id: "kaku" }, { id: "boss" }], [{ id: "mitame", shun: 1 }]);
+  assert.equal(c.length, 2); assert.doesNotMatch(c[0].say, /しゅんに見つけられた/); assert.match(c[1].say, /古さだけ見ている項目が 2\/3/);
+  console.log("coach ok");
+}
