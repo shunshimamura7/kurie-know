@@ -161,3 +161,12 @@ console.log("torihiki ok");
   const p2 = propose(p, out, [], ad, T + 3600e3); assert.equal(p2.find((x) => x.key.includes("stuck")).at, p.find((x) => x.key.includes("stuck")).at);
   console.log("propose ok");
 }
+// 12/22 掲示板と改善案：同じ元を見る係へ書く・相手が緑で赤の主張は止める・助けた数
+{ const { board, kaizen } = await import("./kakari.mjs"); const T = Date.parse("2026-12-22T00:00:00Z"), hl = { repo: "dropscope", wf: "lsw-2h.yml" };
+  const out = { checks: [{ key: "torihiki|a", k: "torihiki", name: "口座", st: "bad", msg: "m", heal: hl, since: new Date(T).toISOString() }, { key: "miharu|b", k: "miharu", name: "部屋①", st: "ok", msg: "m", heal: hl }, { key: "kotae|c", k: "kotae", name: "③", st: "warn", msg: "m", heal: hl }], heals: {} };
+  const b = board([], out, T).filter((x) => x.from === "torihiki"); assert.equal(b.length, 2);
+  assert.match(b.find((x) => x.to === "miharu").lead, /^止めた/); assert.match(b.find((x) => x.to === "kotae").reply, /^拾った/); assert.deepEqual(b.find((x) => x.to === "kotae").help, ["torihiki", "kotae"]);
+  assert.equal(board(board([], out, T), out, T + 3600e3)[0].isNew, false);
+  const k = kaizen({ checks: [], props: [] }, []); assert.ok(k.every((x) => ["採る", "採らない", "しゅんへ"].includes(x.v) && x.reason));
+  console.log("board ok");
+}

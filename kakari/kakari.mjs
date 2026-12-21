@@ -522,6 +522,49 @@ export function propose(prev = [], out, wk = [], ad = null, t = now) {
   const gone = (prev || []).filter((x) => !xs.some((y) => y.key === x.key) && t - Date.parse(x.at) < 14 * 24 * H).map((x) => ({ ...x, now: 0 }));
   return [...cur, ...gone].slice(0, 60);
 }
+// 部下どうしの掲示板（12/22 しゅん「部下同士もコミュニケーション図るのは」「やって」）
+//   見つけた事：自分の項目が黄・赤で、同じ元（起こし直す仕組み）を見ている係がほかにいれば、その係へ書く → 相手は自分の項目で拾って返す
+//   （相手も黄・赤＝「拾った：同じ元の止まり」・相手は緑＝「元は動いている」→ リーダーが「止めた：止まりではない（読み違いの疑い）」）
+//   頼みたい事：GitHub の機械の見込みが黄 → ゴウへ「非公開の起こし直しを控えて」・24時間以上の黄 → ゴウへ「直す手を貸して」
+//   助けた数（help）は成績に入る：書いた係と、拾って返した係の両方
+const srcOf = (c) => (c.heal ? c.heal.ops ? c.heal.ops.replace(/#.*/, "") : `${c.heal.repo}/${c.heal.wf}` : null);
+export function board(prev = [], out, t = now) {
+  const nm = (id) => (KAKARI.find((k) => k.id === id)?.name || id).replace(/（.*$/, ""), xs = [], cs = out.checks.filter((c) => !c.prep && !c.drill);
+  const lab = (st) => (st === "bad" ? "赤" : st === "warn" ? "黄" : "緑");
+  for (const a of cs.filter((c) => c.st !== "ok")) { const S = srcOf(a); if (!S) continue;
+    const others = [...new Map(cs.filter((c) => c.k !== a.k && srcOf(c) === S).map((c) => [c.k, c])).values()].slice(0, 3);
+    for (const b of others) { const same = b.st !== "ok";
+      xs.push({ key: `see|${a.key}|${b.k}`, kind: "見つけた", from: a.k, to: b.k, text: `「${a.name}」が${lab(a.st)}。同じ元（${S}）を見ている「${b.name}」はどう？`,
+        reply: same ? `拾った：こちらの「${b.name}」も${lab(b.st)}。同じ元が怪しい` : `こちらの「${b.name}」は緑：元の仕組みは動いている`,
+        lead: same ? "通す：2人とも同じ元を指している＝元を直す" : a.st === "bad" ? `止めた：元は動いている＝止まりではない。${nm(a.k)}は自分の読み方を確かめる` : `通す：元は動いている。${nm(a.k)}の黄は中身の問題（止まりではない）`, help: same ? [a.k, b.k] : [b.k] }); } }
+  const gh = cs.find((c) => c.k === "osaifu" && /GitHub の機械/.test(c.name) && c.st !== "ok");
+  if (gh) { const nh = Object.values(out.heals || {}).filter((h) => h.repo && h.repo !== "kurie-know" && h.day === jday(t)).length;
+    xs.push({ key: "ask|gh", kind: "頼みたい", from: "osaifu", to: "naosu", text: `GitHub の機械が${lab(gh.st)}（このままだと月 ${(String(gh.msg).match(/約[0-9,]+分/) || ["?"])[0]}）。非公開の起こし直しを控えてほしい`, reply: `見た：今日の非公開の起こし直し ${nh}回。続けて見る`, lead: "通す", help: ["osaifu", "naosu"] }); }
+  for (const c of cs.filter((c) => c.st !== "ok" && c.k !== "naosu" && c.since && (t - Date.parse(c.since)) / H >= 24 && c.heal)) {
+    const h = out.heals?.[c.key]; xs.push({ key: `ask|long|${c.key}`, kind: "頼みたい", from: c.k, to: "naosu", text: `「${c.name}」が${Math.round((t - Date.parse(c.since)) / H)}時間 ${lab(c.st)}のまま。直す手を貸してほしい`,
+      reply: h ? `起こし直し：${h.res}（${h.wf}）` : c.st === "warn" ? "黄は起こし直しの外（止まりではない）。作り手への直しを監督の今日やる事へ上げる" : "次の回で起こし直す", lead: "通す", help: [c.k, "naosu"] }); }
+  const old = new Map((prev || []).map((x) => [x.key, x]));
+  const cur = xs.map((x) => ({ ...x, fromN: nm(x.from), toN: nm(x.to), at: old.get(x.key)?.at || new Date(t).toISOString(), now: 1, isNew: !old.has(x.key) || !old.get(x.key).now }));
+  const gone = (prev || []).filter((x) => !xs.some((y) => y.key === x.key) && t - Date.parse(x.at) < 3 * 24 * H).map((x) => ({ ...x, now: 0, isNew: false }));
+  return [...cur, ...gone].slice(0, 40);
+}
+// 1人ずつの改善案（組織や仕事のやり方）：自分の今の数字に合う物だけ出す。リーダーが 採る／採らない／しゅんへ を理由つきで残し、採る・しゅんへ はしゅんへの報告に載せる
+export function kaizen(out, wk = []) {
+  const W = (id) => wk.find((x) => x.id === id) || {}, C = (k, re) => out.checks.find((c) => c.k === k && re.test(c.name)), xs = [];
+  const add = (k, idea, why, v, reason) => xs.push({ k, who: (KAKARI.find((x) => x.id === k)?.name || k).replace(/（.*$/, ""), idea, why, v, reason });
+  const gh = C("osaifu", /GitHub の機械/); if (gh && gh.st !== "ok") add("osaifu", "GitHub の機械が黄の間は、非公開の起こし直しを1日1回までにする決まりを作る", String(gh.msg).slice(0, 50), "しゅんへ", "枠を守る良い案。ただ起こし直しの決まりを変える＝カードが要る");
+  add("naosu", "同じ元を見る係が多い時は、元が止まったら代表1人だけが起こし、他は掲示板で知る", "lsw-2h を5人が見ている", "採らない", "起こすのは1回だけの作りがもう入っている。知らせ合う所は今回の掲示板で足した");
+  if (W("mamori").flap >= 2) add("mamori", "誤報を出したら、次の日に同じ形の試しを自分で足す決まりにする", `今週 誤報の疑い ${W("mamori").flap}回`, "採る", "同じ誤報をくり返さない向き。学びノートに入れる");
+  add("kaku", "書いた物の中身の正しさを、ケンジ（答え合わせ係）に週1で抜き打ちしてもらう", "今は古さと件数しか見ていない", "採る", "部下どうしの確かめ。掲示板で頼む形にする");
+  if (W("kotae").flap >= 2) add("kotae", "線を引く前に、元の仕組みの作りをゴウ（直し係）に掲示板で確かめる", `今週 誤報の疑い ${W("kotae").flap}回`, "採る", "誤報の元（作りの読み違い）を先に止める");
+  const r1 = C("miharu", /部屋①の合図/); if (r1 && /続き [1-9]/.test(r1.msg)) add("miharu", "同じ読めない所が続いたら、作り手への直しを掲示板から監督へ上げる", String(r1.msg).replace(/^.*読めなかった所/, "読めなかった所").slice(0, 50), "採る", "黄を放っておかない流れ");
+  const fo = out.checks.filter((c) => c.k === "atsumeru" && FRESH_ONLY.test(c.rule || "")).length; if (fo >= 5) add("atsumeru", "古さだけの項目を、日曜の鍛える日に1つずつ中身の確かめに変える", `古さだけ ${fo}項目`, "採る", "毎週1つずつなら無理なく深くなる");
+  add("mitame", "新しく足した画面は、足した係が掲示板で頼み、その夜の健康診断で必ず撮る", "画面が増えて健康診断の「縦に伸びた」が出た", "採る", "足した物を見落とさない");
+  const tr = C("torihiki", /仮のお金の口座/); if (tr && /黄の訳/.test(tr.msg)) add("torihiki", "同じ黄の訳が24時間続いたら、口座の作り手に掲示板で頼む", String(tr.msg).replace(/^.*黄の訳：/, "").slice(0, 50), "採る", "掲示板の頼みたい事で回す");
+  add("risk", "入る前に、1回の損の見込みを費用込みで出してから受ける", "12/21 INIT が1%をこえた", "採らない", "もう入った（損切りの幅に費用を入れた直し）");
+  const ws = (out.props || []).filter((x) => x.now && /^shirabe\|watch:/.test(x.key)); if (ws.length) add("shirabe", "本線にする前の版は、あと何回で30回かを画面に出す", `見守り中の版 ${ws.length}つ`, "採る", "偶然の合格で本線を変えない。待つ理由が見える");
+  return xs;
+}
 export function leaders(out, wk = [], t = now) {
   const nm = (id) => (KAKARI.find((k) => k.id === id)?.name || id).replace(/（.*$/, "");
   const grp = (g) => KAKARI.filter((k) => k.id !== "boss" && (g === "inv" ? INV.has(k.id) : !INV.has(k.id)));
@@ -548,6 +591,9 @@ export function leaders(out, wk = [], t = now) {
     // 声かけ（12/22 しゅん「部下たちのチェックと、進化できそうな部下は声かけて促して」）：リーダーが毎時、1人1つ「次に伸ばす所」を決めて伝える
     res[g].coach = coach(out, mem, wk);
     res[g].props = (out.props || []).filter((x) => x.now && mem.some((m) => m.id === x.k)).slice(0, 12);   // 部下からの提案と、リーダーの答え
+    res[g].kaizen = (out.kaizen || []).filter((x) => mem.some((m) => m.id === x.k));   // 1人ずつの改善案と、リーダーの答え
+    res[g].board = (out.board || []).filter((x) => x.now && mem.some((m) => m.id === x.from || m.id === x.to)).slice(0, 10);   // 掲示板（リーダーが毎時見て止める）
+    const stop = res[g].board.filter((x) => /^止めた/.test(x.lead)).length; if (stop) res[g].say += `。掲示板で止めた ${stop}件`;
     // 確かめた跡：決まりごとに見た項目と結果
     res[g].kimari = KIMARI[g].map((x) => { const hit = out.checks.filter((c) => mem.some((m) => m.id === c.k) && x.m.test(c.name));
       const st = !hit.length ? "none" : hit.some((c) => c.prep) && hit.every((c) => c.prep || c.st === "ok") ? "prep" : worst(...hit.filter((c) => !c.prep).map((c) => c.st));
@@ -631,8 +677,8 @@ export function score(prev, out, t = now) {
 }
 export function week(sc, t = now, prep = new Set()) {   // 準備中の係は点を出さない（12/21 採点ループ）
   const days = Object.keys(sc).sort().filter((x) => x > jday(t - 7 * 24 * H));
-  return KAKARI.map((k) => { const s = { h: 0, miss: 0, fix: 0, fail: 0, flap: 0, shun: 0 }; for (const dd of days) for (const f in s) s[f] += sc[dd]?.[k.id]?.[f] || 0;
-    const pt = days.length ? Math.max(0, Math.min(100, Math.round(100 - (s.h * 2) / days.length * 1 - s.miss * 3 / days.length - s.fail * 10 - s.flap * 5 - s.shun * 15 + s.fix * 5))) : null;
+  return KAKARI.map((k) => { const s = { h: 0, miss: 0, fix: 0, fail: 0, flap: 0, shun: 0, help: 0 }; for (const dd of days) for (const f in s) s[f] += sc[dd]?.[k.id]?.[f] || 0;
+    const pt = days.length ? Math.max(0, Math.min(100, Math.round(100 - (s.h * 2) / days.length * 1 - s.miss * 3 / days.length - s.fail * 10 - s.flap * 5 - s.shun * 15 + s.fix * 5 + Math.min(10, s.help * 2)))) : null;
     return prep.has(k.id) ? { id: k.id, pt: null, prep: 1, ...s, h: +s.h.toFixed(1), days: days.length } : { id: k.id, pt, ...s, h: +s.h.toFixed(1), days: days.length }; });
 }
 
@@ -647,7 +693,7 @@ export const lvOf = (exp) => { let L = 1; while (L < 99 && exp >= need(L + 1)) L
 export function dayGain(x) { if (!x) return 0; if (x.pnl != null) return dayGain0(x) + Math.max(-20, Math.min(20, Math.round(x.pnl * 1000)));
   return dayGain0(x); }
 function dayGain0(x) { const perfect = !x.h && !x.miss && !x.flap && !x.fail && !x.rep && !x.shun;
-  return Math.max(0, (perfect ? 40 : 30) - Math.ceil(x.h || 0) * 3 - (x.miss || 0) * 5 - (x.flap || 0) * 8 - (x.fail || 0) * 15 - (x.rep || 0) * 10 - (x.shun || 0) * 20) + Math.min(10, (x.fix || 0) * 5) + Math.min(9, (x.learn || 0) * 3); }
+  return Math.max(0, (perfect ? 40 : 30) - Math.ceil(x.h || 0) * 3 - (x.miss || 0) * 5 - (x.flap || 0) * 8 - (x.fail || 0) * 15 - (x.rep || 0) * 10 - (x.shun || 0) * 20) + Math.min(10, (x.fix || 0) * 5) + Math.min(9, (x.learn || 0) * 3) + Math.min(9, (x.help || 0) * 3); }   // help：掲示板で助けた・助けられて拾った（12/22）
 // 係長（ぶんしん）は部下より上（12/20 しゅん「部下より高くないといかんだろ」）：始めは部下の最高 Lv＋3。
 //   1日の経験値＝朝の見回りをした 20（しなかった日は −40＝下がる）・赤を直して main に入れた1つ 5（15まで）・日曜に鍛えた 15・誤報を見つけた 5・部下の経験値の合計の1割
 //   部下に抜かれたら behind（画面に「⚠ 部下に抜かれた」）
@@ -736,6 +782,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const id of prepK) { const x = (out.score[jday(now)][id] ||= { h: 0, miss: 0, fix: 0, fail: 0, flap: 0 }); x.prep = 1; }
   out.lv = levels(prev, out.score, out.week, now, prepK); out.lvv = 2;
   out.props = propose(prev.props, out, out.week, await AD().catch(() => null));
+  out.board = board(prev.board, out); out.kaizen = kaizen(out, out.week);
+  { const today = jday(now), d = out.score[today]; for (const x of out.board.filter((x) => x.isNew)) for (const id of x.help || []) if (d[id]) d[id].help = (d[id].help || 0) + 1; }
   out.leaders = leaders(out, out.week);   // サブリーダー2人の報告（監督ぶんしんが毎朝読む）
   // 監督の今日やる事（12/21 しゅん「リーダー・サブリーダーどんどん動け、俺が言わなくても」）：朝の見回りが3つ決めて手をつけ、結果つきで入れる。7日分残す
   out.todo = todoAdd(prev.todo, e.BOSS_TODO, now);
