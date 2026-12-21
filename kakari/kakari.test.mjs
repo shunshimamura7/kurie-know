@@ -103,3 +103,20 @@ console.log("torihiki ok");
   assert.equal(todoAdd(x, "", T).length, 1);
   console.log("todo ok");
 }
+{ // しゅんに見つけられた間違い：やった係・リーダー・監督の3人とも経験値 −20・今週の点 −15。リーダーは決まりごとに確かめた跡を書く
+  const { score, week, dayGain, bossGain, MISS, missWho, leaders } = await import("./kakari.mjs");
+  assert.deepEqual(missWho("mitame"), ["mitame", "miharu", "boss"]); assert.deepEqual(missWho("seme"), ["seme", "kumicho", "boss"]);
+  const T = Date.parse("2026-12-21T13:00:00Z"), out = { at: new Date(T).toISOString(), checks: [], healed: [], heals: {}, missNew: [{ id: "shun-x", day: "2026-12-21", k: "torihiki", note: "数字の間違い" }] };
+  const sc = score({}, out, T);
+  for (const w of ["mitame", "miharu", "boss", "torihiki", "kumicho"]) assert.ok(sc["2026-12-21"][w].shun >= 1, w);
+  assert.equal(sc["2026-12-21"].boss.shun, 2); assert.equal(sc["2026-12-21"].kaku.shun, undefined);
+  assert.ok(out.miss.includes(MISS[0].id) && out.miss.includes("shun-x")); assert.equal(out.missLog[0].id, "shun-x");
+  const again = { at: out.at, checks: [], healed: [], heals: {} }; const sc2 = score({ score: sc, miss: out.miss, missLog: out.missLog }, again, T); assert.equal(sc2["2026-12-21"].boss.shun, 2);   // 2回数えない
+  assert.equal(dayGain({ shun: 1 }), 10); assert.equal(dayGain({}), 40); assert.equal(bossGain({ h: 0, shun: 2 }, []), -20);
+  assert.equal(week(sc, T).find((x) => x.id === "mitame").pt, 85);
+  const L = leaders({ kakari: [], missLog: out.missLog, checks: [{ k: "mitame", name: "顔の切れ（係の画面の丸）", st: "ok", msg: "22人とも切れなし" }, { k: "risk", name: "最大のへこみと止めた回数", st: "ok", msg: "x" }] }, [], T);
+  assert.equal(L.site.kimari[0].st, "ok"); assert.match(L.site.kimari[0].saw[0], /ツムギ「顔の切れ/);
+  assert.equal(L.site.kimari[1].st, "none"); assert.ok(L.site.up.some((x) => /作りかけ/.test(x)));
+  assert.match(L.site.say, /しゅんに見つけられた間違い 1件/); assert.match(L.inv.shun[0], /数字の間違い/);
+  console.log("miss ok");
+}
