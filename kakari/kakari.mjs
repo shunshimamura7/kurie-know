@@ -45,6 +45,12 @@ export const KAKARI = [
   { id: "chou", name: "ソウマ（稼ぎ屋組 超攻め型）", job: "波乗りと目利きに半分ずつ" },
   { id: "kikai", name: "ミナ（稼ぎ屋組 機械だけ型）", job: "目利きなし・波乗りと金利取りだけ" },
   { id: "souatari", name: "タクミ（稼ぎ屋組 総当たり）", job: "細かい違いの48組を並べて比べる" },
+  // 12/21 しゅん「足していい」「めっちゃ伸びた瞬間にレバーかけて…スキャム専門の子も欲しい」：違う考え方の5人（DS scripts/kasegi/more.mjs・1人ずつ別の仮の口座）
+  { id: "eth", name: "ユウマ（稼ぎ屋組 ETH の波乗り）", job: "ETH の上げの流れに乗る・崩れたら降りる" },
+  { id: "alt", name: "サクラ（稼ぎ屋組 強いアルト乗り）", job: "BTC が上向きの時だけ一番強いアルト3つに7日乗る" },
+  { id: "dip", name: "ハヤト（稼ぎ屋組 行って来い）", job: "3日で大きく下げた BTC・ETH・SOL を買って戻りを取る" },
+  { id: "shite", name: "ジョウ（稼ぎ屋組 仕手乗り）", job: "じわじわ上げの後に一気に跳ねた銘柄に乗り、落とされる前に降りる" },
+  { id: "arb", name: "ミオ（稼ぎ屋組 取引所のずれ取り）", job: "BingX と Binance の資金調達料の差を両建てで受け取る" },
 ];
 
 const ageH = (t) => { const x = typeof t === "number" ? t : Date.parse(t); return Number.isFinite(x) ? Math.max(0, (now - x) / H) : null; };
@@ -285,6 +291,13 @@ for (const [k, id] of [["antei", "antei"], ["shubi", "shubi"], ["seme", "seme"],
     return { rule: f.rule + "・組が −20% で止まったら赤", st: worst(f.st, x.halt ? "bad" : "ok"), msg: `${f.msg}・${pc(x.pct)}（最大のへこみ ${(Math.abs(x.dd || 0) * 100).toFixed(1)}%）${h ? `・BTC 持ちっぱなし ${pc(h.pct)}` : ""}${x.halt ? "・止まった" : ""}`, num: x.pct }; });
 add("souatari", "DS", "総当たりの組（細かい違い）", async () => { const d = await KG(); const g = d?.pf?.grid; if (!g) return KPREP; const f = fresh(d.at, 7, 9);
   return { rule: f.rule, st: f.st, msg: `${f.msg}・${g.n}組中 プラス ${g.up}・一番上 ${g.best?.sn?.replace("総当たり：", "")}（${pc(g.best?.pct)}）・一番下 ${pc(g.worst?.pct)}` }; });
+
+// 違う考え方の5人（12/21）：kasegi.json の crew のうち more:1 の物（fwd＝{bal,pct,dd,…}・pastNote＝過去の一言）
+const moreOf = (d, k) => (d?.crew || []).find((x) => x.more && x.k === k);
+for (const k of ["eth", "alt", "dip", "shite", "arb"])
+  add(k, "DS", "自分の仮の口座の成績（始めてから）", async () => { const d = await KG(); const x = moreOf(d, k); if (!x?.fwd) return KPREP; const f = fresh(d.at, 7, 9), v = x.fwd, dd = Math.abs(v.dd || 0);
+    const what = k === "shite" ? `・閉じた ${v.n ?? 0}回（勝ち ${v.win ?? 0}）${v.open?.length ? `・乗っている ${v.open.join("・")}` : ""}` : k === "alt" ? (v.open?.length ? `・持っている ${v.open.join("・")}` : v.skip ? `・休み（${v.skip.why}）` : "") : k === "arb" ? `・両建て ${v.held?.length ?? 0}・BingX を読めた ${v.nb ?? 0}銘柄` : k === "eth" ? (v.pos ? "・ETH を持っている" : "・降りている") : v.open?.length ? `・持っている ${v.open.join("・")}` : "";
+    return { rule: f.rule + "・へこみ 15%で黄・−20% で止まったら赤", st: worst(f.st, v.halt || dd >= 0.2 ? "bad" : dd >= 0.15 ? "warn" : "ok"), msg: `${f.msg}・${pc(v.pct)}（最大のへこみ ${(dd * 100).toFixed(1)}%）${what}`, num: v.pct }; });
 
 // ── ぶんしん（係長）：毎朝 7:23 の見回り（Claude の予定のタスク）が終わりにこの workflow を boss_* の入力つきで動かす → kakari.json の boss に残る。動かなかった日は赤
 let BOSS = null;
