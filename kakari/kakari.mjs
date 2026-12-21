@@ -32,6 +32,11 @@ export const KAKARI = [
   { id: "torihiki", name: "とりひき係", job: "仮のお金で売買する・残高と損益" },
   { id: "shirabe", name: "しらべ係", job: "売買の手法を過去のデータで試す" },
   { id: "risk", name: "リスク係", job: "損の上限で止める・最大のへこみ" },
+  // 12/21 しゅん「型にハマらず稼ぐ部隊・新しく稼ぐエキスパート組」：稼ぎ屋組（DropScope の別の仮の口座・scripts/kasegi・本物のお金は使わない）。絵と名前は KN PR 167
+  { id: "kumicho", name: "ダイゴ（稼ぎ屋組 組長）", job: "3人の成績を見てお金を配り直す・止める線" },
+  { id: "naminori", name: "ナギ（稼ぎ屋組 波乗り）", job: "BTC の上げの流れに乗る・崩れたら降りる" },
+  { id: "kinri", name: "シズク（稼ぎ屋組 金利取り）", job: "値動きに賭けず資金調達料を取る" },
+  { id: "mekiki", name: "アキラ（稼ぎ屋組 目利き）", job: "毎朝 材料を読んで理由つきで自由に張る" },
 ];
 
 const ageH = (t) => { const x = typeof t === "number" ? t : Date.parse(t); return Number.isFinite(x) ? Math.max(0, (now - x) / H) : null; };
@@ -243,6 +248,21 @@ add("risk", "DS", "最大のへこみと止めた回数", async () => { const d 
   return { rule: "最大のへこみ 15%で黄・25%で赤（仮のお金）・全体で止めていれば黄", st: worst(dd >= 0.25 ? "bad" : dd >= 0.15 ? "warn" : "ok", halt ? "warn" : "ok"), msg: `最大のへこみ ${(dd * 100).toFixed(1)}%・見送った ${s.n ?? 0}回${why ? `（${why}）` : ""}${halt ? `・全体で止めている（${halt.why || "理由なし"}）` : ""}` }; });
 add("shirabe", "DS", "過去で試した手法と足した型", async () => { const d = await P(); if (!d) return PREP; const f = fresh(d.at, 7, 9), t = d.tried || {};
   return { rule: f.rule, st: f.st, msg: `比べている口座 ${t.vars ?? 0}・型 ${t.types ?? 0}・通した ${t.used ?? 0}・本線に上げた ${t.promoted ?? 0}回${t.best ? `・いちばん良い版 ${t.best}` : ""}` }; });
+
+// ── 稼ぎ屋組（12/21）：DS の /kasegi.json（鍵なし・lsw-2h で2時間ごと）か main の dist/kasegi.json。中身：at・st・cash0・bal・pnl・pct・btc（同じ期間の BTC）・dd・sl[{id,sn,w,ret}]・nami（1=持っている）・kinri（持っている銘柄の数）・mekiki（持っている数）・halt・err
+async function kasegi() { for (const u of [DS + "/kasegi.json", "https://raw.githubusercontent.com/shunshimamura7/dropscope/main/dist/kasegi.json"]) { try { const d = JSON.parse(await getText(u)); if (d && d.bal != null) return d; } catch {} } return null; }
+let KASEGI; const KG = () => (KASEGI ??= kasegi());
+const KPREP = { st: "ok", prep: 1, msg: "準備中（稼ぎ屋組の口座ができたら数え始める）", rule: "口座の記録ができてから線を引く" };
+const slOf = (d, id) => (d.sl || []).find((x) => x.id === id) || {};
+add("kumicho", "DS", "稼ぎ屋組の口座（残高・BTC との比べ・へこみ）", async () => { const d = await KG(); if (!d) return KPREP; const f = fresh(d.at, 7, 9), dd = Math.abs(d.dd || 0), errN = Array.isArray(d.err) ? d.err.length : 0;
+  return { rule: f.rule + "（DS の2時間ごとは最大6時間）・へこみ 15%で黄・20%で止める＝赤・読めない物があれば黄", st: worst(f.st, d.halt || dd >= 0.2 ? "bad" : dd >= 0.15 ? "warn" : "ok", errN ? "warn" : "ok"),
+    msg: `${f.msg}・残高 ${yen(d.bal)}（${pc(d.pct)}・同じ期間の BTC ${pc(d.btc)}）・最大のへこみ ${(dd * 100).toFixed(1)}%・配り ${(d.sl || []).map((x) => `${x.sn} ${Math.round((x.w || 0) * 100)}%`).join("・")}${d.halt ? `・止めている（${d.halt.why || ""}）` : ""}`, num: d.pct }; });
+add("naminori", "DS", "波乗り（BTC の流れ）", async () => { const d = await KG(); if (!d) return KPREP; const s = slOf(d, "nami"), f = fresh(d.at, 7, 9);
+  return { rule: f.rule, st: f.st, msg: `${f.msg}・${d.nami ? "BTC を持っている（上げの流れ）" : "降りている（流れが崩れた）"}・始めてから ${pc(s.ret)}`, num: s.ret }; });
+add("kinri", "DS", "金利取り（資金調達料）", async () => { const d = await KG(); if (!d) return KPREP; const s = slOf(d, "kinri"), f = fresh(d.at, 7, 9);
+  return { rule: f.rule, st: f.st, msg: `${f.msg}・${d.kinri ? `${d.kinri}銘柄で受け取り中` : "休み（過熱していない）"}・始めてから ${pc(s.ret)}`, num: s.ret }; });
+add("mekiki", "DS", "目利き（毎朝の判断）", async () => { const d = await KG(); if (!d) return KPREP; const s = slOf(d, "mekiki"), f = fresh(d.at, 7, 9);
+  return { rule: f.rule + "・朝の見回りが張る（張らない日もある）", st: f.st, msg: `${f.msg}・持っている ${d.mekiki ?? 0}・始めてから ${pc(s.ret)}`, num: s.ret }; });
 
 // ── ぶんしん（係長）：毎朝 7:23 の見回り（Claude の予定のタスク）が終わりにこの workflow を boss_* の入力つきで動かす → kakari.json の boss に残る。動かなかった日は赤
 let BOSS = null;
