@@ -74,3 +74,49 @@ console.log("manabi ok");
   assert.ok(["torihiki", "shirabe", "risk"].every((id) => KAKARI.some((k) => k.id === id)));
   assert.equal(dayGain({ h: 0, pnl: 0.005 }), 45); assert.equal(dayGain({ h: 0, pnl: -0.05 }), 20); }
 console.log("torihiki ok");
+
+// 監督とサブリーダー（12/21）：リーダー2人が組の中を見て、指示と監督へ上げる事を書く
+{
+  const { leaders } = await import("./kakari.mjs");
+  const T = Date.parse("2026-12-21T12:00:00Z"), ago = (h) => new Date(T - h * 3600e3).toISOString();
+  const out = { kakari: KAKARI.map((k) => ({ id: k.id, st: k.id === "kaku" ? "bad" : k.id === "seme" ? "bad" : k.id === "kinri" ? "warn" : "ok" })),
+    checks: [{ k: "kaku", name: "分析レポート", st: "bad", msg: "止まった", since: ago(1), fix: { res: "待ち", wf: "x.yml" } },
+      { k: "mitame", name: "見た目", st: "bad", msg: "赤", since: ago(4) },
+      { k: "naosu", name: "直し", st: "bad", msg: "赤", since: ago(1), fix: { res: "直らない" } },
+      { k: "seme", name: "自分の組の成績", st: "bad", msg: "−20%・止まった", since: ago(1) },
+      { k: "kinri", name: "金利取り", st: "warn", msg: "黄", since: ago(1) },
+      { k: "mekiki", name: "目利き", st: "ok", msg: "準備中", prep: 1 }] };
+  const L = leaders(out, [{ id: "atsumeru", pt: 70 }, { id: "antei", pt: 95 }], T);
+  assert.equal(L.site.lead, "miharu"); assert.equal(L.inv.lead, "kumicho");
+  assert.ok(L.site.orders.some((x) => /起こし直させた/.test(x)));
+  assert.ok(L.site.up.some((x) => /4時間/.test(x)) && L.site.up.some((x) => /直らない/.test(x)));
+  assert.ok(L.inv.up.some((x) => /止める線で止まった/.test(x)));
+  assert.ok(L.inv.orders.some((x) => /様子を見る/.test(x)));
+  assert.match(L.site.say, /今週いちばん点が低い：コトハ（70点）/);
+  assert.equal(L.inv.n, 13); assert.equal(KAKARI[0].name, "ぶんしん（監督）");
+  console.log("leaders ok");
+}
+{
+  const { todoAdd } = await import("./kakari.mjs");
+  const T = Date.parse("2026-12-21T22:30:00Z"), x = todoAdd([{ at: "2026-12-10T00:00:00Z", items: [] }], "見た目の赤を直す→PR を出した | ナギの止まりを調べる→決まりのまま", T);
+  assert.equal(x.length, 1); assert.deepEqual(x[0].items[0], { what: "見た目の赤を直す", res: "PR を出した" }); assert.equal(x[0].items.length, 2);
+  assert.equal(todoAdd(x, "", T).length, 1);
+  console.log("todo ok");
+}
+{ // しゅんに見つけられた間違い：やった係・リーダー・監督の3人とも経験値 −20・今週の点 −15。リーダーは決まりごとに確かめた跡を書く
+  const { score, week, dayGain, bossGain, MISS, missWho, leaders } = await import("./kakari.mjs");
+  assert.deepEqual(missWho("mitame"), ["mitame", "miharu", "boss"]); assert.deepEqual(missWho("seme"), ["seme", "kumicho", "boss"]);
+  const T = Date.parse("2026-12-21T13:00:00Z"), out = { at: new Date(T).toISOString(), checks: [], healed: [], heals: {}, missNew: [{ id: "shun-x", day: "2026-12-21", k: "torihiki", note: "数字の間違い" }] };
+  const sc = score({}, out, T);
+  for (const w of ["mitame", "miharu", "boss", "torihiki", "kumicho"]) assert.ok(sc["2026-12-21"][w].shun >= 1, w);
+  assert.equal(sc["2026-12-21"].boss.shun, 2); assert.equal(sc["2026-12-21"].kaku.shun, undefined);
+  assert.ok(out.miss.includes(MISS[0].id) && out.miss.includes("shun-x")); assert.equal(out.missLog[0].id, "shun-x");
+  const again = { at: out.at, checks: [], healed: [], heals: {} }; const sc2 = score({ score: sc, miss: out.miss, missLog: out.missLog }, again, T); assert.equal(sc2["2026-12-21"].boss.shun, 2);   // 2回数えない
+  assert.equal(dayGain({ shun: 1 }), 10); assert.equal(dayGain({}), 40); assert.equal(bossGain({ h: 0, shun: 2 }, []), -20);
+  assert.equal(week(sc, T).find((x) => x.id === "mitame").pt, 85);
+  const L = leaders({ kakari: [], missLog: out.missLog, checks: [{ k: "mitame", name: "顔の切れ（係の画面の丸）", st: "ok", msg: "22人とも切れなし" }, { k: "risk", name: "最大のへこみと止めた回数", st: "ok", msg: "x" }] }, [], T);
+  assert.equal(L.site.kimari[0].st, "ok"); assert.match(L.site.kimari[0].saw[0], /ツムギ「顔の切れ/);
+  assert.equal(L.site.kimari[1].st, "none"); assert.ok(L.site.up.some((x) => /作りかけ/.test(x)));
+  assert.match(L.site.say, /しゅんに見つけられた間違い 1件/); assert.match(L.inv.shun[0], /数字の間違い/);
+  console.log("miss ok");
+}
