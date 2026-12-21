@@ -17,21 +17,22 @@ const H = 3600e3, now = Date.now();
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
 
 // 係（画面の順）
+// 12/21 しゅん「キャラとキャラ名を全部変えたい・全員人間風・男女均等」→ 人の名前（係の名前はかっこに残す）。絵は KN public/kakari/img/<id>.webp
 export const KAKARI = [
   { id: "boss", name: "ぶんしん（係長）", job: "係をまとめる・毎朝 7:23 に赤を見回って直す" },
-  { id: "miharu", name: "みはる係", job: "止まった所・不具合を探す" },
-  { id: "atsumeru", name: "あつめる係", job: "値段・ニュース・注意報・銘柄のデータ" },
-  { id: "kaku", name: "かく係", job: "分析レポート・要約・声・数え直し" },
-  { id: "kotae", name: "こたえあわせ係", job: "合図やレポートが当たったか" },
-  { id: "naosu", name: "なおす係", job: "見つけた物を直す・毎日の見直し" },
-  { id: "mitame", name: "みため係", job: "スマホ・PC で見やすいか" },
+  { id: "miharu", name: "ジン（見張り係）", job: "止まった所・不具合を探す" },
+  { id: "atsumeru", name: "コトハ（集め係）", job: "値段・ニュース・注意報・銘柄のデータ" },
+  { id: "kaku", name: "ユヅキ（書き係）", job: "分析レポート・要約・声・数え直し" },
+  { id: "kotae", name: "ケンジ（答え合わせ係）", job: "合図やレポートが当たったか" },
+  { id: "naosu", name: "ゴウ（直し係）", job: "見つけた物を直す・毎日の見直し" },
+  { id: "mitame", name: "ツムギ（見た目係）", job: "スマホ・PC で見やすいか" },
   // 12/20 しゅん「部下これでぜんぶでいいのか」で足した2匹
-  { id: "osaifu", name: "おさいふ係", job: "無料の枠の残り（AI・GitHub の機械）" },
-  { id: "mamori", name: "まもり係", job: "鍵の漏れ・買え売れの文・規約や料金の変更" },
+  { id: "osaifu", name: "マサト（おさいふ係）", job: "無料の枠の残り（AI・GitHub の機械）" },
+  { id: "mamori", name: "ミコト（まもり係）", job: "鍵の漏れ・買え売れの文・規約や料金の変更" },
   // 12/20 しゅん「プロの取引マニアみたいな部下」：仮のお金の口座（DropScope・本物のお金は使わない）を担当する3匹
-  { id: "torihiki", name: "とりひき係", job: "仮のお金で売買する・残高と損益" },
-  { id: "shirabe", name: "しらべ係", job: "売買の手法を過去のデータで試す" },
-  { id: "risk", name: "リスク係", job: "損の上限で止める・最大のへこみ" },
+  { id: "torihiki", name: "レイ（とりひき係）", job: "仮のお金で売買する・残高と損益" },
+  { id: "shirabe", name: "ノエル（しらべ係）", job: "売買の手法を過去のデータで試す" },
+  { id: "risk", name: "カグラ（リスク係）", job: "損の上限で止める・最大のへこみ" },
 ];
 
 const ageH = (t) => { const x = typeof t === "number" ? t : Date.parse(t); return Number.isFinite(x) ? Math.max(0, (now - x) / H) : null; };
