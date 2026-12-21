@@ -552,7 +552,7 @@ export function board(prev = [], out, t = now) {
 export function kaizen(out, wk = []) {
   const W = (id) => wk.find((x) => x.id === id) || {}, C = (k, re) => out.checks.find((c) => c.k === k && re.test(c.name)), xs = [];
   const add = (k, idea, why, v, reason) => xs.push({ k, who: (KAKARI.find((x) => x.id === k)?.name || k).replace(/（.*$/, ""), idea, why, v, reason });
-  const gh = C("osaifu", /GitHub の機械/); if (gh && gh.st !== "ok") add("osaifu", "GitHub の機械が黄の間は、非公開の起こし直しを1日1回までにする決まりを作る", String(gh.msg).slice(0, 50), "しゅんへ", "枠を守る良い案。ただ起こし直しの決まりを変える＝カードが要る");
+  const gh = C("osaifu", /GitHub の機械/); if (gh && gh.st !== "ok") add("osaifu", "GitHub の機械が黄の間は、非公開の起こし直しを1日1回までにする決まりを作る", `このままだと月 ${(String(gh.msg).match(/約[0-9,]+分/) || ["?"])[0]}（2,000分まで）`, "しゅんへ", "枠を守る良い案。ただ起こし直しの決まりを変える＝カードが要る");
   add("naosu", "同じ元を見る係が多い時は、元が止まったら代表1人だけが起こし、他は掲示板で知る", "lsw-2h を5人が見ている", "採らない", "起こすのは1回だけの作りがもう入っている。知らせ合う所は今回の掲示板で足した");
   if (W("mamori").flap >= 2) add("mamori", "誤報を出したら、次の日に同じ形の試しを自分で足す決まりにする", `今週 誤報の疑い ${W("mamori").flap}回`, "採る", "同じ誤報をくり返さない向き。学びノートに入れる");
   add("kaku", "書いた物の中身の正しさを、ケンジ（答え合わせ係）に週1で抜き打ちしてもらう", "今は古さと件数しか見ていない", "採る", "部下どうしの確かめ。掲示板で頼む形にする");
