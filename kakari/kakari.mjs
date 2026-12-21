@@ -86,6 +86,9 @@ add("miharu", "KN", "自動の更新の合図（Cloudflare → GitHub）", async
   if (!d.key) return { st: "bad", msg: "合図の鍵が無い" }; if (d.ok === false) return { st: "bad", msg: "合図が断られた" };
   const p = d.problems || []; return p.length ? { st: "bad", msg: `止まっている更新 ${p.length}つ：${p.join("・")}` } : { st: "ok", msg: "止まっている更新なし" }; });
 add("miharu", "KN", "PC の見張り（毎日）", async () => { const j = await getJson(W + "/watch.json"); const f = fresh(j.generated, 30, 48); return { ...f, msg: `${f.msg}・見張れるリンク ${j.count?.watched ?? "?"}本` }; });
+// 12/21 採点ループ（審査員1：見張り自身が動いているかを誰も見ていない）：前の回からの間。2時間あいたら黄・3時間で赤（あいた事は後からでも記録に残る）
+add("miharu", "係", "係の見張りの毎時の回", async () => { if (!PREVK.at) return { st: "ok", msg: "初回" }; const g = (now - Date.parse(PREVK.at)) / H;
+  return { rule: "前の回から2時間あいたら黄・3時間で赤（毎時:37 と Kurie Nova の cron の両方で起こす）", st: g > 3 ? "bad" : g > 2 ? "warn" : "ok", msg: `前の回から ${hTxt(g).replace("前", "")}` }; });
 // 部屋①の合図・答え合わせ・③試行中は lsw-2h（2時間ごと）の中で作るが、合図が変わらず前の公開から6時間未満なら書き換えない作り（DropScope lsw-2h.yml）。
 //   → 7時間で黄・9時間で赤（12/20 に「3時間で黄・5時間で赤・同じ回の速報より遅れたら赤」にしたのは誤報だった＝下の GOHOU）
 add("miharu", "DS", "部屋①の合図の見張り（合図が変わった時・6時間ごと）", async () => { const d = await getWin(DS + "/r1v2-live.js"); const f = fresh(d.at, 7, 9), e = (d.err || []).length;
@@ -258,9 +261,11 @@ add("naosu", "KN", "毎日の自動の見直し（PC）", async () => { const j 
 // 12/21 採点ループ（ゴウの受け持ちを増やす）：①自分で起こし直した成績 ②毎日の起こし直しの練習 ③公開の仕組みの失敗
 let PREVK = {};
 add("naosu", "係", "起こし直しの成績（7日）", async () => { const t7 = now - 7 * 24 * H, ok = (PREVK.healed || []).filter((y) => Date.parse(y.at) >= t7), hs = Object.values(PREVK.heals || {});
+  // 12/21 採点ループ2回目（審査員4）：練習の成功で緑になるのは甘い → 本番と練習を分けて数える。練習が7日で1回も戻っていない＝起こす道が壊れている＝黄
+  const real = ok.filter((y) => !/練習/.test(y.name)), drill = ok.length - real.length;
   const ng = hs.filter((h) => h.res === "直らない" || h.res === "起こせない").length, wait = hs.filter((h) => h.res === "待ち" || h.res === "頼んだ").length;
-  return { rule: "直らない・起こせない物が1つでもあれば黄・7日で1回も直していなければ黄（練習も数える）", st: ng || !ok.length ? "warn" : "ok",
-    msg: `7日で自分で直した ${ok.length}回${ok.length ? `（最後：${ok[0].name}・${ok[0].took}で戻った）` : ""}・起こし中 ${wait}・直せなかった ${ng}` }; });
+  return { rule: "直らない・起こせない物が1つでもあれば黄・7日で練習が1回も戻っていなければ黄（起こす道が壊れている）", st: ng || !drill ? "warn" : "ok",
+    msg: `7日で本番の物を自分で直した ${real.length}回${real.length ? `（最後：${real[0].name}・${real[0].took}で戻った）` : ""}・練習で戻した ${drill}回・起こし中 ${wait}・直せなかった ${ng}` }; });
 // 練習：practice.yml（日に1回だけ動く・本番の物は何も変えない）が practice 枝に時刻を書く。24時間で古くなる＝赤 → 見張りが practice.yml を起こす → 次の回で戻れば「自分で直した」
 add("naosu", "係", "起こし直しの練習（毎日）", async () => { const j = await getJson("https://raw.githubusercontent.com/shunshimamura7/kurie-know/practice/practice.json").catch(() => ({}));
   const f = fresh(j.at, 23, 24); return { ...f, drill: 1, rule: "練習の印が24時間で古くなったら起こし直す（本番の物は変えない）", msg: f.st === "bad" ? `練習：印が古い（${f.msg}）→ 起こし直す` : `練習の印 ${f.msg}・今までの練習 ${j.n ?? 0}回` }; }, { repo: "kurie-know", wf: "practice.yml" });
@@ -291,6 +296,24 @@ add("risk", "DS", "最大のへこみと止めた回数", async () => { const d 
   // 12/21 採点ループ：口座の止める線（山から−20%）と同じ線で見る。線を越えたのに止まっていない＝止める仕組みが効いていない＝赤
   const leak = dd >= 0.2 && !halt;
   return { rule: "最大のへこみ 15%で黄・止める線（山から−20%）を越えたのに止まっていなければ赤・止めていれば黄", st: worst(leak ? "bad" : dd >= 0.15 ? "warn" : "ok", halt ? "warn" : "ok"), msg: `最大のへこみ ${(dd * 100).toFixed(1)}%（止める線 20%まで あと ${Math.max(0, 20 - dd * 100).toFixed(1)}%）・損の上限で見送った ${s.n ?? 0}回${why ? `（${why}）` : ""}${halt ? `・全体で止めている（${halt.why || "理由なし"}）` : ""}${leak ? "・止める線を越えたのに止まっていない" : ""}` }; });
+// 12/21 採点ループ（審査員2・8：元の記録で数え直していない・1回の損1%を数える項目が無い）：口座の中身 acct-data.js（約定・持ち・曲線）
+async function acctData() { for (const u of [DS + "/acct-data.js", "https://raw.githubusercontent.com/shunshimamura7/dropscope/main/dist/acct-data.js"]) { try { const d = winOf(await getText(u)); if (d && d.cash0) return d; } catch {} } return null; }
+let ADATA; const AD = () => (ADATA ??= acctData());
+export function riskCheck(a) { const P = a.P || {}, lim = a.cash0 * (P.risk ?? 0.01), xs = [...(a.closed || []), ...(a.hold || [])].filter((x) => Number.isFinite(x.yen));
+  const worst = xs.reduce((w, x) => (x.yen < w.yen ? x : w), { yen: 0 }), open = (a.hold || []).length, syms = (a.hold || []).map((x) => x.s), dup = syms.filter((x, i) => syms.indexOf(x) !== i);
+  const st = worst.yen < -2 * lim || open > (P.maxPos ?? 10) ? "bad" : worst.yen < -1.2 * lim || dup.length ? "warn" : "ok";
+  return { st, msg: `1回の損の一番大きい ${yen(worst.yen)}（上限 ${yen(lim)}${worst.s ? `・${worst.s}` : ""}）・同時 ${open}/${P.maxPos ?? 10}${dup.length ? `・同じ銘柄を2つ：${[...new Set(dup)].join("・")}` : ""}` }; }
+add("risk", "DS", "1回の損と同時の数（約定の記録で数え直す）", async () => { const a = await AD(); if (!a) return PREP; const r = riskCheck(a);
+  return { rule: "1回の損が口座の1%の1.2倍を超えたら黄・2倍（損切りが飛んだ）か同時の数が上限を超えたら赤・同じ銘柄を2つ持てば黄", ...r }; });
+export function recount(a, d) { const bad = [], warn = [], cl = a.closed || [], eq = a.cash0 + (a.rl || 0) + (a.ur || 0);
+  if (Math.abs(eq - a.eq) > 2) bad.push(`残高 ${yen(a.eq)} ≠ 元手＋確定＋含み ${yen(eq)}`);
+  if (a.n !== cl.length) bad.push(`閉じた回数 ${a.n} ≠ 約定の数 ${cl.length}`);
+  const w = cl.filter((x) => x.yen > 0).length; if (a.w !== w) bad.push(`勝ち ${a.w} ≠ 数え直し ${w}`);
+  const rl = cl.reduce((s, x) => s + (x.yen || 0), 0); if (Math.abs(rl - (a.rl || 0)) > cl.length + 2) warn.push(`確定の損益 ${yen(a.rl)} と約定の合計 ${yen(rl)} が違う`);
+  let pk = a.cash0, mdd = 0; for (const [, v] of a.curve || []) { pk = Math.max(pk, v); mdd = Math.max(mdd, 1 - v / pk); } if (Math.abs(mdd - (a.mdd || 0)) > 0.005) warn.push(`へこみ ${(a.mdd * 100).toFixed(1)}% と曲線から ${(mdd * 100).toFixed(1)}%`);
+  if (d && d.bal != null && Math.abs(d.bal - a.eq) > 2 && d.at === a.at) bad.push(`サイトの残高 ${yen(d.bal)} と中身 ${yen(a.eq)} が違う`);
+  return { st: bad.length ? "bad" : warn.length ? "warn" : "ok", msg: bad.length || warn.length ? [...bad, ...warn].join("・") : `残高・回数・勝ち・確定の損益・へこみ・サイトの数字が元の記録と一致（閉じた ${cl.length}回）` }; }
+add("boss", "分身", "抜き打ち：口座の数字を元の記録で数え直す", async () => { const a = await AD(); if (!a) return PREP; return { rule: "残高・回数・勝ちが合わなければ赤・損益とへこみのずれは黄", ...recount(a, await P()) }; });
 add("shirabe", "DS", "過去で試した手法と足した型", async () => { const d = await P(); if (!d) return PREP; const f = fresh(d.at, 7, 9), t = d.tried || {};
   const out = (t.types ?? 0) - (t.used ?? 0);
   return { rule: f.rule + "・受けている型が0なら赤", st: worst(f.st, t.types && !t.used ? "bad" : "ok"), msg: `${f.msg}・比べている口座 ${t.vars ?? 0}・型 ${t.types ?? 0}のうち受けている ${t.used ?? 0}（答え合わせで外した ${out}${out ? "" : "＝まだ全部 数え中"}）・本線に上げた ${t.promoted ?? 0}回${t.best ? `・いちばん良い版 ${t.best}` : ""}` }; });
@@ -420,9 +443,13 @@ export const KIMARI = {
     { r: "画面に作りかけの文が無い（中身の抜けた文字・数字にならない値）", m: /作りかけ/ },
     { r: "見た目の健康診断が毎日動き、開けないページが無い", m: /見た目の健康診断/ },
     { r: "鍵・宛先が漏れていない", m: /鍵|漏れ/ },
+    { r: "無料の枠を超えない（AI・GitHub の機械）", m: /の枠|GitHub の機械/ },
+    { r: "見張り自身が毎時動いている", m: /見張りの毎時/ },
   ],
   inv: [
-    { r: "仮のお金だけ・損の上限の中（1回の損1%・山から−20%で止める）", m: /最大のへこみ|稼ぎ屋組の口座/ },
+    { r: "仮のお金だけ・損の上限の中（山から−20%で止める）", m: /最大のへこみ|稼ぎ屋組の口座/ },
+    { r: "1回の損は口座の1%まで・同時は10まで", m: /1回の損/ },
+    { r: "口座の数字が元の記録と合っている", m: /数え直す/ },
     { r: "口座の数字が2時間ごとに読めている", m: /仮のお金の口座/ },
     { r: "BTC 持ちっぱなしと並べて比べている", m: /BTC/ },
   ],

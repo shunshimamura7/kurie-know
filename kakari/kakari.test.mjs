@@ -130,3 +130,12 @@ console.log("torihiki ok");
   const s2 = settle({ checks: [drill], heals: s1.heals }, [{ ...drill, st: "ok", stale: false, since: null }], {}, {}, T + 3600e3); assert.equal(s2.healed.length, 1); assert.equal(s2.healed[0].wf, "practice.yml");
   console.log("drill ok");
 }
+// 12/21 採点ループ3回目：元の記録で数え直す・1回の損
+{ const { recount, riskCheck } = await import("./kakari.mjs");
+  const a = { cash0: 1000000, eq: 1000100, rl: -400, ur: 500, n: 2, w: 1, mdd: 0.01, closed: [{ s: "A", yen: 600 }, { s: "B", yen: -1000 }], hold: [{ s: "C", yen: 500 }], curve: [[1, 1010000], [2, 999900]], P: { risk: 0.01, maxPos: 10 } };
+  assert.equal(recount(a, { bal: 1000100, at: a.at }).st, "ok");
+  assert.equal(recount({ ...a, n: 3 }).st, "bad"); assert.equal(recount({ ...a, eq: 1000000 }).st, "bad"); assert.equal(recount({ ...a, mdd: 0.05 }).st, "warn");
+  assert.equal(riskCheck(a).st, "ok"); assert.equal(riskCheck({ ...a, closed: [{ s: "A", yen: -13000 }] }).st, "warn"); assert.equal(riskCheck({ ...a, closed: [{ s: "A", yen: -25000 }] }).st, "bad");
+  assert.equal(riskCheck({ ...a, hold: [{ s: "C", yen: 1 }, { s: "C", yen: 1 }] }).st, "warn");
+  console.log("recount ok");
+}
