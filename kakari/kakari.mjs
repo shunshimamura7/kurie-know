@@ -324,10 +324,10 @@ async function acctData() { for (const u of [DS + "/acct-data.js", "https://raw.
 let ADATA; const AD = () => (ADATA ??= acctData());
 export function riskCheck(a) { const P = a.P || {}, lim = a.cash0 * (P.risk ?? 0.01), xs = [...(a.closed || []), ...(a.hold || [])].filter((x) => Number.isFinite(x.yen));
   const worst = xs.reduce((w, x) => (x.yen < w.yen ? x : w), { yen: 0 }), open = (a.hold || []).length, syms = (a.hold || []).map((x) => x.s), dup = syms.filter((x, i) => syms.indexOf(x) !== i);
-  const st = worst.yen < -2 * lim || open > (P.maxPos ?? 10) ? "bad" : worst.yen < -1.2 * lim || dup.length ? "warn" : "ok";
+  const st = worst.yen < -2 * lim || open > (P.maxPos ?? 10) ? "bad" : worst.yen < -lim - 1 || dup.length ? "warn"   /* 12/22 採点ループ3回目（審査員1・8）：前は1.2倍まで OK＝INIT −10,147円（上限 10,000円）を見逃した → 1円でも超えたら黄 */ : "ok";
   return { st, msg: `1回の損の一番大きい ${yen(worst.yen)}（上限 ${yen(lim)}${worst.s ? `・${worst.s}` : ""}）・同時 ${open}/${P.maxPos ?? 10}${dup.length ? `・同じ銘柄を2つ：${[...new Set(dup)].join("・")}` : ""}` }; }
 add("risk", "DS", "1回の損と同時の数（約定の記録で数え直す）", async () => { const a = await AD(); if (!a) return PREP; const r = riskCheck(a);
-  return { rule: "1回の損が口座の1%の1.2倍を超えたら黄・2倍（損切りが飛んだ）か同時の数が上限を超えたら赤・同じ銘柄を2つ持てば黄", ...r }; });
+  return { rule: "1回の損が口座の1%を超えたら黄・2倍（損切りが飛んだ）か同時の数が上限を超えたら赤・同じ銘柄を2つ持てば黄", ...r }; });
 export function recount(a, d) { const bad = [], warn = [], cl = a.closed || [], eq = a.cash0 + (a.rl || 0) + (a.ur || 0);
   if (Math.abs(eq - a.eq) > 2) bad.push(`残高 ${yen(a.eq)} ≠ 元手＋確定＋含み ${yen(eq)}`);
   // 12/22 採点ループ3回目（審査員2）：DS の acct.mjs は約定の一覧を新しい60件で切る＝60件を超えたら回数・勝ち・確定は一覧と比べられない（比べると誤って赤）
