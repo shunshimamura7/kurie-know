@@ -178,7 +178,7 @@ add("sensei", "KN", "クリエの答えの質（毎日・12問）", async () => 
 
 // ── お客さんの目係（12/22 組み直し）：初めて来た人の目。まずはスマホ（360幅）で長すぎるページ（画面10枚分＝7,800px 超え）を探す（12/22 しゅん「ここ縦長過ぎ」から）
 add("kyaku", "KN・DS", "スマホで長すぎるページ（画面10枚分まで）", async () => { const j = await getJson(W + "/look/look.json"); const f = fresh(j.generated, 30, 54);
-  const ls = (j.shots || []).filter((x) => x.w === 360 && x.height > 7800 && !/^\/manga\//.test(x.page))   // マンガは読み物で長いのが普通＝数えない.sort((a, b) => b.height - a.height);
+  const ls = (j.shots || []).filter((x) => x.w === 360 && x.height > 7800 && !/^\/manga\//.test(x.page)).sort((a, b) => b.height - a.height);   // マンガは読み物で長いのが普通＝数えない（12/22 採点ループ：前は .sort がこの注釈の中に入っていて効いていなかった）
   return { rule: f.rule + "・360幅で 7,800px（画面10枚分）を超えるページがあれば黄", st: worst(f.st, ls.length ? "warn" : "ok"), msg: `${f.msg}・${(j.shots || []).filter((x) => x.w === 360).length}ページ中 長すぎる ${ls.length}${ls.length ? "：" + ls.slice(0, 4).map((x) => `${x.page}（${Math.round(x.height / 780)}画面）`).join("・") : ""}` }; });
 
 // ── おさいふ係（12/20）：無料の枠。過去に枠を超えて本番が止まった（12/16 AI の枠・11月 GitHub の機械 2,098分）。8割で黄・このままだと超えそうで赤
@@ -214,7 +214,7 @@ add("mamori", "KN・DS", "鍵の漏れ（サイトの公開ファイル）", asy
     for (const p of js) { try { const t = await getText(base + p); n++; h = scanText(t); if (h) hits.push(`${base === KN ? "KN" : "DS"} ${p}（${h}）`); } catch {} } }
   return { rule: "鍵らしい文字が1つでもあれば赤", st: hits.length ? "bad" : "ok", msg: hits.length ? `鍵らしい文字：${hits.slice(0, 3).join("・")}` : `トップと読み込む js ${n}本に鍵らしい文字なし` }; });
 // サイトは買え売れを言わない（KN の決まり・クリエも同じ）。AI が書いた文（分析レポート・ニュースの要約）に、すすめる言い方が出ていないか
-export const ADVICE = /(今が?買い時|買うべき(です|だ|でしょう)|売るべき(です|だ|でしょう)|買いましょう|売りましょう|必ず(上が|儲か)|絶対(に)?(上が|儲か)|全力で買|今すぐ買)/;
+export const ADVICE = /(今が?買い時|買うべき(です|だ|でしょう)|売るべき(です|だ|でしょう)|買いましょう|売りましょう|必ず(上が|儲か)|絶対(に)?(上が|儲か)|全力で買|今すぐ買|ここは買い|買い増しを推奨|(買い|売り)を推奨|仕込み時です)/;   // 12/22 採点ループ3回目（審査員5）：「ここは買いだ」「仕込み時です」「買い増しを推奨」が通っていた
 add("mamori", "KN", "買え・売れの言い方（AI が書いた文）", async () => { const [a, d] = await Promise.all([getJson(KN + "/tools/market/analysis.json"), getJson(KN + "/api/digest")]);
   const texts = [["分析レポート", [a.story?.head, ...(a.story?.today || []), ...(a.say || []), ...(a.summary || [])].join("\n")], ["ニュースの要約", [...(d.day || []), ...(d.week || [])].map((x) => x.s || "").join("\n")]];
   const hits = texts.map(([nm, t]) => { const m = ADVICE.exec(t || ""); return m ? `${nm}に「${m[0]}」` : null; }).filter(Boolean);
@@ -303,7 +303,8 @@ add("mitame", "KN・DS", "見た目の健康診断（PC・毎日）", async () =
 //   読む所：DS の /acct.json（鍵なし・lsw-2h で2時間ごと）か main の dist/acct.json。中身：at・st・cash0・bal・pnl（円）・pct・dd（割合）・n・win・open・stopped{n,why,halt}・tried{vars,types,used,best,promoted}・err
 async function paper() { for (const u of [DS + "/acct.json", "https://raw.githubusercontent.com/shunshimamura7/dropscope/main/dist/acct.json"]) { try { const d = JSON.parse(await getText(u)); if (d && d.bal != null) return d; } catch {} } return null; }
 let PAPER; const P = () => (PAPER ??= paper());
-const PREP = { st: "ok", prep: 1, msg: "準備中（仮のお金の口座ができたら数え始める）", rule: "口座の記録ができてから線を引く" };
+// 12/22 採点ループ3回目（審査員3・4・5）：口座はもうある＝読めないのに緑の「準備中」は見逃し → 読めなければ黄
+const PREP = { st: "warn", msg: "口座の記録を読めない（DS のサイトと main の写しの両方）", rule: "口座の記録が読めなければ黄" };
 const yen = (x) => (x == null ? "—" : `${Math.round(x).toLocaleString("ja-JP")}円`), pc = (x) => (x == null ? "—" : `${x >= 0 ? "+" : ""}${(x * 100).toFixed(1)}%`);
 const ratio = (d) => (d.cash0 ? (d.bal - d.cash0) / d.cash0 : null), stSafe = (x) => (x === "bad" || x === "warn" ? x : "ok");
 // 12/22 リーダーの声かけ（レイ：受け持ちが1つだけ）→ 持っている物の値段が新しいか（古いと含み損益がずれる）
@@ -329,9 +330,11 @@ add("risk", "DS", "1回の損と同時の数（約定の記録で数え直す）
   return { rule: "1回の損が口座の1%の1.2倍を超えたら黄・2倍（損切りが飛んだ）か同時の数が上限を超えたら赤・同じ銘柄を2つ持てば黄", ...r }; });
 export function recount(a, d) { const bad = [], warn = [], cl = a.closed || [], eq = a.cash0 + (a.rl || 0) + (a.ur || 0);
   if (Math.abs(eq - a.eq) > 2) bad.push(`残高 ${yen(a.eq)} ≠ 元手＋確定＋含み ${yen(eq)}`);
-  if (a.n !== cl.length) bad.push(`閉じた回数 ${a.n} ≠ 約定の数 ${cl.length}`);
-  const w = cl.filter((x) => x.yen > 0).length; if (a.w !== w) bad.push(`勝ち ${a.w} ≠ 数え直し ${w}`);
-  const rl = cl.reduce((s, x) => s + (x.yen || 0), 0); if (Math.abs(rl - (a.rl || 0)) > cl.length + 2) warn.push(`確定の損益 ${yen(a.rl)} と約定の合計 ${yen(rl)} が違う`);
+  // 12/22 採点ループ3回目（審査員2）：DS の acct.mjs は約定の一覧を新しい60件で切る＝60件を超えたら回数・勝ち・確定は一覧と比べられない（比べると誤って赤）
+  const cut = cl.length >= 60 && a.n > cl.length;
+  if (!cut && a.n !== cl.length) bad.push(`閉じた回数 ${a.n} ≠ 約定の数 ${cl.length}`);
+  const w = cl.filter((x) => x.yen > 0).length; if (!cut && a.w !== w) bad.push(`勝ち ${a.w} ≠ 数え直し ${w}`);
+  const rl = cl.reduce((s, x) => s + (x.yen || 0), 0); if (!cut && Math.abs(rl - (a.rl || 0)) > cl.length + 2) warn.push(`確定の損益 ${yen(a.rl)} と約定の合計 ${yen(rl)} が違う`);
   let pk = a.cash0, mdd = 0; for (const [, v] of a.curve || []) { pk = Math.max(pk, v); mdd = Math.max(mdd, 1 - v / pk); } if (Math.abs(mdd - (a.mdd || 0)) > 0.005) warn.push(`へこみ ${(a.mdd * 100).toFixed(1)}% と曲線から ${(mdd * 100).toFixed(1)}%`);
   if (d && d.bal != null && Math.abs(d.bal - a.eq) > 2 && d.at === a.at) bad.push(`サイトの残高 ${yen(d.bal)} と中身 ${yen(a.eq)} が違う`);
   return { st: bad.length ? "bad" : warn.length ? "warn" : "ok", msg: bad.length || warn.length ? [...bad, ...warn].join("・") : `残高・回数・勝ち・確定の損益・へこみ・サイトの数字が元の記録と一致（閉じた ${cl.length}回）` }; }
@@ -348,7 +351,7 @@ add("shirabe", "DS", "過去で試した手法と足した型", async () => { co
 // ── 稼ぎ屋組（12/21）：DS の /kasegi.json（鍵なし・lsw-2h で2時間ごと）か main の dist/kasegi.json。中身：at・st・cash0・bal・pnl・pct・btc（同じ期間の BTC）・dd・sl[{id,sn,w,ret}]・nami（1=持っている）・kinri（持っている銘柄の数）・mekiki（持っている数）・halt・err
 async function kasegi() { for (const u of [DS + "/kasegi.json", "https://raw.githubusercontent.com/shunshimamura7/dropscope/main/dist/kasegi.json"]) { try { const d = JSON.parse(await getText(u)); if (d && d.bal != null) return d; } catch {} } return null; }
 let KASEGI; const KG = () => (KASEGI ??= kasegi());
-const KPREP = { st: "ok", prep: 1, msg: "準備中（稼ぎ屋組の口座ができたら数え始める）", rule: "口座の記録ができてから線を引く" };
+const KPREP = { st: "warn", msg: "稼ぎ屋組の口座の記録を読めない（DS のサイトと main の写しの両方）", rule: "口座の記録が読めなければ黄" };   // 12/22 採点ループ3回目：読めないのに緑にしない
 const slOf = (d, id) => (d.sl || []).find((x) => x.id === id) || {};
 add("kumicho", "DS", "稼ぎ屋組の口座（残高・BTC との比べ・へこみ）", async () => { const d = await KG(); if (!d) return KPREP; const f = fresh(d.at, 7, 9), dd = Math.abs(d.dd || 0), errN = Array.isArray(d.err) ? d.err.length : 0;
   return { rule: f.rule + "（DS の2時間ごとは最大6時間）・へこみ 15%で黄・20%で止める＝赤・読めない物があれば黄", st: worst(f.st, d.halt || dd >= 0.2 ? "bad" : dd >= 0.15 ? "warn" : "ok", errN ? "warn" : "ok"),
@@ -487,7 +490,7 @@ export const KIMARI = {
   inv: [
     { r: "仮のお金だけ・損の上限の中（山から−20%で止める）", m: /最大のへこみ|稼ぎ屋組の口座/ },
     { r: "1回の損は口座の1%まで・同時は10まで", m: /1回の損/ },
-    { r: "口座の数字が元の記録と合っている", m: /数え直す/ },
+    { r: "口座の数字が元の記録と合っている", m: /抜き打ち/, boss: 1 },   // 12/22 採点ループ3回目：前は「1回の損」の項目に当たっていた
     { r: "口座の数字が2時間ごとに読めている", m: /仮のお金の口座/ },
     { r: "BTC 持ちっぱなしと並べて比べている", m: /BTC/ },
   ],
@@ -619,7 +622,7 @@ export function leaders(out, wk = [], t = now) {
     res[g].board = (out.board || []).filter((x) => x.now && mem.some((m) => m.id === x.from || m.id === x.to)).slice(0, 10);   // 掲示板（リーダーが毎時見て止める）
     const stop = res[g].board.filter((x) => /^止めた/.test(x.lead)).length; if (stop) res[g].say += `。掲示板で止めた ${stop}件`;
     // 確かめた跡：決まりごとに見た項目と結果
-    res[g].kimari = KIMARI[g].map((x) => { const hit = out.checks.filter((c) => mem.some((m) => m.id === c.k) && x.m.test(c.name));
+    res[g].kimari = KIMARI[g].map((x) => { const hit = out.checks.filter((c) => (mem.some((m) => m.id === c.k) || (x.boss && c.k === "boss")) && x.m.test(c.name));
       const st = !hit.length ? "none" : hit.some((c) => c.prep) && hit.every((c) => c.prep || c.st === "ok") ? "prep" : worst(...hit.filter((c) => !c.prep).map((c) => c.st));
       if (st === "none") res[g].up.push(`決まり「${x.r}」を確かめる項目が無い（見張りに足す）`);
       return { r: x.r, st, saw: hit.map((c) => `${nm(c.k)}「${c.name}」${{ ok: "OK", warn: "黄", bad: "赤" }[c.st]}${c.prep ? "（準備中）" : ""}`).slice(0, 3) }; });
