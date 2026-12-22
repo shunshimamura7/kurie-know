@@ -29,6 +29,9 @@ export const KAKARI = [
   // 12/20 しゅん「部下これでぜんぶでいいのか」で足した2匹
   { id: "osaifu", name: "マサト（おさいふ係）", job: "無料の枠の残り（AI・GitHub の機械）" },
   { id: "mamori", name: "ミコト（まもり係）", job: "鍵の漏れ・買え売れの文・規約や料金の変更" },
+  // 12/22 しゅん「お願いします」（組み直し）：守る組に2人。クリエの答えを毎日採点する係と、初めて来た人の目で画面を見る係
+  { id: "sensei", name: "ソラ（クリエの先生係）", job: "クリエの答えを毎日12問で採点し、落ちた所を直させる" },
+  { id: "kyaku", name: "リク（お客さんの目係）", job: "初めて来た人の目で、長すぎ・分かりにくい画面を探す" },
   // 12/20 しゅん「プロの取引マニアみたいな部下」：仮のお金の口座（DropScope・本物のお金は使わない）を担当する3匹
   { id: "torihiki", name: "レイ（とりひき係）", job: "仮のお金で売買する・残高と損益" },
   { id: "shirabe", name: "ノエル（しらべ係）", job: "売買の手法を過去のデータで試す" },
@@ -169,9 +172,14 @@ export function journalCheck(j, t = now) {
   return { rule, st, msg: `${md(last)} の分まで ${es.length}件${holes ? `・抜け ${holes}日` : ""}・答え合わせ ${done.size}/${due}${late ? `（遅れ ${late}）` : ""}${next ? `・次の期限 ${md(ymd(next))}` : ""}` };
 }
 add("kotae", "KN", "分身の投資日誌の答え合わせ（毎日）", async () => journalCheck(await getJson(KN + "/tools/market/journal.json")));
-add("kotae", "KN", "クリエの答えの質（週1・決まった10問）", async () => { const r = await fetch(KN + "/api/askq", { signal: AbortSignal.timeout(25000) }); if (r.status === 404) return { st: "warn", msg: "まだ採点の仕組みが本番に無い" };
-  const j = await r.json(); if (!j.at) return { st: "warn", msg: `まだ1回も採点していない（初回 12/21 5時${j.i ? `・${j.i}問目まで` : ""}）` }; const f = fresh(j.at, 8 * 24, 15 * 24), pr = j.n ? j.pass / j.n : 0;
-  return { rule: f.rule + "・10問中7問未満で黄・5問未満で赤", st: worst(f.st, pr < 0.5 ? "bad" : pr < 0.7 ? "warn" : "ok"), msg: `${f.msg.replace("最後の更新", "最後の採点")}・${j.pass}/${j.n}問 合格${(j.fails || []).length ? "・落ちた：" + j.fails.slice(0, 3).map((x) => x.q).join("／") : ""}` }; });
+add("sensei", "KN", "クリエの答えの質（毎日・12問）", async () => { const r = await fetch(KN + "/api/askq", { signal: AbortSignal.timeout(25000) }); if (r.status === 404) return { st: "warn", msg: "まだ採点の仕組みが本番に無い" };
+  const j = await r.json(); if (!j.at) return { st: "warn", msg: `まだ1回も採点していない（初回 12/21 5時${j.i ? `・${j.i}問目まで` : ""}）` }; const f = fresh(j.at, 30, 54), pr = j.n ? j.pass / j.n : 0;
+  return { rule: f.rule + "・7割未満の合格で黄・5割未満で赤（12/22 から毎日 日本時間5時台）", st: worst(f.st, pr < 0.5 ? "bad" : pr < 0.7 ? "warn" : "ok"), msg: `${f.msg.replace("最後の更新", "最後の採点")}・${j.pass}/${j.n}問 合格${(j.fails || []).length ? "・落ちた：" + j.fails.slice(0, 3).map((x) => x.q).join("／") : ""}` }; });
+
+// ── お客さんの目係（12/22 組み直し）：初めて来た人の目。まずはスマホ（360幅）で長すぎるページ（画面10枚分＝7,800px 超え）を探す（12/22 しゅん「ここ縦長過ぎ」から）
+add("kyaku", "KN・DS", "スマホで長すぎるページ（画面10枚分まで）", async () => { const j = await getJson(W + "/look/look.json"); const f = fresh(j.generated, 30, 54);
+  const ls = (j.shots || []).filter((x) => x.w === 360 && x.height > 7800).sort((a, b) => b.height - a.height);
+  return { rule: f.rule + "・360幅で 7,800px（画面10枚分）を超えるページがあれば黄", st: worst(f.st, ls.length ? "warn" : "ok"), msg: `${f.msg}・${(j.shots || []).filter((x) => x.w === 360).length}ページ中 長すぎる ${ls.length}${ls.length ? "：" + ls.slice(0, 4).map((x) => `${x.page}（${Math.round(x.height / 780)}画面）`).join("・") : ""}` }; });
 
 // ── おさいふ係（12/20）：無料の枠。過去に枠を超えて本番が止まった（12/16 AI の枠・11月 GitHub の機械 2,098分）。8割で黄・このままだと超えそうで赤
 const dayFrac = (t = now) => { const d = new Date(t); return (d.getUTCHours() * 60 + d.getUTCMinutes()) / 1440; };   // AI の枠は UTC 0時（日本 9時）に戻る
@@ -396,7 +404,7 @@ add("kaku", "KN", "姉さんの声（ニュース・30分ごと）", async () =>
 
 // 止まった時の手当て（名前 → 起こす workflow）。DropScope の多くは PC の実行機（止まった PC は DropScope の rescue が GitHub の機械で回し直す）
 const HEAL = {
-  "PC の見張り（毎日）": { ops: "pc-watch.yml" }, "見た目の健康診断（PC・毎日）": { ops: "pc-watch.yml" }, "相場の地図のデータ（毎日）": { ops: "market-data.yml" }, "分身の投資日誌の答え合わせ（毎日）": { ops: "market-data.yml" },
+  "PC の見張り（毎日）": { ops: "pc-watch.yml" }, "見た目の健康診断（PC・毎日）": { ops: "pc-watch.yml" }, "スマホで長すぎるページ（画面10枚分まで）": { ops: "pc-watch.yml" }, "相場の地図のデータ（毎日）": { ops: "market-data.yml" }, "分身の投資日誌の答え合わせ（毎日）": { ops: "market-data.yml" },
   "分析レポート（4時間ごと）": { ops: "market-data.yml#brief" }, "毎日の自動の見直し（PC）": { ops: "auto-update.yml" },
   "取引所の注意報（毎時）": { repo: "kurie-know", wf: "watch.yml" }, "知識の帳（クリエの調べ物・週1）": { repo: "kurie-know", wf: "build.yml" },
   "取引所の注意報の日本の分（PC）": { repo: "kurie-nova", wf: "exwatch.yml" },
@@ -457,6 +465,13 @@ export function settle(prev, res, opsHeal = {}, opsLast = {}, t = now, quiet = {
 export function todoAdd(prev = [], raw = "", t = now) { const xs = [...(prev || [])];
   if (raw && String(raw).trim()) xs.unshift({ at: new Date(t).toISOString(), items: String(raw).split("|").map((x) => x.trim()).filter(Boolean).slice(0, 5).map((x) => { const [what, ...r] = x.split("→"); return { what: what.trim().slice(0, 80), res: r.join("→").trim().slice(0, 80) }; }) });
   return xs.filter((x) => t - Date.parse(x.at) < 7 * 24 * H).slice(0, 7); }
+// 12/22 組み直し（しゅん「お願いします」）：投資組は組長ダイゴの下に2班。決まりで動くボット班（班長ナギ）と、考えて張る・確かめる班（班長レイ）
+export const HAN = [
+  { id: "bot", t: "🤖 決まりで動くボット班", lead: "naminori", mem: ["naminori", "kinri", "antei", "shubi", "seme", "chou", "kikai", "souatari", "eth", "alt", "dip", "shite", "arb"] },
+  { id: "kangae", t: "🧠 考えて張る・確かめる班", lead: "torihiki", mem: ["torihiki", "shirabe", "risk", "mekiki"] },
+];
+// 似た型の印：波乗りと金利取りの割合や平均の日数だけが違う型。1か月の成績が出るまでは外さない（しゅんの OK・12/22）
+export const MARK = { until: "2027-01-22", why: "波乗りと金利取りの割合・平均の日数だけが違う似た型", ids: ["antei", "shubi", "seme", "chou", "kikai", "souatari"] };
 export const INV = new Set(["torihiki", "shirabe", "risk", "kumicho", "naminori", "kinri", "mekiki", "antei", "shubi", "seme", "chou", "kikai", "souatari", "eth", "alt", "dip", "shite", "arb"]);
 // リーダーが持つ決まり（12/21 しゅん「しっかりやるにはちゃんとした知識もいるし、命令しなきゃいけないし、責任がある」）
 //   リーダーは毎時、自分の組の決まりを1つずつ、どの項目を見て確かめたかつきで書く（確かめた跡）。見る項目が無い決まりは「見ていない」＝監督へ上げる
@@ -590,7 +605,16 @@ export function leaders(out, wk = [], t = now) {
       orders: orders.slice(0, 6), up: up.slice(0, 6), at: new Date(t).toISOString() };
     // 声かけ（12/22 しゅん「部下たちのチェックと、進化できそうな部下は声かけて促して」）：リーダーが毎時、1人1つ「次に伸ばす所」を決めて伝える
     res[g].coach = coach(out, mem, wk);
-    res[g].props = (out.props || []).filter((x) => x.now && mem.some((m) => m.id === x.k)).slice(0, 12);   // 部下からの提案と、リーダーの答え
+    res[g].props = (out.props || []).filter((x) => x.now && mem.some((m) => m.id === x.k)).slice(0, 12);
+    // 12/22 組み直し：投資組は2班（班長が班の調子をまとめ、組長ダイゴへ）。似た型には印（外すのは1か月の成績の後）
+    if (g === "inv") {
+      res[g].han = HAN.map((h) => { const hk = out.kakari.filter((k) => h.mem.includes(k.id)), hb = hk.filter((k) => k.st === "bad"), hw = hk.filter((k) => k.st === "warn");
+        const hp = h.mem.filter((id) => { const x = out.checks.filter((c) => c.k === id); return x.length && x.every((c) => c.prep); }).length;
+        return { id: h.id, t: h.t, lead: h.lead, mem: h.mem, st: worst(...hk.map((k) => k.st)), say: `${h.mem.length}人中 ${hb.length ? `赤 ${hb.length}人` : hw.length ? `黄 ${hw.length}人（${hw.map((k) => nm(k.id)).join("・")}）` : "全員 OK"}${hp ? `・準備中 ${hp}人` : ""}` }; });
+      res[g].marks = { ...MARK, names: MARK.ids.map(nm) };
+      orders.push(`似た型の${MARK.ids.length}人（${MARK.ids.map(nm).join("・")}）に印。${+MARK.until.slice(5, 7)}/${+MARK.until.slice(8)} に1か月の成績で残すか決める（今は外さない・新しい型も足さない）`);
+      res[g].orders = orders.slice(0, 6);
+    }   // 部下からの提案と、リーダーの答え
     res[g].kaizen = (out.kaizen || []).filter((x) => mem.some((m) => m.id === x.k));   // 1人ずつの改善案と、リーダーの答え
     res[g].board = (out.board || []).filter((x) => x.now && mem.some((m) => m.id === x.from || m.id === x.to)).slice(0, 10);   // 掲示板（リーダーが毎時見て止める）
     const stop = res[g].board.filter((x) => /^止めた/.test(x.lead)).length; if (stop) res[g].say += `。掲示板で止めた ${stop}件`;
