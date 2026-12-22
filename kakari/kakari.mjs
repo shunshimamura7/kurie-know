@@ -178,7 +178,7 @@ add("sensei", "KN", "クリエの答えの質（毎日・12問）", async () => 
 
 // ── お客さんの目係（12/22 組み直し）：初めて来た人の目。まずはスマホ（360幅）で長すぎるページ（画面10枚分＝7,800px 超え）を探す（12/22 しゅん「ここ縦長過ぎ」から）
 add("kyaku", "KN・DS", "スマホで長すぎるページ（画面10枚分まで）", async () => { const j = await getJson(W + "/look/look.json"); const f = fresh(j.generated, 30, 54);
-  const ls = (j.shots || []).filter((x) => x.w === 360 && x.height > 7800).sort((a, b) => b.height - a.height);
+  const ls = (j.shots || []).filter((x) => x.w === 360 && x.height > 7800 && !/^\/manga\//.test(x.page))   // マンガは読み物で長いのが普通＝数えない.sort((a, b) => b.height - a.height);
   return { rule: f.rule + "・360幅で 7,800px（画面10枚分）を超えるページがあれば黄", st: worst(f.st, ls.length ? "warn" : "ok"), msg: `${f.msg}・${(j.shots || []).filter((x) => x.w === 360).length}ページ中 長すぎる ${ls.length}${ls.length ? "：" + ls.slice(0, 4).map((x) => `${x.page}（${Math.round(x.height / 780)}画面）`).join("・") : ""}` }; });
 
 // ── おさいふ係（12/20）：無料の枠。過去に枠を超えて本番が止まった（12/16 AI の枠・11月 GitHub の機械 2,098分）。8割で黄・このままだと超えそうで赤
