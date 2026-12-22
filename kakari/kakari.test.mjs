@@ -173,3 +173,6 @@ console.log("torihiki ok");
 { const { HAN, MARK, INV } = await import("./kakari.mjs");   // 12/22 組み直し：投資組は2班で全員がどちらかに1回だけ入る・印は外さない
   const all = HAN.flatMap((h) => h.mem); assert.equal(new Set(all).size, all.length); assert.deepEqual([...INV].filter((x) => x !== "kumicho" && !all.includes(x)), []);
   assert.ok(MARK.ids.every((x) => all.includes(x))); assert.ok(!INV.has("sensei") && !INV.has("kyaku")); console.log("han ok"); }
+{ const { numDiff } = await import("./kakari.mjs");   // 12/23 規約・料金：何の数字が変わったかを出す
+  assert.equal(numDiff("100,000 10 ms 128 MB 50", "100,000 10 ms 128 MB 50"), ""); assert.equal(numDiff("10 ms 50", "50 10 ms"), "");
+  assert.equal(numDiff("10 MB 50", "64 MB 50 50"), "消えた 10 MB／足された 50・64 MB"); assert.equal(numDiff("1 2 3 4 5 6 7", ""), "消えた 1・2・3・4・5 ほか2"); console.log("numDiff ok"); }
