@@ -610,7 +610,7 @@ export function leaders(out, wk = [], t = now) {
     if (g === "inv") {
       res[g].han = HAN.map((h) => { const hk = out.kakari.filter((k) => h.mem.includes(k.id)), hb = hk.filter((k) => k.st === "bad"), hw = hk.filter((k) => k.st === "warn");
         const hp = h.mem.filter((id) => { const x = out.checks.filter((c) => c.k === id); return x.length && x.every((c) => c.prep); }).length;
-        return { id: h.id, t: h.t, lead: h.lead, mem: h.mem, st: worst(...hk.map((k) => k.st)), say: `${h.mem.length}人中 ${hb.length ? `赤 ${hb.length}人` : hw.length ? `黄 ${hw.length}人（${hw.map((k) => nm(k.id)).join("・")}）` : "全員 OK"}${hp ? `・準備中 ${hp}人` : ""}` }; });
+        return { id: h.id, t: h.t, lead: h.lead, mem: h.mem, st: worst(...hk.map((k) => k.st)), say: hp === h.mem.length ? `${h.mem.length}人とも準備中（成績が出る前）` : `${h.mem.length}人中 ${hb.length ? `赤 ${hb.length}人` : hw.length ? `黄 ${hw.length}人（${hw.map((k) => nm(k.id)).join("・")}）` : "全員 OK"}${hp ? `・準備中 ${hp}人` : ""}` }; });
       res[g].marks = { ...MARK, names: MARK.ids.map(nm) };
       orders.push(`似た型の${MARK.ids.length}人（${MARK.ids.map(nm).join("・")}）に印。${+MARK.until.slice(5, 7)}/${+MARK.until.slice(8)} に1か月の成績で残すか決める（今は外さない・新しい型も足さない）`);
       res[g].orders = orders.slice(0, 6);
