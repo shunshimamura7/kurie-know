@@ -176,3 +176,8 @@ console.log("torihiki ok");
 { const { numDiff } = await import("./kakari.mjs");   // 12/23 規約・料金：何の数字が変わったかを出す
   assert.equal(numDiff("100,000 10 ms 128 MB 50", "100,000 10 ms 128 MB 50"), ""); assert.equal(numDiff("10 ms 50", "50 10 ms"), "");
   assert.equal(numDiff("10 MB 50", "64 MB 50 50"), "消えた 10 MB／足された 50・64 MB"); assert.equal(numDiff("1 2 3 4 5 6 7", ""), "消えた 1・2・3・4・5 ほか2"); console.log("numDiff ok"); }
+{ const { BOSS_LINE, modeOf } = await import("./kakari.mjs");   // 12/23 節約の回し方：入れなければ前のまま・週2回（月・木 7:23）の間は赤にならない・1回抜けたら赤
+  assert.equal(modeOf("", undefined), "normal"); assert.equal(modeOf(undefined, "light"), "light"); assert.equal(modeOf("light", "normal"), "light"); assert.equal(modeOf("normal", "light"), "normal"); assert.equal(modeOf("x", "light"), "light");
+  const N = BOSS_LINE.normal, L = BOSS_LINE.light;
+  assert.equal(fresh(t(27), N.warn, N.bad).st, "warn"); assert.equal(fresh(t(31), N.warn, N.bad).st, "bad");
+  assert.equal(fresh(t(97), L.warn, L.bad).st, "ok"); assert.equal(fresh(t(7 * 24), L.warn, L.bad).st, "bad"); console.log("mode ok"); }
