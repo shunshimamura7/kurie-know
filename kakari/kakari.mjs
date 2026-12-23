@@ -386,8 +386,13 @@ for (const k of ["eth", "alt", "dip", "shite", "arb"])
 
 // ── ぶんしん（係長）：毎朝 7:23 の見回り（Claude の予定のタスク）が終わりにこの workflow を boss_* の入力つきで動かす → kakari.json の boss に残る。動かなかった日は赤
 let BOSS = null;
-add("boss", "分身", "朝の見回り（毎朝 7:23）", async () => { if (!BOSS?.at) return { st: "warn", msg: "まだ1回も見回っていない（初回 12/21 7:23）" }; const f = fresh(BOSS.at, 26, 30);
-  return { ...f, msg: `${f.msg.replace("最後の更新", "最後の見回り")}・赤 ${BOSS.red ?? "?"}件 → 直した ${BOSS.fixed ?? 0}・しゅんに聞いた ${BOSS.asked ?? 0}${BOSS.note ? "・" + String(BOSS.note).slice(0, 80) : ""}` }; });
+// 節約の回し方（12/23 しゅん「今後 Claude のプランをグレードダウンする。今のうちから準備」）：入力 boss_mode（light＝節約／normal＝毎朝）で切り替え、kakari.json の mode に残る。
+//   light は週2回（月・木）の見回り＝間は最大4日。毎朝の線（26時間黄・30時間赤）のままだと毎週赤になるので、線だけのばす
+export const BOSS_LINE = { normal: { warn: 26, bad: 30 }, light: { warn: 100, bad: 110 } };
+export const modeOf = (x, prev) => (x === "light" || x === "normal" ? x : prev === "light" ? "light" : "normal");
+let MODE = "normal";
+add("boss", "分身", "朝の見回り（毎朝 7:23）", async () => { if (!BOSS?.at) return { st: "warn", msg: "まだ1回も見回っていない（初回 12/21 7:23）" }; const L = BOSS_LINE[MODE], f = fresh(BOSS.at, L.warn, L.bad);
+  return { ...f, msg: `${MODE === "light" ? "節約中（月・木の週2回）・" : ""}${f.msg.replace("最後の更新", "最後の見回り")}・赤 ${BOSS.red ?? "?"}件 → 直した ${BOSS.fixed ?? 0}・しゅんに聞いた ${BOSS.asked ?? 0}${BOSS.note ? "・" + String(BOSS.note).slice(0, 80) : ""}` }; });
 
 // ── 12/20 棚卸しで足した物（どの係も見ていなかった）
 add("atsumeru", "KN", "ニュースの帳（クリエが覚えるニュース）", async () => { const j = await getJson(KN + "/api/newsmem"); const f = fresh(j.to || j.at, 40, 64);
@@ -641,7 +646,8 @@ export function leaders(out, wk = [], t = now) {
   return res;
 }
 
-export async function run(prev = {}, boss = null, ops = {}) {
+export async function run(prev = {}, boss = null, ops = {}, mode = "") {
+  MODE = modeOf(mode, prev.mode);
   BOSS = boss || prev.boss || null; PREVK = prev;
   const L = prev.learn || {};
   const res = await Promise.all(C.map((c) => ALS.run({}, async () => { const ctx = ALS.getStore(); let r; const key0 = `${c.k}|${c.name}`;
@@ -665,7 +671,7 @@ export async function run(prev = {}, boss = null, ops = {}) {
   for (const c of res) { const h = s.heals[c.key]; if (h) c.fix = { res: h.res, by: h.by, at: h.at || h.asked, wf: h.wf }; delete c.stale; }
   const sOf = (c) => (c.drill && c.st === "bad" && c.fix?.res === "待ち" ? "warn" : c.st);   // 練習の赤は起こし直し中なら黄
   const kakari = KAKARI.map((k) => { const cs = res.filter((r) => r.k === k.id); return { ...k, st: worst(...cs.map(sOf)), n: cs.length, bad: cs.filter((c) => sOf(c) === "bad").length, warn: cs.filter((c) => sOf(c) === "warn").length }; });
-  return { out: { v: 2, at: new Date(now).toISOString(), kakari, checks: res, boss: BOSS, heals: s.heals, healed: s.healed }, tell: s.tell, local: s.local };
+  return { out: { v: 2, at: new Date(now).toISOString(), kakari, checks: res, boss: BOSS, mode: MODE, heals: s.heals, healed: s.healed }, tell: s.tell, local: s.local };
 }
 
 // ── 係の成績（12/20 しゅん「部下を鍛え続ける仕組み・俺が見なくても甲子園レベルに」）
@@ -794,7 +800,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const boss = e.BOSS_RED !== undefined && e.BOSS_RED !== "" ? { at: new Date(now).toISOString(), red: num(e.BOSS_RED), fixed: num(e.BOSS_FIXED) ?? 0, asked: num(e.BOSS_ASKED) ?? 0, note: String(e.BOSS_NOTE || "").slice(0, 200) } : null;
   // Kurie Nova の記録：合図が起こした時刻（dispatch.last）・cron が他のリポジトリを起こした記録（heal）
   const ops = await getJson(KN + "/api/ops").then((j) => ({ heal: j.heal || {}, last: j.dispatch?.last || {} })).catch(() => ({}));
-  const { out, tell, local } = await run(prev, boss, ops);
+  const { out, tell, local } = await run(prev, boss, ops, e.BOSS_MODE);
   // kurie-know の分は自分で起こす（GITHUB_TOKEN・workflow_dispatch は同じリポジトリなら動く）
   for (const c of local) {
     const h = out.heals[c.key]; if (!process.env.GH_TOKEN) { h.res = "起こせない"; h.err = "鍵なし"; continue; }
