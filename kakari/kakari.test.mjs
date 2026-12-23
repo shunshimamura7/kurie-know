@@ -137,6 +137,10 @@ console.log("torihiki ok");
   assert.equal(recount({ ...a, n: 3 }).st, "bad"); assert.equal(recount({ ...a, eq: 1000000 }).st, "bad"); assert.equal(recount({ ...a, mdd: 0.05 }).st, "warn");
   assert.equal(riskCheck(a).st, "ok"); assert.equal(riskCheck({ ...a, closed: [{ s: "A", yen: -13000 }] }).st, "warn"); assert.equal(riskCheck({ ...a, closed: [{ s: "A", yen: -25000 }] }).st, "bad");
   assert.equal(riskCheck({ ...a, hold: [{ s: "C", yen: 1 }, { s: "C", yen: 1 }] }).st, "warn");
+  // 12/24：直す前の約定（INIT）は黄にしないで書く・直した後に同じ大きさが出たら黄・2倍なら赤
+  { const t0 = Date.parse("2026-12-21T09:00:00Z"), t1 = Date.parse("2026-12-23T00:00:00Z"), r = riskCheck({ ...a, closed: [{ s: "INIT", yen: -10147, at: t0 }] });
+    assert.equal(r.st, "ok"); assert.match(r.msg, /直す前に上限をこえた 1回（INIT/);
+    assert.equal(riskCheck({ ...a, closed: [{ s: "INIT", yen: -10147, at: t1 }] }).st, "warn"); assert.equal(riskCheck({ ...a, closed: [{ s: "INIT", yen: -25000, at: t1 }] }).st, "bad"); }
   console.log("recount ok");
 }
 // 12/22 続けて失敗した仕組み：1回だけは緑・2回続けば黄・まだ数えていなければ黄
