@@ -54,6 +54,9 @@ export const KAKARI = [
   { id: "dip", name: "ハヤト（稼ぎ屋組 行って来い）", job: "3日で大きく下げた BTC・ETH・SOL を買って戻りを取る" },
   { id: "shite", name: "ジョウ（稼ぎ屋組 仕手乗り）", job: "じわじわ上げの後に一気に跳ねた銘柄に乗り、落とされる前に降りる" },
   { id: "arb", name: "ミオ（稼ぎ屋組 取引所のずれ取り）", job: "BingX と Binance の資金調達料の差を両建てで受け取る" },
+  // 12/24 しゅん「ハイリキのほんとに強いトレーダーのコピーも部下ほしい」：凄腕の真似（DS more.mjs の copy・copy1）
+  { id: "copy", name: "カナエ（稼ぎ屋組 凄腕の真似）", job: "長く強い Hyperliquid の10人の持ち物を平均して同じ向きに持つ" },
+  { id: "copy1", name: "ケイ（稼ぎ屋組 0x99b8 の真似）", job: "29連勝の人1人の持ち物をそのまま真似る" },
 ];
 
 const ageH = (t) => { const x = typeof t === "number" ? t : Date.parse(t); return Number.isFinite(x) ? Math.max(0, (now - x) / H) : null; };
@@ -381,9 +384,9 @@ add("souatari", "DS", "総当たりの組（細かい違い）", async () => { c
 
 // 違う考え方の5人（12/21）：kasegi.json の crew のうち more:1 の物（fwd＝{bal,pct,dd,…}・pastNote＝過去の一言）
 const moreOf = (d, k) => (d?.crew || []).find((x) => x.more && x.k === k);
-for (const k of ["eth", "alt", "dip", "shite", "arb"])
+for (const k of ["eth", "alt", "dip", "shite", "arb", "copy", "copy1"])
   add(k, "DS", "自分の仮の口座の成績（始めてから）", async () => { const d = await KG(); const x = moreOf(d, k); if (!x?.fwd) return KPREP; const f = fresh(d.at, 7, 9), v = x.fwd, dd = Math.abs(v.dd || 0);
-    const what = k === "shite" ? `・閉じた ${v.n ?? 0}回（勝ち ${v.win ?? 0}）${v.open?.length ? `・乗っている ${v.open.join("・")}` : ""}` : k === "alt" ? (v.open?.length ? `・持っている ${v.open.join("・")}` : v.skip ? `・休み（${v.skip.why}）` : "") : k === "arb" ? `・両建て ${v.held?.length ?? 0}・BingX を読めた ${v.nb ?? 0}銘柄` : k === "eth" ? (v.pos ? "・ETH を持っている" : "・降りている") : v.open?.length ? `・持っている ${v.open.join("・")}` : "";
+    const what = k === "shite" ? `・閉じた ${v.n ?? 0}回（勝ち ${v.win ?? 0}）${v.open?.length ? `・乗っている ${v.open.join("・")}` : ""}` : k === "alt" ? (v.open?.length ? `・持っている ${v.open.join("・")}` : v.skip ? `・休み（${v.skip.why}）` : "") : k === "arb" ? `・両建て ${v.held?.length ?? 0}・BingX を読めた ${v.nb ?? 0}銘柄` : k === "eth" ? (v.pos ? "・ETH を持っている" : "・降りている") : k.startsWith("copy") ? (v.open?.length ? `・${v.open.slice(0, 3).join("・")}` : "・持っていない") : v.open?.length ? `・持っている ${v.open.join("・")}` : "";
     return { rule: f.rule + "・へこみ 15%で黄・−20% で止まったら赤", st: worst(f.st, v.halt || dd >= 0.2 ? "bad" : dd >= 0.15 ? "warn" : "ok"), msg: `${f.msg}・${pc(v.pct)}（最大のへこみ ${(dd * 100).toFixed(1)}%）${what}`, num: v.pct }; });
 
 // ── ぶんしん（係長）：毎朝 7:23 の見回り（Claude の予定のタスク）が終わりにこの workflow を boss_* の入力つきで動かす → kakari.json の boss に残る。動かなかった日は赤
