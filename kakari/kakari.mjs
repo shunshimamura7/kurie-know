@@ -226,7 +226,14 @@ for (const [nm, url] of [
   ["Workers AI の料金（1日1万）", "https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/workers-ai/platform/pricing.mdx"],
   ["GitHub Actions の料金", "https://raw.githubusercontent.com/github/docs/main/content/billing/concepts/product-billing/github-actions.md"],
 ]) add("mamori", "外", `規約・料金：${nm}`, async () => { const t = await getText(url), nums = (t.match(/\$?\d[\d,.]*\s*(%|ms|MB|GB|KB|minutes?|requests?|Neurons|million|per day|\/day)?/g) || []).join(" ");
-  return { rule: "文書の数字が変わったら7日 黄（言い回しだけの直しでは鳴らない）", st: "ok", msg: `数字 ${nums.split(" ").length}個を見張り中`, val: nums, watch: 7 * 24 }; });
+  return { rule: "文書の数字が変わったら7日 黄（言い回しだけの直しでは鳴らない）", st: "ok", msg: `数字 ${nums.split(" ").length}個を見張り中`, val: nums, nums, watch: 7 * 24 }; });
+
+/** 規約・料金の数字：前と今で消えた数字・足された数字（通信なし・試験できる）。並びが変わっただけなら空（12/23 「変わった」だけでは何を確かめるか分からなかった） */
+export function numDiff(a, b) { const cut = (s) => (String(s || "").match(/\$?\d[\d,.]*(\s*(%|ms|MB|GB|KB|minutes?|requests?|Neurons|million|per day|\/day))?/g) || []).map((x) => x.replace(/\s+/g, " ").replace(/[.,]+$/, ""));
+  const n = new Map(); for (const x of cut(a)) n.set(x, (n.get(x) || 0) - 1); for (const x of cut(b)) n.set(x, (n.get(x) || 0) + 1);
+  const pick = (f) => [...n].filter(([, c]) => f(c)).map(([x]) => x), gone = pick((c) => c < 0), add = pick((c) => c > 0);
+  const say = (t, xs) => xs.length ? `${t} ${xs.slice(0, 5).join("・")}${xs.length > 5 ? ` ほか${xs.length - 5}` : ""}` : "";
+  return [say("消えた", gone), say("足された", add)].filter(Boolean).join("／"); }
 
 // ── みため係：bitcat の部屋（room.bitcat88・DropScope の部屋を鍵の向こうに映す）（12/20 しゅん「部下たちもここじゃあないのか」）
 //   部屋のタブが DropScope と同じか（12/20 ④仕手銘柄が部屋だけ消えていた＝room-guard.js が /shite を通さなかった）・部屋の中の時点が DropScope と同じか。
@@ -649,9 +656,11 @@ export async function run(prev = {}, boss = null, ops = {}) {
     if (r.stuck && same + 1 >= r.stuck.n) { st = worst(st, r.stuck.st); msg += `・時刻は進んでいるのに同じ${r.stuck.what}が${same + 1}回続いている`; }
     // watch：前と中身が変わったら、その時刻から watch 時間 黄（規約・料金の数字）
     let chg = p?.chg || null; if (r.watch && val && p?.val && p.val !== val) chg = new Date(now).toISOString();
-    if (r.watch && chg && ageH(chg) < r.watch) { st = worst(st, "warn"); msg = `数字が変わった（${new Date(Date.parse(chg) + 9 * H).toISOString().slice(5, 10).replace("-", "/")}）・中身を確かめる`; }
+    // 何が変わったか：前の数字の並び（nums）が残っていれば比べる。変わっていない回は前の回の文（diff）を持ち越す
+    const diff = r.watch ? (val && p?.val && p.val !== val ? (p.nums ? numDiff(p.nums, r.nums) || "並びだけ" : null) : p?.diff || null) : null;
+    if (r.watch && chg && ageH(chg) < r.watch) { st = worst(st, "warn"); msg = `数字が変わった（${new Date(Date.parse(chg) + 9 * H).toISOString().slice(5, 10).replace("-", "/")}）${diff ? "：" + diff : ""}・中身を確かめる`; }
     const since = st === "ok" ? null : p && p.st !== "ok" && p.since ? p.since : new Date(now).toISOString();   // 黄・赤になった時刻（続いている間は前の時刻）
-    return { key, k: c.k, site: c.site, name: c.name, st, msg, rule: r.rule || c.rule || "", since, ...(val ? { val, valAt: r.valAt ?? null, same } : {}), ...(chg && r.watch ? { chg } : {}), ...(c.heal ? { heal: c.heal } : {}), ...(r.retried ? { retried: 1 } : {}), ...(r.prep ? { prep: 1 } : {}), ...(r.drill ? { drill: 1 } : {}), ...(typeof r.num === "number" ? { num: r.num } : {}), stale: !!ctx.stale && st === "bad" }; })));
+    return { key, k: c.k, site: c.site, name: c.name, st, msg, rule: r.rule || c.rule || "", since, ...(val ? { val, valAt: r.valAt ?? null, same } : {}), ...(chg && r.watch ? { chg } : {}), ...(r.watch && r.nums ? { nums: r.nums } : {}), ...(diff ? { diff } : {}), ...(c.heal ? { heal: c.heal } : {}), ...(r.retried ? { retried: 1 } : {}), ...(r.prep ? { prep: 1 } : {}), ...(r.drill ? { drill: 1 } : {}), ...(typeof r.num === "number" ? { num: r.num } : {}), stale: !!ctx.stale && st === "bad" }; })));
   const s = settle(prev, res, ops.heal || {}, ops.last || {}, now, L.quiet || {});
   for (const c of res) { const h = s.heals[c.key]; if (h) c.fix = { res: h.res, by: h.by, at: h.at || h.asked, wf: h.wf }; delete c.stale; }
   const sOf = (c) => (c.drill && c.st === "bad" && c.fix?.res === "待ち" ? "warn" : c.st);   // 練習の赤は起こし直し中なら黄
