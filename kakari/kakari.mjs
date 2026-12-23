@@ -391,6 +391,13 @@ let BOSS = null;
 export const BOSS_LINE = { normal: { warn: 26, bad: 30 }, light: { warn: 100, bad: 110 } };
 export const modeOf = (x, prev) => (x === "light" || x === "normal" ? x : prev === "light" ? "light" : "normal");
 let MODE = "normal";
+// 係への知らせ（12/23 しゅん「部下たちも伝えたか」）：リーダーが組の指示の先頭に出す。始まる前は予告・節約中は今の決まり・毎朝に戻したら消える
+export const SETSU = { from: "2027-01-04T09:12:00+09:00", label: "1/4 9:12" };
+export function setsuNote(g, mode, t = now, mekiki = "目利き") {
+  const pre = mode === "light" ? "節約中：監督の見回りは月・木の週2回" : t < Date.parse(SETSU.from) ? `全員へ：${SETSU.label} から節約。監督の見回りが毎朝から月・木の週2回になる` : null;
+  if (!pre) return null;
+  return pre + (g === "inv" ? `。毎時の見張りと仮の口座は今のまま。${mekiki}の持ち物の見直しは月・木だけ` : "。毎時の見張りと起こし直しは今のまま。自分で直せない赤は次の月・木に監督が見る");
+}
 add("boss", "分身", "朝の見回り（毎朝 7:23）", async () => { if (!BOSS?.at) return { st: "warn", msg: "まだ1回も見回っていない（初回 12/21 7:23）" }; const L = BOSS_LINE[MODE], f = fresh(BOSS.at, L.warn, L.bad);
   return { ...f, msg: `${MODE === "light" ? "節約中（月・木の週2回）・" : ""}${f.msg.replace("最後の更新", "最後の見回り")}・赤 ${BOSS.red ?? "?"}件 → 直した ${BOSS.fixed ?? 0}・しゅんに聞いた ${BOSS.asked ?? 0}${BOSS.note ? "・" + String(BOSS.note).slice(0, 80) : ""}` }; });
 
@@ -498,6 +505,7 @@ export const KIMARI = {
     { r: "鍵・宛先が漏れていない", m: /鍵|漏れ/ },
     { r: "無料の枠を超えない（AI・GitHub の機械）", m: /の枠|GitHub の機械/ },
     { r: "見張り自身が毎時動いている", m: /見張りの毎時/ },
+    { r: "監督の見回りが決めた回数で続いている（ふだんは毎朝・節約中は月と木）", m: /朝の見回り/, boss: 1 },
   ],
   inv: [
     { r: "仮のお金だけ・損の上限の中（山から−20%で止める）", m: /最大のへこみ|稼ぎ屋組の口座/ },
@@ -618,6 +626,8 @@ export function leaders(out, wk = [], t = now) {
     res[g] = { lead, n: mem.length, ok: ks.filter((k) => k.st === "ok").length, bad: bad.length, warn: warn.length, prep: prepN, st: worst(...ks.map((k) => k.st)),
       say: `${mem.length}人中 ${mood}${prepN ? `（準備中 ${prepN}人）` : ""}${focus ? `。今いちばん気にかける人：${nm(focus)}` : ""}${low && low.pt < 90 ? `。今週いちばん点が低い：${nm(low.id)}（${low.pt}点）` : ""}`,
       orders: orders.slice(0, 6), up: up.slice(0, 6), at: new Date(t).toISOString() };
+    const sn = setsuNote(g, out.mode, t, nm("mekiki")); if (sn) orders.unshift(sn);   // 6つに切る前に先頭へ
+    res[g].orders = orders.slice(0, 6);
     // 声かけ（12/22 しゅん「部下たちのチェックと、進化できそうな部下は声かけて促して」）：リーダーが毎時、1人1つ「次に伸ばす所」を決めて伝える
     res[g].coach = coach(out, mem, wk);
     res[g].props = (out.props || []).filter((x) => x.now && mem.some((m) => m.id === x.k)).slice(0, 12);
