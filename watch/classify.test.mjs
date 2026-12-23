@@ -86,3 +86,12 @@ for (const [t, s0] of [["仮想通貨の入出金停止について", J("Zaif")]
 assert.deepEqual(classify("DMM Bitcoin、廃業へ　SBI VCトレードに口座移管", N("CoinPost")).to, ["DMM Bitcoin"]);
 assert.ok(!classify("Bybit CEO: hack losses fully replenished", N("The Block")));
 console.log("review4 ok");
+// 2026-12-23 総点検：ほかの取引所の流出のお知らせ・取引を断る相手の一覧を、出した取引所の事故や制裁にしない
+{
+  const a = classify("Binanceにおける暗号資産の不正流出事案と当社のお客さまの資産管理状況について", J("SBI VCトレード"));
+  assert.equal(a.kind, "流出・攻撃"); assert.deepEqual(a.to, ["Binance（グローバル）"]);
+  const b = classify("Update to Bybit’s Restricted Counterparty List Following the EU’s 22nd Sanctions Package", O("Bybit"));
+  assert.equal(b.kind, "送金の制限"); assert.deepEqual(b.to, []);
+  assert.equal(classify("Binance の不正流出を受けた Binance との入出金停止について", J("SBI VCトレード")).kind, "送金の制限");
+}
+console.log("review 1223 ok");

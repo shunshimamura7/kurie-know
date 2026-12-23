@@ -108,6 +108,11 @@ function classify0(t, src) {
     return { sev, kind: kindOf(t), to: names };
   }
   // 取引所の公式
+  // 「取引を断る相手の一覧を更新」（Bybit's Restricted Counterparty List）は、出した取引所が制裁を受けた話ではなく、ほかとの送金を止めた話（2026-12-23 Bybit を「EU の制裁」と出していた）
+  if (/restricted counterpart(y|ies)/i.test(t)) return { sev: 3, kind: "送金の制限", to: others };
+  // ほかの取引所で起きた流出のお知らせ（「Binance における不正流出事案と当社の資産管理状況」）は、送金を止めた話ではない（2026-12-23 SBI VCトレードを「Binance との送金を止めた」と出していた）
+  if (strongOther && /流出|ハッキング|不正アクセス|hack|exploit|breach/i.test(t) && !/入出金|入出庫|出金|入金|出庫|入庫|送付|送金|受取|取引を?(制限|停止)|transfer|withdraw|deposit|transaction/i.test(t))
+    return { sev: 3, kind: "流出・攻撃", to: others };
   if (strongOther && !/移管|サービス[^。]{0,8}終了|撤退|閉鎖|日本居住者|wind[- ]down|cease operations/i.test(t) && (j3 || e3 || /ご注意|注意|制限|停止|削除|できなく|restrict|suspend|sanction|transfer/i.test(t)))
     return { sev: 3, kind: "送金の制限", to: others };
   if (j3 || e3) {
