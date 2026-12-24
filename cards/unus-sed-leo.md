@@ -7,6 +7,9 @@ sources:
   - https://www.theblock.co/post/391246/leo-premium-may-hint-at-movement-on-hacked-bitfinex-btc-tied-to-30-of-us-strategic-bitcoin-reserve-analyst-says
   - https://crypto.news/court-ordered-btc-return-to-bitfinex-sets-a-precedent-for-crypto-victim-rights/
   - https://financefeeds.com/us-transfers-bitfinex-hack-bitcoin-as-court-orders-return-to-exchange/
+  - https://cointelegraph.com/news/us-government-funds-bitfinex-hack-returned
+  - https://www.coindesk.com/markets/2026/04/17/the-u-s-government-moves-usd606-000-in-bitcoin-linked-to-the-2016-bitfinex-hack-to-coinbase
+  - https://cryptoticker.io/en/leo-token-bitfinex-bitcoin-return-burn/
 ---
 == ひとことで ==
 UNUS SED LEO（ウヌス・セド・レオ、LEO）は、暗号資産取引所 Bitfinex（ビットフィネックス）の運営会社 iFinex が 2019年に出したトークンだ。過去の資金損失のあとで会社の財務を立て直すために発行され、会社の収入で買い戻して焼却する約束が最大の特徴である。自前のチェーンは持たず、使い道も Bitfinex の中にほぼ限られる。
@@ -21,10 +24,11 @@ LEO は自前のブロックチェーンを持たず、Ethereum と EOS の両�
 ・2016年：Bitfinex が大規模なハッキングを受け、大量のビットコインが盗まれる。
 ・2019年5〜6月：私募で LEO を販売・発行し、買い戻しと焼却の公開を始める。
 ・2022年：米当局が 2016年のハッキングに関わる約 94,636 BTC を押収。
-・2025年：米政府が戦略的ビットコイン準備を設けた。押収された Bitfinex 関連の BTC は、その推計の約3割とされた。
-・2026年2月時点：押収 BTC は凍結され、請求者と Bitfinex の間で争いが続いていた。
-・2026年3月：米連邦裁判所が約9万4,643 BTC の Bitfinex への現物返還を命じたと報じられた。Bitfinex は返還分の80%で約18か月かけて買い戻し・焼却する計画を示した。
-・2026年4月：約8 BTC が Coinbase Prime に動いたと報じられた。全量の返還は未確認。
+・2025年1月：米政府が、押収した約94,643 BTC（と分裂で得た BCH などの一部）を Bitfinex へ現物のまま返すよう求める申し立てをした（Cointelegraph）。
+・2025年初め：現物での返還が義務づけられた（CoinDesk）。
+・2026年4月：約8 BTC が米政府から Coinbase Prime に動いた（CoinDesk）。
+・2026年10月：約264.863 BTC が動いたと小さな媒体が報じた。
+・「2026年3月に返還命令」と書く媒体もあるが、大手で裏が取れていない。
 
 == リスク・注意点 ==
-LEO の価値は iFinex という一社の収入と約束の実行に依存しており、外部が仕組みを強制できるわけではない。返還が命じられたと報じられたが、実際の返還の時期や量、買い戻しと焼却の進み方は、まだ確かめられていない。逆に、返還された BTC を売って資金を作る過程が市場に影響しうるとの見方もある。LEO の買い戻しが収入の何割で、実際にどれだけ行われたかは、主に会社側の公表に頼って確かめることになる。
+LEO の価値は iFinex という一社の収入と約束の実行に依存しており、外部が仕組みを強制できるわけではない。返還は現物で行う決まりだが、全量がいつ戻るか、買い戻しと焼却がどう進むかは確かめられていない。Bitfinex は回復権トークンを先に償還し、残りの純益の少なくとも80%を約18か月で LEO の買い戻しに使うと説明している。逆に、返還された BTC を売って資金を作る過程が市場に影響しうるとの見方もある。LEO の買い戻しが収入の何割で、実際にどれだけ行われたかは、主に会社側の公表に頼って確かめることになる。
