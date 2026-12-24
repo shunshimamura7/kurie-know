@@ -4,7 +4,6 @@ aliases: チェーンリンク、LINK、リンク
 checked: 2026-12-24
 sources:
   - https://github.com/SmartContractKit/LinkToken
-  - https://en.wikipedia.org/wiki/Chainlink_(blockchain_oracle)
   - https://chain.link/blog/chainlink-staking-v0-2-overview
   - https://chain.link/blog/chainlink-reserve-strategic-link-reserve
   - https://chain.link/blog/quarterly-review-q1-2026

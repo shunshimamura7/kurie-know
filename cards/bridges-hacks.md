@@ -1,22 +1,29 @@
 ---
-title: ブリッジと主なハッキング（Ronin・Wormhole・Nomad・Multichain）
-aliases: ブリッジ、クロスチェーンブリッジ、bridge、ブリッジハッキング、Ronin、ローニン、Wormhole、ワームホール、Nomad、ノマド、Multichain、マルチチェーン、ラップドトークン、wETH
-checked: 2026-12-18
+title: ブリッジと主なハッキング（Ronin・Wormhole・Nomad・Multichain・Kelp ほか）
+aliases: ブリッジ、クロスチェーンブリッジ、bridge、ブリッジハッキング、Ronin、ローニン、Wormhole、ワームホール、Nomad、ノマド、Multichain、マルチチェーン、ラップドトークン、wETH、Harmony、Poly Network、Orbit Chain、Kelp
+checked: 2026-12-24
 sources:
   - https://www.theblock.co/news/ecosystems/2022-12-29-the-biggest-crypto-hacks-of-2022-196941
   - https://www.theblock.co/news/ecosystems/2023-07-14-multichain-ceases-operations-as-ceos-sister-is-detained-in-china-while-holding-220-million-of-funds-239589
+  - https://www.coindesk.com/business/2022/08/04/chainalysis-estimates-2b-stolen-from-cross-chain-bridge-hacks-this-year/
+  - https://www.cnbc.com/2022/04/15/ronin-hack-north-korea-linked-to-615-million-crypto-heist-us-says.html
+  - https://www.theblock.co/amp/post/204928/fbi-confirms-lazarus-group-and-apt38-were-responsible-for-100-million-bridge-hack
+  - https://www.nbcnews.com/tech/crypto/crypto-exchange-binance-suffers-570-million-hack-rcna51266
+  - https://www.coindesk.com/tech/2026/04/19/2026-s-biggest-crypto-exploit-kelp-dao-hit-for-usd292-million-with-wrapped-ether-stranded-across-20-chains
+  - https://theblock.co/post/400629/layerzero-issues-public-apology-for-kelp-dao-exploit-response-admits-fault-in-single-verifier-setup
+  - https://www.coindesk.com/business/2024/01/02/orbit-chain-loses-81m-in-cross-chain-bridge-exploit/
 ---
 == ひとことで ==
-ブリッジは、別々のブロックチェーンの間で資産を移すための仕組みである。多くのブリッジは、移す元のチェーンで資産を預かり、移す先のチェーンで同じ量の「包んだ（ラップド）トークン」を発行する。預かった資産が1か所に大量にたまるため、攻撃者に狙われやすく、2022年前後には数億ドル規模の大きな被害が続いた。
+ブリッジは、別々のブロックチェーンの間で資産を移すための仕組みである。多くのブリッジは、移す元のチェーンで資産を預かり、移す先のチェーンで同じ量の「包んだ（ラップド）トークン」を発行する。預かった資産が1か所に大量にたまるため、攻撃者に狙われやすい。Chainalysis は2022年8月の時点で、その年のブリッジの被害が約20億ドルに上ると見積もった。
 
 == 仕組みと弱点 ==
-ブリッジは、元のチェーンで本当に預け入れがあったかを確かめてから、先のチェーンでトークンを出す。この確認を、少数の検証者の署名やプログラムの検査に任せる設計が多い。検証者の秘密鍵が盗まれたり、検査のプログラムに誤りがあったりすると、預け入れの無いトークンを作られたり、預かった資産を引き出されたりする。ラップドトークンは、元の資産が抜かれると裏付けを失う。
+ブリッジには主に3つの型がある。元のチェーンに預けてから先で発行する「ロック＆ミント」、両側に置いた資産の溜め池から出し入れする「流動性プール」、元のチェーンの状態を先のチェーンで直接確かめる「ライトクライアント」だ。多くは、預け入れの確認を少数の検証者の署名やプログラムの検査に任せる。検証者の秘密鍵が盗まれたり、検査に誤りがあったりすると、預け入れの無いトークンを作られたり、資産を引き出されたりする。ラップドトークンは、元の資産が抜かれると裏付けを失う。
 
-== 主な事件（Ronin・Wormhole） ==
-Ronin（ローニン）は、ゲーム Axie Infinity のためのチェーンである。2022年3月29日、運営の Sky Mavis の元社員へのフィッシングメールから社内システムに入られ、検証者ノードの秘密鍵を盗まれた。ETH と USDC で約6億2,500万ドルが流出し、後に北朝鮮のラザルスと特定された。被害者の多くは返済を受けた。Wormhole（ワームホール）では2022年2月2日、署名を偽られて裏付けの無い12万 wETH が作られ、約3億2,500万ドル分が抜かれた。支援する Jump Crypto が12万 ETH を自費で埋めた。
+== 主な事件（2021〜2022年） ==
+Poly Network は2021年8月に約6億ドルが流出したが、のち大半が返された。Ronin（ローニン）は、ゲーム Axie Infinity のチェーンで、2022年3月、運営会社の元社員へのフィッシングから検証者の秘密鍵を盗まれ、約6億2,500万ドルが流出した。2022年4月に米当局は北朝鮮のラザルスの関与を発表した。Wormhole では2022年2月、署名を偽られて裏付けの無い12万 wETH が作られ、約3億2,500万ドル分が抜かれた。支援する Jump Crypto が盗まれた12万 ETH を自己資金で補った。Harmony の Horizon では2022年6月、管理者5人のうち2人の秘密鍵を破られて約1億ドルが抜かれ、FBI は2023年1月にラザルスの仕業と発表した。
 
-== 主な事件（Nomad・Multichain） ==
-Nomad（ノマド）では2022年8月、誤った更新によって確認の仕組みが働かなくなり、誰でも資金を引き出せる状態になった。300を超えるアドレスがまねをして資金を抜き、約1億9,000万ドルが流出した。一部は善意のハッカーが返し、約2,200万ドルが戻った。Multichain（マルチチェーン）では、CEO が中国の警察に拘束された後、2023年7月7日に資金が異常に動き、同月に運営を止めた。仕組みは複数で鍵を分ける形だったが、サーバーは CEO 個人のクラウドで動いており、鍵や資金の管理が1人に集まっていた。
+== 主な事件（2022〜2026年） ==
+Nomad では2022年8月、誤った更新で確認が働かなくなり、誰でも資金を引き出せる状態になって、約1億9,000万ドルが流出した。約2,200万ドルが善意のハッカーから返された。2022年10月には BNB Chain の Token Hub で偽の証明により約200万 BNB が不正に作られ、ネットワークが止まるまでに約1億2,000万ドル前後が持ち出された。Multichain は、CEO が中国の警察に拘束された後の2023年7月に資金が異常に動き、運営を止めた。2024年1月初めには Orbit Chain のブリッジが約8,100万ドルを抜かれた。2026年4月には、Kelp DAO の rsETH のブリッジが約2.92億ドルを抜かれ、LayerZero は検証者が1つだけの設定に問題があったと認めた。
 
 == 教訓と注意点 ==
-ブリッジの事件では、プログラムの欠陥だけでなく、少数の鍵を持つ人や会社への攻撃、運営体制の偏りが原因になってきた。分散しているように見える仕組みでも、実際には1人や少数に権限が集まっている事がある。ラップドトークンを持つ人は、元の資産を預かるブリッジが無事である事に頼っている。使うブリッジの検証の方法、運営者、過去の監査や事件を確かめる事が大切である。
+ブリッジの事件では、プログラムの欠陥だけでなく、少数の鍵を持つ人や会社への攻撃、検証者の数の少なさ、運営体制の偏りが原因になってきた。分散しているように見える仕組みでも、実際には1人や少数に権限が集まっている事がある。ラップドトークンを持つ人は、元の資産を預かるブリッジが無事である事に頼っている。使うブリッジの検証の方法、運営者、過去の監査や事件を確かめる事が大切である。
