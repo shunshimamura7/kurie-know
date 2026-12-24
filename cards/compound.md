@@ -1,7 +1,7 @@
 ---
 title: Compound（COMP）
 aliases: コンパウンド、COMP、Compound III、Comet
-checked: 2026-12-18
+checked: 2026-12-24
 sources:
   - https://blockworks.com/token-transparency/filing/compound
   - https://www.theblock.co/post/308215/compound-reaches-truce-with-crypto-whale-humpy-after-controversial-vote-to-move-24-million-in-tokens/

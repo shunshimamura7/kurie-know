@@ -1,7 +1,7 @@
 ---
 title: Arbitrum（ARB）
 aliases: アービトラム、ARB、Arbitrum One、アービトラム・ワン
-checked: 2026-12-18
+checked: 2026-12-24
 sources:
   - https://docs.arbitrum.foundation/airdrop-eligibility-distribution
   - https://docs.arbitrum.foundation/concepts/security-council

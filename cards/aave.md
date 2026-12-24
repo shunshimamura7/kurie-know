@@ -1,13 +1,15 @@
 ---
 title: Aave（AAVE）
 aliases: アーベ、AAVE、Aave V4、GHO
-checked: 2026-12-18
+checked: 2026-12-24
 sources:
   - https://aave.com/docs/ecosystem/aave
   - https://theblock.co/news/defi/2020-07-29-defi-lending-aave-token-73336
   - https://cointelegraph.com/news/aave-buyback-proposal-passes-among-holders
   - https://www.theblock.co/news/defi/2025-10-22-aave-dao-token-buyback-program-revenue-zeller-aci-375677
   - https://www.theblock.co/post/395617/aave-v4-launches-ethereum-mainnet
+  - https://www.theblock.co/post/397138/aave-dao-approves-25-million-aave-labs-funding-grant-in-binding-aave-will-win-vote
+  - https://cointelegraph.com/news/aave-weighs-treasury-contribution-clear-kelp-exploit-debt
 ---
 == ひとことで ==
 Aave（アーベ）は、暗号資産を預けて利息を得たり、担保を入れて借りたりできる分散型の貸し借りプロトコルである。銀行のような運営者はおらず、スマートコントラクトが金利や清算を自動で処理する。AAVE はその運営を投票で決めるガバナンストークンで、保険の役目も持つ。イーサリアムを中心に、多くのチェーンで使われている。
@@ -19,7 +21,7 @@ Aave（アーベ）は、暗号資産を預けて利息を得たり、担保を�
 総量は1,600万 AAVE である。2020年に旧トークン LEND を100対1で AAVE に替え、約1,300万枚がこの交換に充てられた。残りは DAO が管理する準備金に置かれた。AAVE と、ステークした stkAAVE は投票に使える。ステークされた AAVE は、プロトコルに穴が空いた時の備え（セーフティモジュール）になり、その代わりに報酬が出る。2025年4月から、プロトコルの収益で AAVE を市場から買い戻す事業が始まった。公式ドキュメントでは年5,000万ドルの枠とされ、買った AAVE は焼却せず準備金に入れる。
 
 == 歩み ==
-前身は LEND を使った貸付サービスである。2020年7月に AAVE への移行と分散型の運営への切り替えを発表した。2025年4月、保有者の99%超の賛成で買い戻しが始まった。2025年10月には、年5,000万ドル規模で続ける案が出された。2026年3月、2年以上の開発を経て V4 が公開された。同じ時期、開発を担ってきた BGD Labs や Aave Chan Initiative が離れる流れがあった。創業者スタニ・クレチョフ氏の「Aave Will Win」案も出され、収益の扱いなどで議論を呼んだ。
+前身は LEND を使った貸付サービスである。2020年7月に AAVE への移行を発表した。2025年4月、保有者の99%超の賛成で買い戻しが始まった。2026年3月に V4 が公開された。同年4月12日には「Aave Will Win」案のうち Aave Labs への資金提供が約75%の賛成で可決された。4月18日には Kelp の rsETH の橋が攻撃され、裏付けの無い rsETH が担保に入れられて不良債権が生じた。12月17日には穴埋めのため金庫から最大3万9,639 ETH を出す案が出た（採決の結果は未確認）。
 
 == リスク・注意点 ==
-スマートコントラクトの不具合や、価格を伝えるオラクルの誤りで損失が出る危険がある。相場が急に動くと担保が清算され、預けた資産を失うことがある。V4 は新しい設計で、実際の運用の歴史がまだ短い。セーフティモジュールに預けた AAVE は、不足が出た時に処分されることがある。2026年は運営の主体や資金の配分をめぐって DAO 内の対立が表に出た。多くのチェーンに展開しており、チェーンごとの危険も重なる。
+スマートコントラクトの不具合や、価格を伝えるオラクルの誤りで損失が出る危険がある。相場が急に動くと担保が清算され、預けた資産を失うことがある。V4 は新しい設計で、実際の運用の歴史がまだ短い。セーフティモジュールに預けた AAVE は、不足が出た時に処分されることがある。2026年は運営の主体や資金の配分をめぐって DAO 内の対立が表に出たほか、他社トークンの不具合が不良債権として波及する事も示された。多くのチェーンに展開しており、チェーンごとの危険も重なる。

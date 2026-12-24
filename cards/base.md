@@ -1,7 +1,7 @@
 ---
 title: Base（Coinbase の L2）
 aliases: ベース、Base チェーン、Base L2、Coinbase L2
-checked: 2026-12-18
+checked: 2026-12-24
 sources:
   - https://www.theblock.co/news/ecosystems/2023-08-09-base-mainnet-onchain-summer-243899
   - https://www.theblock.co/news/ecosystems/2025-09-15-coinbase-incubated-base-network-beginning-to-explore-native-token-creator-jesse-pollak-says-370668

@@ -3,7 +3,7 @@ title: MEV（最大抽出可能価値：サンドイッチ攻撃と対策）
 aliases: MEV、最大抽出可能価値、maximal extractable value、miner extractable value、サンドイッチ攻撃、sandwich、フロントラン、frontrunning、サーチャー、searcher、MEV-Boost、Flashbots、フラッシュボッツ、PBS、ビルダー
 checked: 2026-12-18
 sources:
-  - https://ethereum.org/ms/developers/docs/mev
+  - https://ethereum.org/en/developers/docs/mev
 ---
 == ひとことで ==
 MEV（最大抽出可能価値）は、ブロックを作る側が、取引を入れる・外す・並べ替える事で、通常の報酬や手数料のほかに得られる利益を指す。もとはマイナーの利益として「マイナー抽出可能価値」と呼ばれたが、イーサリアムがプルーフ・オブ・ステークに移ってからは、検証者（バリデーター）も含む今の名前になった。良い面もあるが、利用者に損をさせる形もある。

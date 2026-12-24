@@ -143,6 +143,10 @@ kn:position-sizing
 kn:the-sandbox
 kn:trading-psychology
 kn:yield-sources
+kn:chiliz
+kn:ronin
+kn:sonic
+kn:japan-exchanges
 ステラルーメン
 Cosmos (ブロックチェーン)
 柴犬 (暗号通貨)

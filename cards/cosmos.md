@@ -1,7 +1,7 @@
 ---
 title: Cosmos Hub / IBC（ATOM）
 aliases: コスモス、Cosmos、ATOM、アトム、コスモスハブ、IBC
-checked: 2026-12-18
+checked: 2026-12-24
 sources:
   - https://cosmos.network/blog/the-cosmos-stack-roadmap-2026
   - https://cosmos.network/blog/cosmoverse-2025-the-future-of-cosmos-the-cosmos-stack-hub-and-atom

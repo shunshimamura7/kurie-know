@@ -1,7 +1,7 @@
 ---
 title: OKB（OKX）
 aliases: オーケービー、OKB、OKXトークン、OKEx トークン
-checked: 2026-12-18
+checked: 2026-12-24
 sources:
   - https://www.okx.com/en-us/help/announcement-on-the-pp-upgrade-of-x-layer-and-optimisation-of-the-okb-gas
   - https://www.theblock.co/post/367090/okx-okb-token-burn
@@ -21,7 +21,7 @@ OKB はもともと Ethereum 上のトークンとして発行された。X Laye
 ・2020年2月：OKEx が未流通の OKB 7 億枚の焼却を発表。あわせて、手数料収入の 30% で四半期ごとに市場から OKB を買い戻して焼却する方針を示した。
 ・2025年2月：OKX を運営する Aux Cayes FinTech が、米国で無登録の送金業を営んだ罪を認めた。米司法省によると、没収金と罰金は合計 5 億 400 万ドルを超える。
 ・2025年8月：X Layer の PP アップグレード完了。OKT の取引終了と OKB への転換、大量焼却、コントラクト更新が続いた。
-・2026年1月1日：OKTChain の稼働終了（予定として発表済み）。
+・2026年1月1日：OKTChain の稼働終了を予定として発表済み（実際に止まったかは、ここでは確かめていない）。
 
 == リスク・注意点 ==
 OKB の役割と価値は、一つの企業である OKX の方針に強く左右される。2025年の焼却やコントラクト変更も OKX の判断で決まり、OKX は実施の細部や日程を決める最終権限を持つと明記している。OKX は 2025年に米国で刑事上の有罪答弁をしており、規制の動きは今後も影響しうる。X Layer はまだ新しいチェーンで、技術や運営の面での実績は限られる。発表直後には価格が大きく動いた。
