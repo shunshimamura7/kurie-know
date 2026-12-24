@@ -1,11 +1,12 @@
 ---
 title: Internet Computer（ICP）
 aliases: インターネットコンピュータ、インターネット・コンピューター、ICP、DFINITY、ディフィニティ
-checked: 2026-12-18
+checked: 2026-12-24
 sources:
   - https://internetcomputer.org/network/history/
   - https://forum.dfinity.org/t/mission-70-is-now-here/62587
   - https://bitflyer.com/ja-jp/virtual-currency-list
+  - https://blockeden.xyz/blog/2026/03/15/icp-mission-70-deflationary-pivot-pakistan-sovereign-ai-cloud/
 ---
 == ひとことで ==
 Internet Computer（インターネットコンピュータ）は、ウェブのサービスやアプリを、まるごとブロックチェーンの上で動かす事を目指したネットワークだ。スイスの DFINITY Foundation（財団） が中心になって開発し、2021年5月10日に動き始めた。ICP はその投票や計算の費用に使うトークンである。2025年10月には、新しいサービス「Caffeine」のベータ版も公開した。
@@ -20,4 +21,4 @@ ICP を NNS に一定期間ロックする（ニューロンを作る）と、�
 2016年10月、DFINITY Foundation がスイスのツークにできた。2017年2月、ICP の25%を1枚3セントで売った。2018年夏には、最後の非公開の販売が約5ドルで行われた。2021年5月10日、ネットワークが動き始めた。2021〜2023年に Bitcoin との連携を加えた。2024年4月には、チェーン上で AI のモデルを動かす実演を始めた。2025年10月15日、Caffeine のベータ版を公開した。2026年1月に Mission 70 を示した。
 
 == リスク・注意点 ==
-ICP は毎年の発行が多く、量が増え続けてきた。Mission 70 は案の段階で、どこまで実行されたかは確かめていない。特に焼却を増やす部分は、利用が伸びる見込みに頼っている。これまでの発行の多さが、ICP を持つ人の持ち分を薄めてきた点にも注意がいる。国内の登録業者の主な一覧（bitFlyer・bitbank）には、2026年12月時点で ICP は載っていない。
+ICP は毎年の発行が多く、量が増え続けてきた。Mission 70 は NNS の提案で53%超の賛成を得て可決されたと報じられたが、各項目がどこまで実施されたかは確かめていない。特に焼却を増やす部分は、利用が伸びる見込みに頼っている。これまでの発行の多さが、ICP を持つ人の持ち分を薄めてきた点にも注意がいる。国内の登録業者の主な一覧（bitFlyer・bitbank）には、2026年12月時点で ICP は載っていない。

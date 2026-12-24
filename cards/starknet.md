@@ -1,7 +1,7 @@
 ---
 title: Starknet（STRK）
 aliases: スタークネット、STRK、StarkWare、スタークウェア
-checked: 2026-12-19
+checked: 2026-12-24
 sources:
   - https://docs.starknet.io/architecture/strk/
   - https://docs.starknet.io/learn/protocol/strk
@@ -10,6 +10,7 @@ sources:
   - https://www.starknet.io/blog/starknet-incident-report-january-5-2026/
   - https://www.theblock.co/news/ecosystems/2026-01-05-starknet-outage-second-major-disruption-since-grinta-rollout-384294
   - https://www.theblock.co/news/ecosystems/2024-11-26-starknet-strk-staking-328033
+  - https://www.kucoin.com/news/flash/starkware-targets-q1-2027-for-starknet-l1-mainnet-launch
 ---
 == ひとことで ==
 Starknet（スタークネット）は、ゼロ知識証明の一種「STARK」を使った、Ethereum の「レイヤー2（L2）」だ。開発したのは StarkWare という会社で、CEO は Eli Ben-Sasson 氏である。STRK はその手数料・ステーキング・投票に使うトークンである。2025年には、L2 の分散の段階で「Stage 1」に達したと公式は説明している。
@@ -21,7 +22,7 @@ Starknet（スタークネット）は、ゼロ知識証明の一種「STARK」�
 STRK は100億枚が作られ、2022年11月30日にチェーン上で発行された。最初の配分は、初期の貢献者20.04%、出資者18.17%、StarkWare 10.76%、助成金など12.93%、コミュニティへの配布と払い戻しが各9%などである。出資者と初期の貢献者の分は毎月15日に少しずつロックが解け、2025年4月から2027年3月までは毎月最大1億2,700万枚が解ける。ステーキングなどの報酬のため、新しい STRK も発行される。2025年9月からは、手数料は STRK だけで払う。
 
 == 歩み ==
-2022年11月、STRK がチェーン上で発行された。2024年11月26日、STRK のステーキングの第1段階が始まった。2025年5月、L2 の分散の段階で「Stage 1」に達した。2025年9月に Grinta 更新を入れたが、同じ月の2日に約9時間にわたって動きが乱れ、チェーンの組み替えを2回行った。2025年10月末に BTC のステーキングを始め、11月に新しい証明の仕組み「S-two」を本番に入れた。2026年1月5日にも、約4時間半ブロックが止まった。
+2022年11月、STRK がチェーン上で発行された。2024年11月26日、STRK のステーキングの第1段階が始まった。2025年5月、L2 の分散の段階で「Stage 1」に達した。2025年9月に Grinta 更新を入れたが、同じ月の2日に約9時間にわたって動きが乱れ、チェーンの組み替えを2回行った。2025年10月末に BTC のステーキングを始め、11月に新しい証明の仕組み「S-two」を本番に入れた。2026年1月5日にも、約4時間半ブロックが止まった。2026年12月3日、StarkWare は ZK-STARK の証明で Starknet の L2 を検証する台帳「Starknet L1」を作っており、2027年第1四半期の本番を目標にすると発表した。署名はハッシュ方式で、ネイティブの資産は STRK とされる。
 
 == リスク・注意点 ==
 シーケンサーはまだ StarkWare だけが動かしており、運営は集中している。2025年9月と2026年1月にブロックが止まる事が続き、どちらも取引を実行する部品の不具合が関わっていた。2026年1月の件では、誤った実行は証明の段階で見つかり、Ethereum 側には届かなかったと公式は説明した。出資者や初期の貢献者の分のロック解除が2027年3月まで毎月続き、出回る STRK が増え続ける。L2 の分野は Arbitrum や Base など競争が激しい。

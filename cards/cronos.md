@@ -1,13 +1,14 @@
 ---
 title: Cronos（CRO・Crypto.com）
 aliases: クロノス、CRO、Crypto.com Coin、クリプトドットコム
-checked: 2026-12-18
+checked: 2026-12-24
 sources:
   - https://medium.com/cronos-chain/cro-is-now-cronos-bf103c257bd
   - https://www.theblock.co/news/ecosystems/2025-03-03-crypto-coms-cronos-blockchain-considers-proposal-to-reissue-70-billion-previously-burned-tokens-344141
   - https://www.theblock.co/post/346717/
   - https://www.theblock.co/post/356377/canary-capital-first-staked-spot-cro-etf-us-sec
   - https://decrypt.co/336876/trump-media-crypto-com-reveal-6-4-billion-cronos-treasury-plan?amp=1
+  - https://www.theblock.co/news/regulation/2026-02-13-trump-media-and-technology-group-files-two-new-crypto-etf-proposals-following-sec-delay-389896
 ---
 == ひとことで ==
 Cronos（クロノス、CRO）は、暗号資産取引所・アプリ大手の Crypto.com（クリプトドットコム）と深く結びついたブロックチェーンとトークンだ。CRO は以前「Crypto.com Coin」と呼ばれていたが、のちに「Cronos」へ名前を変えた。2025年、一度焼却した 700 億枚を再発行する投票が可決され、大きな議論を呼んだ。
@@ -20,10 +21,11 @@ Cronos（クロノス、CRO）は、暗号資産取引所・アプリ大手の C
 
 == 歩み ==
 ・2021年：700 億 CRO を焼却。11月に Cronos EVM チェーンが稼働。
-・2022年2月ごろ：トークン名を「Crypto.com Coin」から「Cronos」に変更。
-・2025年3月：700 億 CRO 再発行の提案が投票期間（3月2日〜16日）を経て可決。賛成 62.1%。当初は定足数 33% に届いていなかったが、終盤の大口投票で投票率が 70% を超えた。
-・2025年5月：Canary Capital がステーキング付き CRO 現物 ETF の登録届出書（S-1）を米 SEC に提出。
-・2025年8月：Trump Media、Crypto.com などが、CRO を保有する会社「Trump Media Group CRO Strategy」を作る計画を発表。立ち上げ時に約 63 億 CRO を持つとした。
+・2022年2月ごろ：名を「Crypto.com Coin」から「Cronos」に変更。
+・2025年3月：700 億 CRO 再発行の提案が投票期間（3月2日〜16日）を経て可決。賛成62.1%。当初は定足数に届かなかったが、終盤の大口投票で投票率が 70% を超えた。
+・2025年5月：Canary Capital が CRO の現物 ETF の届出書（S-1）を SEC に提出。
+・2025年8月：Trump Media と Crypto.com などが、CRO を持つ会社「Trump Media Group CRO Strategy」を作る計画を発表。立ち上げ時に約 63 億 CRO を持つとした。
+・2026年2月：Trump Media が CRO 連動 ETF の上場を申請。承認は確認できない。
 
 == リスク・注意点 ==
-2025年の再発行投票では、独立したバリデーターの多くが反対したのに、大量の CRO を持つ少数のバリデーターが結果を決めた。The Block は、これらが Crypto.com の管理下にあるとみられていると伝えた。このため、ガバナンスが実際には一社に左右されるという批判が強い。再発行で総量は 3 倍強になり、準備金から 5 年かけて市場に出うる。CRO の役割は Crypto.com の事業や提携に大きく依存する。ETF は申請段階の情報であり、承認や上場は別途確認が要る。
+2025年の再発行投票では、独立したバリデーターの多くが反対したのに、大量の CRO を持つ少数のバリデーターが結果を決めた。The Block は、これらが Crypto.com の管理下にあるとみられていると伝えた。このため、ガバナンスが実際には一社に左右されるという批判が強い。再発行で総量は 3 倍強になり、準備金から 5 年かけて市場に出うる。CRO の役割は Crypto.com の事業や提携に大きく依存する。ETF は申請段階の情報（2026年2月時点）であり、承認や上場は別途確認が要る。

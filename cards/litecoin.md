@@ -1,11 +1,12 @@
 ---
 title: Litecoin（LTC）
 aliases: ライトコイン、LTC
-checked: 2026-12-18
+checked: 2026-12-24
 sources:
   - https://litecoin.com/learning-center/bitcoin-vs-litecoin-what-are-the-differences
   - https://litecoin.com/news/15-years-of-litecoin-15-milestones
   - https://litecoin.com/news/recapping-a-sterling-year-for-litecoin
+  - https://litecoin.com/news/2025-litecoin-recap
   - https://www.nasdaq.com/press-release/canary-capitals-crypto-etf-suite-accelerates-xrpc-sets-record-highest-first-day
   - https://bitflyer.com/ja-jp/virtual-currency-list
   - https://bitbank.cc/guide/pair
@@ -20,7 +21,7 @@ Bitcoin と同じく、マイニング（PoW）で取引を承認する。ただ
 LTC の上限は8,400万枚で、Bitcoin の4倍にあたる。新しい LTC はマイニングの報酬としてだけ出る。報酬は84万ブロックごと、およそ4年ごとに半分になる（半減期）。2023年8月2日の3回目の半減期で、1ブロックの報酬は12.5 LTC から6.25 LTC になった。次の4回目は2027年7月下旬の見込みで、3.125 LTC に下がる。発行の決まりはプログラムで決まっており、総量と半減の予定は始まった時から変わっていない。
 
 == 歩み ==
-2011年10月に始まった。2017年5月、SegWit という仕組みを使った最初の取引が行われ、同じ年に Lightning Network での支払いも試された。2020年10月、PayPal が米国の利用者向けに LTC の売買を加えた。2022年5月に MWEB が有効になった。2023年8月に3回目の半減期を迎えた。2025年7月には、LTC を財務の資産として積み立てる企業が現れた。2025年11月、米国初の現物 LTC の ETF として Canary Capital の「LTCC」が承認された。
+2011年10月に始まった。2017年5月、SegWit という仕組みを使った最初の取引が行われ、同じ年に Lightning Network での支払いも試された。2020年10月、PayPal が米国の利用者向けに LTC の売買を加えた。2022年5月に MWEB が有効になった。2023年8月に3回目の半減期を迎えた。2025年7月には、LTC を財務の資産として積み立てる企業が現れた。2025年10〜11月、米国初の現物 LTC の ETF として Canary Capital の「LTCC」が Nasdaq で始まった（Litecoin 財団の資料は上場日と承認の時期を別々に書いており、日付は食い違う）。
 
 == リスク・注意点 ==
 仕組みは Bitcoin に近く、Bitcoin との違いが分かりにくいとの見方がある。マイニングの報酬は半減期ごとに減り、採掘者の収入の多くは今後、手数料に頼る事になる。MWEB は金額を隠せる機能のため、規制の面で注目される可能性がある。スマートコントラクトの機能は限られ、DeFi などの用途は他の大手チェーンより少ない。

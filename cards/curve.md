@@ -1,10 +1,11 @@
 ---
 title: Curve Finance（CRV・crvUSD）
 aliases: カーブ、Curve、CRV、veCRV、crvUSD、Llamalend、YieldBasis
-checked: 2026-12-18
+checked: 2026-12-24
 sources:
   - https://knowledge.curve.finance/user/curve-tokens/crv
   - https://news.curve.finance/curve-2025-year-in-review/
+  - https://news.curve.finance/curve-monthly-recap-may-june-2026/
 ---
 == ひとことで ==
 Curve Finance（カーブ・ファイナンス）は、ステーブルコイン同士など値動きの近い資産を、少ない価格のずれで交換するのが得意な分散型取引所（DEX）である。独自のステーブルコイン crvUSD や、貸し借りの Llamalend も運営する。CRV は運営の投票や、流動性提供者への報酬に使うトークンである。
@@ -16,7 +17,7 @@ Curve のプールは、似た値段の資産を交換する時に価格が大�
 CRV は2020年8月にイーサリアムで発行され、上限は約30.3億枚である。チームや投資家などの分はすでに全て解除済みである。新しい CRV は LP への報酬として出され、その量は毎年8月に約16%ずつ減る。2025年8月には年約1.37億枚から約1.16億枚に下がった。CRV を1週間から最長4年ロックすると veCRV になり、長くロックするほど多くもらえる。veCRV を持つと収益の分配を受け、報酬の上乗せや、どのプールに報酬を多く配るかの投票ができる。
 
 == 歩み ==
-2020年8月、CRV が発行された。その後、crvUSD と Llamalend が加わった。2025年5月12日、旧ドメイン curve.fi が DNS の乗っ取りを受け、利用者は curve.finance に移された。公式はコントラクトに被害は無かったとしている。2025年6月、収益の10%を受け取る DAO の金庫を作ることが決まった。2025年には crvUSD の新しい担保として cbBTC などが加わり、YieldBasis も動き出した。対応するチェーンも Hyperliquid や Monad などに広がった。
+2020年8月、CRV が発行された。その後 crvUSD と Llamalend が加わった。2025年5月12日、旧ドメイン curve.fi が DNS の乗っ取りを受け、利用者は curve.finance へ移った。公式はコントラクトに被害は無かったとしている。2025年6月、収益の10%を受け取る DAO の金庫が決まった。2025年には crvUSD の担保に cbBTC などが加わった。対応するチェーンも Hyperliquid や Monad などに広がった。2026年5月27日には StakeDAO の vsdCRV への攻撃が Arbitrum 上の Llamalend の市場に及び、Curve は借り手に返済を促した（公式は Curve のコントラクトに被害は無いとした）。6月には YieldBasis V3 が動き始めた。
 
 == リスク・注意点 ==
 スマートコントラクトの不具合や、ウェブサイトの乗っ取りによる被害の危険がある。2025年の DNS 攻撃のように、正しいアドレスを確かめることが大切である。crvUSD や Llamalend は、急な値下がりで担保が減る危険がある。YieldBasis のようにレバレッジを使う仕組みは、相場の動きで損失が大きくなり得る。veCRV は長くロックするほど力が増すため、大口の保有者の影響が大きくなりやすい。ロック中の CRV はすぐには引き出せない。

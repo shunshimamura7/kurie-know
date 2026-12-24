@@ -1,10 +1,12 @@
 ---
 title: Jito（JTO）
 aliases: ジト、Jito、JTO、JitoSOL、ジトソル、Jito Labs、Jito Foundation、Jitoクライアント、ブロックエンジン、Block Engine
-checked: 2026-12-18
+checked: 2026-12-24
 sources:
   - https://www.theblock.co/post/264820/solana-mev-developer-jito-launching-governance-token
   - https://www.theblock.co/news/ecosystems/2024-03-09-solana-client-jito-labs-axes-mempool-function-following-increase-in-mev-attacks-281504
+  - https://blockworks.com/news/jito-bam-solana-mainnet
+  - https://solanacompass.com/news/jito-q2-2026-protocol-revenue-falls-45-to-128m-as-bam-reaches-33-of-solana-stake
 ---
 == ひとことで ==
 Jito（ジト）は、ソラナ（Solana）で MEV（取引の並べ替えなどで生まれる利益）を扱う仕組みと、SOL を預けて代わりのトークン JitoSOL を受け取る「リキッドステーキング」を提供するプロジェクトである。開発会社の Jito Labs と、リキッドステーキングを支える Jito Foundation が関わる。JTO はそのガバナンス・トークンで、2023年12月に出た。
@@ -16,7 +18,7 @@ Jito Labs は、MEV の悪い影響を和らげるためのソラナの基盤を
 JTO の総量は10億枚で、最初に出回ったのは約1億1,500万枚だった。配分は、コミュニティの成長に34%、生態系の開発に25%、中心となる貢献者に24.5%、投資家に16%とされた。このほか10%を、ネットワークの立ち上げに貢献したコミュニティへのエアドロップに充てると発表された。JTO を持つ人は、JitoSOL の手数料の設定や DAO の資金の扱いなどを決める投票に加われる。
 
 == 歩み ==
-2023年11月27日、Jito は JTO を出す計画を発表した。2023年12月に JTO が配られて取引が始まり、最初の1日で11億ドルの取引があった。ソラナには本来、取引を待たせておく公開の待ち行列（メンプール）が無いが、Jito のブロックエンジンはそれに近い機能を提供していた。2024年に入りサンドイッチ攻撃が増えた事を受け、Jito Labs は同年3月にこの機能をやめた。
+2023年11月27日、Jito は JTO を出す計画を発表した。2023年12月に JTO が配られて取引が始まり、最初の1日で11億ドルの取引があった。ソラナには本来、取引を待たせておく公開の待ち行列（メンプール）が無いが、Jito のブロックエンジンはそれに近い機能を提供していた。2024年に入りサンドイッチ攻撃が増えた事を受け、Jito Labs は同年3月にこの機能をやめた。2025年9月には、ブロックの組み立てを開かれた枠組みにする「BAM（Block Assembly Marketplace）」の本番展開が報じられ、2026年第2四半期の報告では、検証者のステーク比で約33%が BAM を使っていた。
 
 == リスク・注意点 ==
 Jito の MEV の仕組みは多くの検証者に使われており、ソラナの取引の順番に与える影響が大きい。MEV には、サンドイッチ攻撃のように利用者に損をさせる形もあり、Jito はその扱いをめぐって仕組みを変えてきた。JitoSOL は預けた SOL を表すトークンで、スマートコントラクトの不具合や検証者の問題の影響を受けうる。JTO は最初に出回ったのが総量の1割強で、残りが出回るにつれて市場に出る量が増える。
