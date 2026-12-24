@@ -6,6 +6,7 @@ sources:
   - https://www.theblock.co/news/ecosystems/2024-12-16-anticipated-avalanche9000-upgrade-goes-live-reducing-costs-and-making-it-easier-to-launch-avalanche-subnets-331101
   - https://academy.avax.network/blog/helicon-upgrade
   - https://www.theblock.co/news/ecosystems/2026-01-26-first-avalanche-etf-hits-us-markets-as-vaneck-launches-avax-fund-387048
+  - https://support.avax.network/en/articles/6912428-tokenomics-faq
   - https://bitflyer.com/ja-jp/virtual-currency-list
   - https://bitbank.cc/guide/pair
 ---
@@ -16,7 +17,7 @@ Avalanche（アバランチ）は、Ava Labs が2020年に立ち上げたレイ�
 主なネットワークは役割の違う3本のチェーンでできている。X-Chain は資産の作成と送受、P-Chain はバリデーターと各 L1 の管理、C-Chain はスマートコントラクトの実行を受け持つ。AVAX を預けたバリデーターが合意を作る PoS の方式である。2024年12月の Avalanche9000 で、専用チェーンの検証者がメインのネットワークまで検証しなくてよくなり、専用チェーンを作る費用が大きく下がった。
 
 == トークン（AVAX）の設計 ==
-AVAX の上限は7億2,000万枚である。公式の資料では、今の供給量は約4億7,300万枚とされる（2026年9月時点）。新しい AVAX は、ステーキングの報酬として上限まで少しずつ出る。2026年9月の Helicon で、報酬の計算式が見直され、全体の報酬率は約5.4%から約4%へ下がる方向になった（1年間預ける時の率は変わらない）。AVAX は手数料の支払いにも使い、C-Chain の基本手数料は2024年12月に大きく下げられた。
+AVAX の上限は7億2,000万枚で固定されている。公式の FAQ によると、始まりの時点で3億6,000万枚が作られ、残りはステーキングの報酬として継続的に作られる。供給が上限に近づくほど報酬率は下がる。2026年9月の Helicon で、報酬の計算式が見直され、全体の報酬率は約5.4%から約4%へ下がる方向になった（1年間預ける時の率は変わらない）。X・C・P の各チェーンの手数料は、焼却されて市場から消え、報酬には回らない。AVAX は手数料の支払いにも使い、C-Chain の基本手数料は2024年12月に大きく下げられた。
 
 == 歩み ==
 2020年にメインネットが始まった。2024年12月16日、Avalanche9000 で専用チェーンの仕組みを作り直し、C-Chain の基本手数料を25 nAVAX から1 nAVAX に下げた。2026年1月26日、VanEck の現物 AVAX ETF「VAVX」が米国で取引を始めた。価格の動きに加えステーキングの報酬も取り込む。2026年9月22日に本番へ入った Helicon（AvalancheGo v1.15.0）では、ステーキングの自動更新、最低の預け期間の短縮（2週間から48時間）、合意と実行を並行して進める仕組みが入った。
