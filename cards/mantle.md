@@ -9,6 +9,8 @@ sources:
   - https://www.mantle.xyz/blog/reviews/two-years-with-mantle-network-blockchain-for-banking
   - https://www.utusan.com.my/pr-newswire-en/2026/07/mantle-migrates-its-super-portal-to-chainlink-ccip-bringing-institutional-grade-security-to-every-cross-chain-transfer-of-the-2-5b-mnt-token/
   - https://www.aap.com.au/aapreleases/cision20260903ae40136/
+  - https://bitflyer.com/ja-jp/commission
+  - https://bitbank.cc/guide/pair
 ---
 == ひとことで ==
 Mantle（マントル）は、Ethereum の「レイヤー2（L2）」のチェーンだ。L2 とは、Ethereum の混雑や高い手数料をやわらげるため、取引をまとめて別の場所で処理し、結果だけを Ethereum に記録する仕組みのことである。大きな資金を持つ自律分散型の組織（DAO）だった BitDAO が、自分の資金で育てた Mantle Network と2023年に一つになって生まれた。大手取引所 Bybit との関係が深い事でも知られる。MNT はその手数料・投票などに使うトークンで、もとは BitDAO の BIT だった。
@@ -24,3 +26,6 @@ BitDAO は2021年から Bybit の支援を受けて資金を集め、Mantle Netw
 
 == リスク・注意点 ==
 Bybit との関係が深く、一つの企業の動きに影響を受けやすい面がある。預けられた資産の額は大きくても、DeFi で実際に使われている額はその一部にとどまるとの報道があった。仕組みは OP Stack を手直しした物で、更新が続いている。BitDAO の資金庫はもともと自前のトークンの比率が高く、そのトークンの値動きで資金の価値が大きく変わる。L2 の分野は Arbitrum・Base・Optimism などと競争が激しい。
+
+== 日本での扱い ==
+国内の登録業者のうち、bitFlyer の取扱の表と bitbank の銘柄一覧には、MNT は載っていない（2026年12月24日に各社の公式ページで確認）。ほかの業者の扱いは各社の公式の一覧で確かめるのがよい。取扱の有無や売買の方法は業者ごとに違い、後から変わる事もある。海外の取引所を使う場合は、日本の登録業者ではないため、利用者を守る仕組みが違う点に注意が要る。
