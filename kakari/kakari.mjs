@@ -231,6 +231,14 @@ for (const [nm, url] of [
 ]) add("mamori", "外", `規約・料金：${nm}`, async () => { const t = await getText(url), nums = (t.match(/\$?\d[\d,.]*\s*(%|ms|MB|GB|KB|minutes?|requests?|Neurons|million|per day|\/day)?/g) || []).join(" ");
   return { rule: "文書の数字が変わったら7日 黄（言い回しだけの直しでは鳴らない）", st: "ok", msg: `数字 ${nums.split(" ").length}個を見張り中`, val: nums, nums, watch: 7 * 24 }; });
 
+// 監督が元の文書を開いて読んだ印（12/25 ミコト：読んだ後も7日 黄のままで、新しい変化と見分けられなかった）。
+// 中身の指紋 val が同じ間だけ緑に戻す＝文書がまた変われば、印は効かずに黄になる。読まずに足さない（note に読んで分かった事を書く）
+export const YONDA = {
+  "規約・料金：Cloudflare Workers の上限": { val: "yk3sc21117", day: "12/24", note: "無料枠は 1日10万回・CPU 10ms・外への読み50回・予定5つ" },
+  "規約・料金：Workers AI の料金（1日1万）": { val: "1i4d7rv3130", day: "12/25", note: "変わったのは絵を作る AI（flux-2-klein）の数え方だけ・無料1日1万はそのまま" },
+};
+export const yonda = (name, val, table = YONDA) => { const y = table[name]; return y && val && y.val === val ? y : null; };
+
 /** 規約・料金の数字：前と今で消えた数字・足された数字（通信なし・試験できる）。並びが変わっただけなら空（12/23 「変わった」だけでは何を確かめるか分からなかった） */
 export function numDiff(a, b) { const cut = (s) => (String(s || "").match(/\$?\d[\d,.]*(\s*(%|ms|MB|GB|KB|minutes?|requests?|Neurons|million|per day|\/day))?/g) || []).map((x) => x.replace(/\s+/g, " ").replace(/[.,]+$/, ""));
   const n = new Map(); for (const x of cut(a)) n.set(x, (n.get(x) || 0) - 1); for (const x of cut(b)) n.set(x, (n.get(x) || 0) + 1);
@@ -679,7 +687,9 @@ export async function run(prev = {}, boss = null, ops = {}, mode = "") {
     let chg = p?.chg || null; if (r.watch && val && p?.val && p.val !== val) chg = new Date(now).toISOString();
     // 何が変わったか：前の数字の並び（nums）が残っていれば比べる。変わっていない回は前の回の文（diff）を持ち越す
     const diff = r.watch ? (val && p?.val && p.val !== val ? (p.nums ? numDiff(p.nums, r.nums) || "並びだけ" : null) : p?.diff || null) : null;
-    if (r.watch && chg && ageH(chg) < r.watch) { st = worst(st, "warn"); msg = `数字が変わった（${new Date(Date.parse(chg) + 9 * H).toISOString().slice(5, 10).replace("-", "/")}）${diff ? "：" + diff : ""}・中身を確かめる`; }
+    const yd = r.watch ? yonda(c.name, val) : null;
+    if (yd && chg && ageH(chg) < r.watch) msg = `数字が変わったが ${yd.day} に監督が読んだ：${yd.note}`;
+    else if (r.watch && chg && ageH(chg) < r.watch) { st = worst(st, "warn"); msg = `数字が変わった（${new Date(Date.parse(chg) + 9 * H).toISOString().slice(5, 10).replace("-", "/")}）${diff ? "：" + diff : ""}・中身を確かめる`; }
     const since = st === "ok" ? null : p && p.st !== "ok" && p.since ? p.since : new Date(now).toISOString();   // 黄・赤になった時刻（続いている間は前の時刻）
     return { key, k: c.k, site: c.site, name: c.name, st, msg, rule: r.rule || c.rule || "", since, ...(val ? { val, valAt: r.valAt ?? null, same } : {}), ...(chg && r.watch ? { chg } : {}), ...(r.watch && r.nums ? { nums: r.nums } : {}), ...(diff ? { diff } : {}), ...(c.heal ? { heal: c.heal } : {}), ...(r.retried ? { retried: 1 } : {}), ...(r.prep ? { prep: 1 } : {}), ...(r.drill ? { drill: 1 } : {}), ...(typeof r.num === "number" ? { num: r.num } : {}), stale: !!ctx.stale && st === "bad" }; })));
   const s = settle(prev, res, ops.heal || {}, ops.last || {}, now, L.quiet || {});
