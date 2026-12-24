@@ -1,5 +1,5 @@
 ---
-title: 日本の暗号資産取引所の手数料と取扱銘柄（bitFlyer・Coincheck）
+title: 日本の暗号資産取引所の手数料と取扱銘柄（bitFlyer・Coincheck・GMOコイン・SBI VCトレード・楽天ウォレット）
 aliases: SBI VCトレード、SBI VC、楽天ウォレット、GMOコイン、JVCEA、暗号資産交換業者、メイカー、テイカー、板、成行、指値、板寄せ、出金手数料、入金手数料、どこが安い、国内取引所、bitFlyer、ビットフライヤー、Coincheck、コインチェック、販売所、取引所、スプレッド、手数料、取扱銘柄、国内取引所の比較
 checked: 2026-12-24
 sources:
