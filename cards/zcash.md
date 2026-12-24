@@ -1,7 +1,7 @@
 ---
 title: Zcash（ZEC）
 aliases: ジーキャッシュ、ゼットキャッシュ、ZEC
-checked: 2026-12-19
+checked: 2026-12-24
 sources:
   - https://theblock.co/learn/ecosystems/what-is-zcash-zec-435779
   - https://decrypt.co/resources/zcash

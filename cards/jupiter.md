@@ -1,7 +1,7 @@
 ---
 title: Jupiter（JUP）
 aliases: ジュピター、JUP、Jupuary、Jupiter Lend、ジュピター・エクスチェンジ
-checked: 2026-12-18
+checked: 2026-12-24
 sources:
   - https://theblock.co/post/337071/jupiter-spikes-40-as-founder-says-50-of-fees-will-go-to-token-buybacks
   - https://www.theblock.co/news/defi/2025-06-20-dao-behind-dex-aggregator-jupiter-suspends-governance-votes-until-early-2026-amid-community-concerns-358988
