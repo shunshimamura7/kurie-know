@@ -502,12 +502,12 @@ export function todoAdd(prev = [], raw = "", t = now) { const xs = [...(prev || 
   return xs.filter((x) => t - Date.parse(x.at) < 7 * 24 * H).slice(0, 7); }
 // 12/22 組み直し（しゅん「お願いします」）：投資組は組長ダイゴの下に2班。決まりで動くボット班（班長ナギ）と、考えて張る・確かめる班（班長レイ）
 export const HAN = [
-  { id: "bot", t: "🤖 決まりで動くボット班", lead: "naminori", mem: ["naminori", "kinri", "antei", "shubi", "seme", "chou", "kikai", "souatari", "eth", "alt", "dip", "shite", "arb"] },
+  { id: "bot", t: "🤖 決まりで動くボット班", lead: "naminori", mem: ["naminori", "kinri", "antei", "shubi", "seme", "chou", "kikai", "souatari", "eth", "alt", "dip", "shite", "arb", "copy", "copy1"] },
   { id: "kangae", t: "🧠 考えて張る・確かめる班", lead: "torihiki", mem: ["torihiki", "shirabe", "risk", "mekiki"] },
 ];
 // 似た型の印：波乗りと金利取りの割合や平均の日数だけが違う型。1か月の成績が出るまでは外さない（しゅんの OK・12/22）
 export const MARK = { until: "2027-01-22", why: "波乗りと金利取りの割合・平均の日数だけが違う似た型", ids: ["antei", "shubi", "seme", "chou", "kikai", "souatari"] };
-export const INV = new Set(["torihiki", "shirabe", "risk", "kumicho", "naminori", "kinri", "mekiki", "antei", "shubi", "seme", "chou", "kikai", "souatari", "eth", "alt", "dip", "shite", "arb"]);
+export const INV = new Set(["torihiki", "shirabe", "risk", "kumicho", "naminori", "kinri", "mekiki", "antei", "shubi", "seme", "chou", "kikai", "souatari", "eth", "alt", "dip", "shite", "arb", "copy", "copy1"]);
 // リーダーが持つ決まり（12/21 しゅん「しっかりやるにはちゃんとした知識もいるし、命令しなきゃいけないし、責任がある」）
 //   リーダーは毎時、自分の組の決まりを1つずつ、どの項目を見て確かめたかつきで書く（確かめた跡）。見る項目が無い決まりは「見ていない」＝監督へ上げる
 export const KIMARI = {
