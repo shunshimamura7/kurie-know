@@ -1,0 +1,33 @@
+# Upbit の告知（新規上場）を毎時読み、題に市場名の無い物は本文から KRW の有無を足して upbit 枝の upbit.json へ（2026-12-25 分身）。
+# DropScope の①は Cloudflare の中継が日本の拠点から Upbit を読めない回があるので、ここで補う。公開リポジトリなので GitHub の機械は無料。読むだけ
+name: upbit
+on:
+  schedule: [{ cron: "13 * * * *" }]
+  workflow_dispatch:
+  push:
+    branches: [claude/upbit-ann-1225]
+    paths: [upbit/**, .github/workflows/upbit.yml]
+permissions: { contents: write }
+concurrency: { group: upbit, cancel-in-progress: false }
+jobs:
+  upbit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: 22 }
+      - run: node upbit/upbit.test.mjs
+      - name: 前の結果
+        run: git fetch -q --depth 1 origin upbit 2>/dev/null && git show FETCH_HEAD:upbit.json > prev.json || echo '{}' > prev.json
+      - name: 読む
+        run: node upbit/upbit.mjs --prev=prev.json --out=upbit.json | tee r.txt
+      - name: upbit 枝へ（履歴を残さない1つのコミット）
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir o && cp upbit.json o/ && cd o
+          git init -q -b upbit
+          git config user.name "kurie-know-bot"; git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -qm "Upbit $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" upbit
+          { echo '```'; cat ../r.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
