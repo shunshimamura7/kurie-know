@@ -1,0 +1,33 @@
+name: yosoku
+# 2026-12-26 しゅん「仮のお金で試す」：ビットコインの予測を前向きに記録する（yosoku/yosoku.py）。本物のお金・鍵・注文は無い。
+# 記録は yosoku 枝の yosoku.json に足すだけ（履歴も残す）。日に2回＝1回目に Binance のファイルがまだ出ていない日のため。
+on:
+  schedule: [{ cron: "12 10 * * *" }, { cron: "12 19 * * *" }]
+  workflow_dispatch: {}
+permissions: { contents: write }
+concurrency: { group: yosoku, cancel-in-progress: false }
+jobs:
+  yosoku:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 yosoku/test_yosoku.py
+      - name: 前の記録（枝がある時に読めなければ止める＝白紙で上書きしない）
+        run: |
+          set -e
+          mkdir o
+          if [ -n "$(git ls-remote --heads origin yosoku)" ]; then git fetch -q origin yosoku; git worktree add -q o/w -B yosoku FETCH_HEAD; test -s o/w/yosoku.json
+          else git worktree add -q --detach o/w; cd o/w; git checkout -q --orphan yosoku; git rm -rqf .; fi
+      - name: 今日の分を足す
+        run: |
+          set -o pipefail
+          python3 yosoku/yosoku.py o/w/yosoku.json | tee r.txt
+          { echo '```'; cat r.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: yosoku 枝へ
+        if: success() || failure()
+        run: |
+          cd o/w; test -s yosoku.json
+          git config user.name "kurie-know-bot"; git config user.email "actions@users.noreply.github.com"
+          git add yosoku.json; git commit -qm "予測の記録 $(date -u +%F)" || exit 0
+          git push -q origin yosoku
