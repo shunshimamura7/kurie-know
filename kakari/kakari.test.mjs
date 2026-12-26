@@ -141,6 +141,10 @@ console.log("torihiki ok");
   { const t0 = Date.parse("2026-12-21T09:00:00Z"), t1 = Date.parse("2026-12-23T00:00:00Z"), r = riskCheck({ ...a, closed: [{ s: "INIT", yen: -10147, at: t0 }] });
     assert.equal(r.st, "ok"); assert.match(r.msg, /直す前に上限をこえた 1回（INIT/);
     assert.equal(riskCheck({ ...a, closed: [{ s: "INIT", yen: -10147, at: t1 }] }).st, "warn"); assert.equal(riskCheck({ ...a, closed: [{ s: "INIT", yen: -25000, at: t1 }] }).st, "bad"); }
+  // 12/27：曲線は閉じた回だけ・今の含み損と毎日の残高も入れて数える（本物の形：1.9% なのに「曲線から 1.0%」と黄だった）
+  const b = { cash0: 1000000, rl: 5548, ur: -13917, eq: 991631, mdd: 0.0189, n: 0, w: 0, closed: [], curve: [[1, 1010759], [2, 1005548]] }; b.rl = 0; b.ur = -8369;
+  assert.equal(recount(b).st, "ok"); assert.equal(recount({ ...b, mdd: 0.0099 }).st, "warn");
+  assert.equal(recount({ ...b, mdd: 0.03, days: [["d1", 1022300], ["d2", 991631]] }).st, "ok");
   console.log("recount ok");
 }
 // 12/22 続けて失敗した仕組み：1回だけは緑・2回続けば黄・まだ数えていなければ黄
@@ -191,3 +195,9 @@ console.log("torihiki ok");
   const N = BOSS_LINE.normal, L = BOSS_LINE.light;
   assert.equal(fresh(t(27), N.warn, N.bad).st, "warn"); assert.equal(fresh(t(31), N.warn, N.bad).st, "bad");
   assert.equal(fresh(t(97), L.warn, L.bad).st, "ok"); assert.equal(fresh(t(7 * 24), L.warn, L.bad).st, "bad"); console.log("mode ok"); }
+
+{ // 12/27：レポートの「同じ文」は、見る人が最初に見る時間帯の文で比べる
+  const { seenText } = await import("./kakari.mjs"); const st = (h) => ({ head: "同じ", today: ["同じ"], live: { head: h, win: ["w"], pick: { t: "p" } } });
+  assert.notEqual(seenText(st("朝")), seenText(st("昼"))); assert.equal(seenText(st("朝")), seenText(st("朝"))); assert.equal(seenText({ head: "a", today: ["b"] }), "a|b"); assert.equal(seenText({}), null); assert.equal(seenText(undefined), null);
+  console.log("seenText ok");
+}
