@@ -136,12 +136,14 @@ add("atsumeru", "DS", "今日の熱量（6時間ごと）", async () => { const 
 add("atsumeru", "DS", "仕手っぽい急騰（毎日）", async () => { const d = await getWin(DS + "/shite-data.js"); const f = fresh(d.asof, 30, 54); return { rule: f.rule + "・300銘柄未満なら黄", st: worst(f.st, d.n < 300 ? "warn" : "ok"), msg: `${f.msg}・${d.n}銘柄を見た` }; });
 
 // ── かく係
+// 12/27 誤報：画面と声で最初に出るのは story.live（時間帯ごとの文）で、裏の story.head・today は下げの流れの間ずっと同じ → 見る人が見る文を比べる。決まりの「3回」と違い2回で黄にしていたのも直した
+export const seenText = (st) => (st?.live?.head ? [st.live.head, ...(st.live.win || []), st.live.pick?.t] : [st?.head, ...(st?.today || [])]).filter(Boolean).join("|") || null;
 add("kaku", "KN", "分析レポート（4時間ごと）", async () => { const [j, p] = await Promise.all([getJson(KN + "/tools/market/analysis.json"), getJson(KN + "/api/prices").catch(() => ({}))]); const f = fresh(j.at, 5, 9);
   // 12/9 しゅん「レポートの文言全然かわらん」の再発を見る：新しい回なのに頭の文が同じ・レポートの値段が今の値段と大きく違う
   const btc = (p.coins || []).find((c) => c.symbol === "BTC")?.usd, lv = j.live?.usd, gap = btc && lv ? Math.abs(lv / btc - 1) : 0;
-  return { rule: f.rule + "・AI のひとことが無いと黄・レポートの値段が今と10%以上違うと黄・新しい回でも頭の文が3回同じで黄", st: worst(f.st, j.ai === false ? "warn" : "ok", gap > 0.1 ? "warn" : "ok"),
+  return { rule: f.rule + "・AI のひとことが無いと黄・レポートの値段が今と10%以上違うと黄・新しい回でも画面の頭の文が3回同じで黄", st: worst(f.st, j.ai === false ? "warn" : "ok", gap > 0.1 ? "warn" : "ok"),
     msg: `${f.msg}${j.ai === false ? "・AI のひとことが作れていない" : ""}${gap > 0.1 ? `・レポートの値段 $${lv} と今 $${Math.round(btc)} が ${Math.round(gap * 100)}% 違う` : ""}`,
-    val: [j.story?.head, ...(j.story?.today || [])].join("|") || null, valAt: j.at, stuck: { n: 2, st: "warn", what: "頭の文" } }; });
+    val: seenText(j.story), valAt: j.at, stuck: { n: 3, st: "warn", what: "頭の文" } }; });
 add("kaku", "KN", "ニュースの要約（30分ごと）", async () => { const j = await getJson(KN + "/api/digest"); const f = fresh(j.at, 2, 4), all = [...(j.day || []), ...(j.week || [])], none = all.filter((x) => !x.s).length;
   return { rule: f.rule + "・要約なしが3件以上で黄・6件以上で赤", st: worst(f.st, none > 5 ? "bad" : none > 2 ? "warn" : "ok"), msg: `${f.msg}・要約なし ${none}/${all.length}件` }; });
 // 姉さんの声は kurie-voice の Pages（report/latest.json の at＝読み上げたレポートの時刻）。今のレポートと同じ回か・遅れは何時間か
@@ -355,7 +357,9 @@ export function recount(a, d) { const bad = [], warn = [], cl = a.closed || [], 
   if (!cut && a.n !== cl.length) bad.push(`閉じた回数 ${a.n} ≠ 約定の数 ${cl.length}`);
   const w = cl.filter((x) => x.yen > 0).length; if (!cut && a.w !== w) bad.push(`勝ち ${a.w} ≠ 数え直し ${w}`);
   const rl = cl.reduce((s, x) => s + (x.yen || 0), 0); if (!cut && Math.abs(rl - (a.rl || 0)) > cl.length + 2) warn.push(`確定の損益 ${yen(a.rl)} と約定の合計 ${yen(rl)} が違う`);
-  let pk = a.cash0, mdd = 0; for (const [, v] of a.curve || []) { pk = Math.max(pk, v); mdd = Math.max(mdd, 1 - v / pk); } if (Math.abs(mdd - (a.mdd || 0)) > 0.005) warn.push(`へこみ ${(a.mdd * 100).toFixed(1)}% と曲線から ${(mdd * 100).toFixed(1)}%`);
+  // 12/27 誤報：曲線は閉じた回だけ＝今の含み損を入れずに比べて「1.9% と 1.0%」と黄にしていた → 曲線＋今の残高・毎日の残高（含み損益込み）の大きい方で比べる（DS の ddWithDays と同じ）
+  const ddOf = (xs) => { let pk = a.cash0, m = 0; for (const v of xs) { pk = Math.max(pk, v); m = Math.max(m, 1 - v / pk); } return m; };
+  const mdd = Math.max(ddOf([...(a.curve || []).map(([, v]) => v), a.eq]), ddOf((a.days || []).map(([, v]) => v))); if (Math.abs(mdd - (a.mdd || 0)) > 0.005) warn.push(`へこみ ${(a.mdd * 100).toFixed(1)}% と数え直し ${(mdd * 100).toFixed(1)}%`);
   if (d && d.bal != null && Math.abs(d.bal - a.eq) > 2 && d.at === a.at) bad.push(`サイトの残高 ${yen(d.bal)} と中身 ${yen(a.eq)} が違う`);
   return { st: bad.length ? "bad" : warn.length ? "warn" : "ok", msg: bad.length || warn.length ? [...bad, ...warn].join("・") : `残高・回数・勝ち・確定の損益・へこみ・サイトの数字が元の記録と一致（閉じた ${cl.length}回）` }; }
 add("boss", "分身", "抜き打ち：口座の数字を元の記録で数え直す", async () => { const a = await AD(); if (!a) return PREP; return { rule: "残高・回数・勝ちが合わなければ赤・損益とへこみのずれは黄", ...recount(a, await P()) }; });
