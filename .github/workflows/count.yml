@@ -4,9 +4,6 @@ name: count
 on:
   schedule: [{ cron: "23 */3 * * *" }]
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-93zxzu]
-    paths: [count/**, .github/workflows/count.yml]
 permissions: { contents: write }
 concurrency: { group: count, cancel-in-progress: false }
 jobs:
