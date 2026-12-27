@@ -1,9 +1,14 @@
 // 係の見張りの決まり（通信なし）
 import assert from "node:assert/strict";
-import { fresh, winOf, KAKARI, settle, score, week, need, lvOf, dayGain, levels, bossGain, KEYLIKE, ADVICE, runFails } from "./kakari.mjs";
+import { fresh, winOf, KAKARI, settle, score, week, need, lvOf, dayGain, levels, bossGain, KEYLIKE, ADVICE, runFails, ecbClosed, fxAt } from "./kakari.mjs";
 const t = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 assert.equal(fresh(t(1), 2, 4).st, "ok"); assert.equal(fresh(t(3), 2, 4).st, "warn"); assert.equal(fresh(t(5), 2, 4).st, "bad");
 assert.equal(fresh(null, 2, 4).st, "bad"); assert.equal(fresh(new Date(Date.now() + 3600e3).toISOString(), 2, 4).st, "ok");
+// 為替：欧州中央銀行の祝日は古さから引く（週末はそのまま・ふつうの平日の止まりは引かない）
+{ const D = (x) => new Date(x + "T00:00:00Z"), age = (d, t) => (Date.parse(t) - Date.parse(fxAt(d, Date.parse(t)))) / 3600e3;
+  for (const x of ["2026-12-25", "2027-01-01", "2026-04-03", "2026-04-06", "2027-03-26", "2027-03-29", "2028-04-14", "2028-04-17"]) assert.ok(ecbClosed(D(x)), x);
+  for (const x of ["2026-12-24", "2026-12-28", "2027-03-25", "2027-03-30", "2027-01-04"]) assert.ok(!ecbClosed(D(x)), x);
+  assert.equal(age("2026-12-24", "2026-12-28T15:00:00Z"), 71); assert.equal(age("2027-03-25", "2027-03-30T15:00:00Z"), 71); assert.equal(age("2027-01-15", "2027-01-20T17:00:00Z"), 121); assert.equal(fxAt("x"), null); }
 assert.deepEqual(winOf("// x\nwindow.DSX = {\"a\":1};\n"), { a: 1 });
 assert.equal(KAKARI.length, 31);   // 12/24 凄腕の真似の2人（copy・copy1）   // 12/22 組み直しで守る組に2人（sensei・kyaku）   // 12/21 違う考え方の5人も足した   // 12/20 とりひき・しらべ・リスク・12/21 稼ぎ屋組の4人＋性格の違う組の6人を足した
 assert.deepEqual(KAKARI.slice(-17).map((k) => k.id), ["kumicho", "naminori", "kinri", "mekiki", "antei", "shubi", "seme", "chou", "kikai", "souatari", "eth", "alt", "dip", "shite", "arb", "copy", "copy1"]);   // 絵のファイル名と同じ（KN public/kakari/img）

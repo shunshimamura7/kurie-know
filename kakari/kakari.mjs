@@ -111,14 +111,21 @@ add("atsumeru", "KN", "ニュース（30分ごと）", async () => { const j = a
   const top = it.reduce((m, x) => Math.max(m, Date.parse(x.publishedAt) || 0), 0), nh = top ? (now - top) / H : null;
   return { rule: f.rule + "・中身が空なら赤・一番新しい記事が6時間より古いと黄・12時間で赤", st: worst(f.st, !it.length ? "bad" : nh == null || nh > 12 ? "bad" : nh > 6 ? "warn" : "ok"),
     msg: `${f.msg}・${it.length}本・一番新しい記事 ${nh == null ? "時刻なし" : hTxt(nh)}`, val: it[0]?.title, valAt: j.updatedAt, stuck: { n: 8, st: "warn", what: "一番上の見出し" } }; });
+// 為替の元（欧州中央銀行）は平日でも決まった祝日は出さない＝1/1・聖金曜日・復活祭の月曜・5/1・12/25・12/26。その日数だけ古さから引く（12/28 分身：クリスマスで「3日前」の誤報。2027年の復活祭は5日近く空く）
+export function ecbClosed(d) { const y = d.getUTCFullYear(), md = `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; if (["1/1", "5/1", "12/25", "12/26"].includes(md)) return true;
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+  const g = Math.round((Date.UTC(y, d.getUTCMonth(), d.getUTCDate()) - Date.UTC(y, Math.floor(n / 31) - 1, (n % 31) + 1)) / 864e5); return g === -2 || g === 1; }
+export function fxAt(date, t = Date.now()) { const from = Date.parse(date + "T16:00:00Z"); let off = 0;
+  for (let x = from + 864e5; x <= t; x += 864e5) { const d = new Date(x), w = d.getUTCDay(); if (w && w !== 6 && ecbClosed(d)) off++; }
+  return Number.isFinite(from) ? new Date(from + off * 864e5).toISOString() : null; }
 // ── あつめる係（KN）
 for (const [name, p, at, warnM, badM] of [
   ["異変レーダー（5分ごと）", "/api/radar", (j) => j.at, 20, 60],
-  ["為替（平日）", "/api/fx", (j) => j.date && j.date + "T16:00:00Z", 3 * 24 * 60, 5 * 24 * 60],
+  ["為替（平日）", "/api/fx", (j) => j.date && fxAt(j.date), 3 * 24 * 60, 5 * 24 * 60],
   ["相場の地図のデータ（毎日）", "/tools/market/data.json", (j) => j.at, 30 * 60, 48 * 60],
   ["取引所の注意報（毎時）", "/api/exwatch", (j) => j.okAt || j.at, 150, 360],
   ["取引所の注意報の日本の分（PC）", "/api/exwatch", (j) => j.atPc, 8 * 60, 24 * 60],
-]) add("atsumeru", "KN", name, async () => { const j = await getJson(KN + p); const f = fresh(at(j), warnM / 60, badM / 60);
+]) add("atsumeru", "KN", name, async () => { const j = await getJson(KN + p); const f = fresh(at(j), warnM / 60, badM / 60); if (p === "/api/fx" && f.h != null) { const [, m, d] = j.date.split("-").map(Number); f.msg = `${m}/${d} の分（元が休みの日は数えない）`; f.rule += "・欧州中央銀行の祝日は数えない"; }
   const arrs = Object.values(j).filter(Array.isArray); const empty = arrs.length && arrs.every((a) => !a.length);
   return empty ? { st: "bad", msg: f.msg + "・中身が空", rule: f.rule + "・中身が空なら赤" } : f; });
 // ── あつめる係（DS）
@@ -299,11 +306,12 @@ add("naosu", "係", "起こし直しの成績（7日）", async () => { const t7
 // 練習：practice.yml（日に1回だけ動く・本番の物は何も変えない）が practice 枝に時刻を書く。24時間で古くなる＝赤 → 見張りが practice.yml を起こす → 次の回で戻れば「自分で直した」
 add("naosu", "係", "起こし直しの練習（毎日）", async () => { const j = await getJson("https://raw.githubusercontent.com/shunshimamura7/kurie-know/practice/practice.json").catch(() => ({}));
   const f = fresh(j.at, 23, 24); return { ...f, drill: 1, rule: "練習の印が24時間で古くなったら起こし直す（本番の物は変えない）", msg: f.st === "bad" ? `練習：印が古い（${f.msg}）→ 起こし直す` : `練習の印 ${f.msg}・今までの練習 ${j.n ?? 0}回` }; }, { repo: "kurie-know", wf: "practice.yml" });
+// 12/28 分身：作りかけの枝で試していた listen の失敗を拾った誤報 → main の回だけ見る
 add("naosu", "係", "公開の仕組みの失敗（kurie-know・kurie-voice）", async () => { const bad = [];
   const hd = { Accept: "application/vnd.github+json", "User-Agent": "kurie-know kakari", ...(process.env.GH_TOKEN ? { Authorization: "Bearer " + process.env.GH_TOKEN } : {}) };
-  for (const r of ["kurie-know", "kurie-voice"]) { const x = await fetch(`https://api.github.com/repos/shunshimamura7/${r}/actions/runs?per_page=50&status=completed`, { headers: hd, signal: AbortSignal.timeout(20000) }); if (!x.ok) throw new Error(`${r} HTTP ${x.status}`);
+  for (const r of ["kurie-know", "kurie-voice"]) { const x = await fetch(`https://api.github.com/repos/shunshimamura7/${r}/actions/runs?per_page=50&status=completed&branch=main`, { headers: hd, signal: AbortSignal.timeout(20000) }); if (!x.ok) throw new Error(`${r} HTTP ${x.status}`);
     const last = {}; for (const w of (await x.json()).workflow_runs || []) last[w.name] ??= w; for (const w of Object.values(last)) if (w.conclusion === "failure") bad.push(`${r}/${w.name}`); }
-  return { rule: "どれかの仕組みの最後の回が失敗なら黄", st: bad.length ? "warn" : "ok", msg: bad.length ? `最後の回が失敗：${bad.join("・").slice(0, 100)}` : "最後の回はどれも成功" }; });
+  return { rule: "どれかの仕組みの最後の回（main だけ・作りかけの枝の試しは数えない）が失敗なら黄", st: bad.length ? "warn" : "ok", msg: bad.length ? `最後の回が失敗：${bad.join("・").slice(0, 100)}` : "最後の回はどれも成功" }; });
 
 // 12/22 分身：非公開の kurie-nova・dropscope の失敗は誰も見ていなかった（12/21 に KN の保存が3回・DS の pack1-daily が何日も落ちていた）。Kurie Nova が分を数える時に続けて失敗した回数も数える（/api/quota の wf）
 export function runFails(q) { const rs = Object.entries(q?.repos || {}), seen = rs.filter(([, r]) => r.wf), rule = "同じ仕組みが2回続けて失敗したら黄（1回だけは次の回で戻る事が多い）";
