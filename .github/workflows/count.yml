@@ -1,5 +1,6 @@
 # DropScope の部屋①「ロング・ショート」の口座の数（2026-12-27 しゅん）：Hyperliquid・Lighter の残高1万ドル以上の口座を全部数え、数だけを count 枝の count.json へ。
 # DropScope の見張り役（watch/src/board.mjs）が raw.githubusercontent から読む。1回40分ほど。公開リポジトリなので GitHub の機械は無料
+# 3時間ごとに起こすのは kakari.yml の終わり。下の schedule は GitHub が遅らせる・飛ばすので予備
 name: count
 on:
   schedule: [{ cron: "23 */3 * * *" }]

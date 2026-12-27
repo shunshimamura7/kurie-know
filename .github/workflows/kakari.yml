@@ -48,3 +48,12 @@ jobs:
           git add -A && git commit -qm "係の見張り $(date -u +%FT%TZ)"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" kakari
           { echo '```'; cat ../r.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
+      - name: 口座の数（count.yml）を3時間ごとに起こす
+        # GitHub の定時は4〜7時間に1回しか動かない（2026-12-27 の1回目 21:23 も動かなかった）。この見張りは Kurie Nova の cron が毎時 45分に確実に起こすので、ここから起こす。だめでも見張りは止めない
+        if: always() && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/count.yml/runs?branch=main&per_page=1" --jq '.workflow_runs[0].created_at // "2026-01-01T00:00:00Z"')
+          age=$(( ($(date +%s) - $(date -d "$last" +%s)) / 60 )); echo "前の回は ${age}分前"
+          if [ $age -ge 160 ]; then gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/count.yml/dispatches" -f ref=main && echo "起こした"; fi
