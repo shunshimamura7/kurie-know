@@ -1,6 +1,6 @@
 // 係の見張りの決まり（通信なし）
 import assert from "node:assert/strict";
-import { fresh, winOf, KAKARI, settle, score, week, need, lvOf, dayGain, levels, bossGain, KEYLIKE, ADVICE, runFails, ecbClosed, fxAt } from "./kakari.mjs";
+import { fresh, winOf, KAKARI, settle, score, week, need, lvOf, dayGain, levels, bossGain, KEYLIKE, ADVICE, runFails, ecbClosed, fxAt, scrubName, scrubAll } from "./kakari.mjs";
 const t = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 assert.equal(fresh(t(1), 2, 4).st, "ok"); assert.equal(fresh(t(3), 2, 4).st, "warn"); assert.equal(fresh(t(5), 2, 4).st, "bad");
 assert.equal(fresh(null, 2, 4).st, "bad"); assert.equal(fresh(new Date(Date.now() + 3600e3).toISOString(), 2, 4).st, "ok");
@@ -210,3 +210,9 @@ console.log("torihiki ok");
 { const { evoCheck, evoNews } = await import("./kakari.mjs"); const T = Date.parse("2027-01-10T00:00:00Z"), at = (h) => new Date(T - h * 3600e3).toISOString(), d = { v: 1, at: at(5), auto: 0, check: { n: 7, ng: [], who: ["a"] }, today: [{ n: 8, pass: 1 }], shadow: [{ k: "chou", nm: "ソウマ", t: "平均40日", st: "wait" }, { k: "eth", nm: "ユウマ", t: "平均60日", st: "run" }], cand: { ok: [{ key: "ty:a", nm: "A" }] }, types: { n: 3, all: 9 } };
   assert.equal(evoCheck(d, T).st, "ok"); assert.equal(evoCheck({ ...d, at: at(30) }, T).st, "warn"); assert.equal(evoCheck({ ...d, at: at(37) }, T).st, "bad"); assert.equal(evoCheck({ ...d, okDay: "2027-01-07", crit: 3 }, T).st, "bad"); assert.equal(evoCheck({ ...d, okDay: "2027-01-08", crit: 3 }, T).st, "warn"); assert.equal(evoCheck({ ...d, okDay: "2027-01-10", gone: ["TON"] }, T).st, "ok"); assert.equal(evoCheck({ ...d, at: at(60) }, T).st, "bad"); assert.equal(evoCheck({ ...d, at: "x" }, T).st, "bad"); assert.equal(evoCheck({ ...d, crit: 2 }, T).st, "warn");  assert.equal(evoCheck({ ...d, check: { n: 0, ng: [] } }, T).st, "warn"); assert.equal(evoCheck({ ...d, check: { n: 7, ng: ["ナギ 合わない"] } }, T).st, "bad");
   const a = evoNews([], d); assert.equal(a.news.length, 2); assert.equal(evoNews(a.seen, d).news.length, 0); assert.equal(evoNews([], { ...d, auto: 1 }).news.length, 1); assert.deepEqual(evoNews(["c:x"], null), { seen: ["c:x"], news: [] }); { const off = { ...d, shadow: [], cand: { ok: [], off: [{ key: "ty:a", nm: "A", at: 5 }] } }, b = evoNews(a.seen, off); assert.equal(b.news.length, 1); assert.equal(evoNews(b.seen, off).news.length, 0); assert.equal(evoNews(b.seen, { ...d, shadow: [] }).news.length, 1); } console.log("evo ok"); }
+
+// 公開の中身に本人の呼び名と発言の引用を出さない（2026-12-29）
+assert.equal(scrubName("1,400分（7割・しゅん「かなり余裕を」）を超えたら黄"), "1,400分（7割・本人の指示）を超えたら黄");
+assert.equal(scrubName("しゅんに見つけられた"), "本人に見つけられた");
+assert.ok(!JSON.stringify(scrubAll({ a: ["12/22 しゅん『2000分は余裕』で入れた", { b: "しゅんが見つけた" }], n: 3 })).includes("しゅん"));
+assert.equal(scrubAll({ n: 3, x: null }).n, 3);

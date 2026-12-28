@@ -77,6 +77,9 @@ const RANK = { ok: 0, warn: 1, bad: 2 };
 async function getText(u) { const r = await fetch(u, { headers: { "cache-control": "no-cache", "user-agent": "kurie-know kakari (GitHub Actions)" }, signal: AbortSignal.timeout(25000) }); if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }
 const getJson = async (u) => JSON.parse(await getText(u));
 // DropScope の dist の js（window.XXX = {...};）を読む
+// 公開の kakari.json に本人の呼び名と発言の引用を出さない（2026-12-29・審査7回目の指摘）。呼び名は「本人」、「しゅん「…」」の引用は「本人の指示」にまとめる。書き出す直前に通す（前の回の中身も次の回で消える）
+export const scrubName = (s) => s.replace(/しゅん[「『][^」』]*[」』]/g, "本人の指示").replace(/しゅん/g, "本人");
+export function scrubAll(v) { return typeof v === "string" ? scrubName(v) : Array.isArray(v) ? v.map(scrubAll) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, scrubAll(x)])) : v; }
 export function winOf(txt) { const w = {}; new Function("window", txt)(w); return Object.values(w)[0]; }
 const getWin = async (u) => winOf(await getText(u));
 
@@ -885,7 +888,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const r = await fetch(u.origin, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: u.pathname.slice(1), title: "投資組からの知らせ", message: evo.news.join("\n").slice(0, 1500), priority: 4, click: KN + "/kakari/" }), signal: AbortSignal.timeout(15000) });
       if (r.ok) { out.evoSeen = evo.seen; console.log(`スマホへ：投資組の知らせ ${evo.news.length}つ`); } else console.log("スマホへ送れない（次の回でもう一度）", r.status); } catch (e) { console.log("スマホへ送れない（次の回でもう一度）", e.message); }
   }
-  fs.writeFileSync(arg("out", "kakari.json"), JSON.stringify(out, null, 1));
+  fs.writeFileSync(arg("out", "kakari.json"), JSON.stringify(scrubAll(out), null, 1));
   for (const k of out.kakari) console.log(`${{ ok: "🟢", warn: "🟡", bad: "🔴" }[k.st]} ${k.name}：${k.n}つ中 赤${k.bad}・黄${k.warn}`);
   for (const c of out.checks.filter((c) => c.st !== "ok")) console.log(`  ${c.st === "bad" ? "赤" : "黄"} ${c.site} ${c.name}：${c.msg}${c.fix ? `【${c.fix.res}：${c.fix.wf}】` : ""}`);
   for (const [g, L] of Object.entries(out.leaders)) console.log(`📋 ${g === "site" ? "サイトを守る組" : "投資組"}のリーダー：${L.say}${L.up.length ? `・監督へ ${L.up.length}` : ""}`);
