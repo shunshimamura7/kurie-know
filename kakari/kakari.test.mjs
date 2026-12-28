@@ -170,7 +170,7 @@ console.log("torihiki ok");
   const out = { checks: [{ k: "torihiki", name: "口座", st: "warn", msg: "m", since: new Date(T - 30 * 3600e3).toISOString() }] };
   const ad = { cash0: 1e6, eq: 1e6, mdd: 0.01, P: { risk: 0.01 }, ty: { a: { n: 3, w: 0, yen: -3000, sn: "A" } }, closed: [], vars: [{ id: "big", sn: "倍", up: 1, eq: 1.1e6, n: 31, mdd: 0.01 }, { id: "half", sn: "半分", up: 0, eq: 1.05e6, n: 31, mdd: 0.005 }] };
   const p = propose([], out, [], ad, T), v = (k) => p.find((x) => x.key.includes(k))?.v;
-  assert.equal(v("stuck"), "採る"); assert.equal(v("ty:a"), "しゅんへ"); assert.equal(v("var:big"), "採らない"); assert.equal(v("var:half"), "しゅんへ");
+  assert.equal(v("stuck"), "採る"); assert.equal(v("ty:a"), "しゅんへ"); assert.equal(v("var:big"), "採らない"); assert.equal(v("var:half"), "今は採らない");
   const p2 = propose(p, out, [], ad, T + 3600e3); assert.equal(p2.find((x) => x.key.includes("stuck")).at, p.find((x) => x.key.includes("stuck")).at);
   console.log("propose ok");
 }
@@ -206,3 +206,7 @@ console.log("torihiki ok");
   assert.notEqual(seenText(st("朝")), seenText(st("昼"))); assert.equal(seenText(st("朝")), seenText(st("朝"))); assert.equal(seenText({ head: "a", today: ["b"] }), "a|b"); assert.equal(seenText({}), null); assert.equal(seenText(undefined), null);
   console.log("seenText ok");
 }
+// 進化の輪（12/28）：止まり・合わない・読めないを分ける。候補と入れ替え待ちは1回だけ知らせる
+{ const { evoCheck, evoNews } = await import("./kakari.mjs"); const T = Date.parse("2027-01-10T00:00:00Z"), at = (h) => new Date(T - h * 3600e3).toISOString(), d = { v: 1, at: at(5), auto: 0, check: { n: 7, ng: [], who: ["a"] }, today: [{ n: 8, pass: 1 }], shadow: [{ k: "chou", nm: "ソウマ", t: "平均40日", st: "wait" }, { k: "eth", nm: "ユウマ", t: "平均60日", st: "run" }], cand: { ok: [{ key: "ty:a", nm: "A" }] }, types: { n: 3, all: 9 } };
+  assert.equal(evoCheck(d, T).st, "ok"); assert.equal(evoCheck({ ...d, at: at(30) }, T).st, "warn"); assert.equal(evoCheck({ ...d, at: at(37) }, T).st, "bad"); assert.equal(evoCheck({ ...d, okDay: "2027-01-07", crit: 3 }, T).st, "bad"); assert.equal(evoCheck({ ...d, okDay: "2027-01-08", crit: 3 }, T).st, "warn"); assert.equal(evoCheck({ ...d, okDay: "2027-01-10", gone: ["TON"] }, T).st, "ok"); assert.equal(evoCheck({ ...d, at: at(60) }, T).st, "bad"); assert.equal(evoCheck({ ...d, at: "x" }, T).st, "bad"); assert.equal(evoCheck({ ...d, crit: 2 }, T).st, "warn");  assert.equal(evoCheck({ ...d, check: { n: 0, ng: [] } }, T).st, "warn"); assert.equal(evoCheck({ ...d, check: { n: 7, ng: ["ナギ 合わない"] } }, T).st, "bad");
+  const a = evoNews([], d); assert.equal(a.news.length, 2); assert.equal(evoNews(a.seen, d).news.length, 0); assert.equal(evoNews([], { ...d, auto: 1 }).news.length, 1); assert.deepEqual(evoNews(["c:x"], null), { seen: ["c:x"], news: [] }); { const off = { ...d, shadow: [], cand: { ok: [], off: [{ key: "ty:a", nm: "A", at: 5 }] } }, b = evoNews(a.seen, off); assert.equal(b.news.length, 1); assert.equal(evoNews(b.seen, off).news.length, 0); assert.equal(evoNews(b.seen, { ...d, shadow: [] }).news.length, 1); } console.log("evo ok"); }

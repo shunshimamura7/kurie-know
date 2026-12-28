@@ -376,6 +376,18 @@ add("shirabe", "DS", "過去3年の検証（新しい決まり 対 前の決ま�
   const better = n && o && n.eq >= o.eq, dd = Math.max(n?.mdd || 0, post?.mdd || 0);
   return { rule: "新しい決まりが通しで前の決まりより悪ければ赤・へこみが15%以上なら黄（止める線20%に近い）", st: !n ? "warn" : !better ? "bad" : dd >= 0.15 ? "warn" : "ok",
     msg: `${sh.made} の検証・通し 新 ${yen(n?.eq)}（へこみ ${((n?.mdd || 0) * 100).toFixed(0)}%）対 前 ${yen(o?.eq)}（${((o?.mdd || 0) * 100).toFixed(0)}%）・後半 ${yen(post?.eq)}（${((post?.mdd || 0) * 100).toFixed(0)}%）・${sh.n}型中 外した ${sh.bad}` }; });
+// 毎日の進化の輪（12/28 しゅん「投資部門を毎日チェックして自動進化」）：DS の scripts/evo/evo.mjs が1日1回、確かめ→負けの訳→過去で試す→並走→入れ替え／戻す。ここは止まっていないか・数え直しが合うかと、知らせる物だけ見る
+async function evoJson() { for (const u of [DS + "/evo.json", "https://raw.githubusercontent.com/shunshimamura7/dropscope/main/dist/evo.json"]) { try { const d = JSON.parse(await getText(u)); if (d?.v) return d; } catch {} } return null; }
+let EVO; const EV = () => (EVO ??= evoJson());
+export function evoCheck(d, t = now) { const h = (t - Date.parse(d.at)) / H, ng = d.check?.ng || [], a = d.types || {}, td = d.today || [], off = d.okDay || d.start ? Math.floor((t - (d.okDay ? Date.parse(d.okDay) : d.start)) / (24 * H)) : 0;   // off＝試しや判定が最後にできた日から何日たったか
+  return { rule: "28時間で黄・36時間で赤・口座の数字が数え直しと合わなければ赤・値段の表を読めず試しや判定が2日続けてできなければ赤（1日なら黄）", st: ng.length || !(h < 36) || off >= 3 ? "bad" : h >= 28 || d.crit || (d.err || []).length || !d.check?.n ? "warn" : "ok",
+    msg: `${Number.isFinite(h) ? `${Math.round(h)}時間前` : "時刻なし"}・数え直し ${d.check?.n ? `${d.check.n}件（${(d.check.who || []).length}人）` : "0件＝未確認"}${ng.length ? `中 合わない ${ng.length}（${ng[0]}）` : ""}・試した ${td.reduce((s, x) => s + x.n, 0)}通り（通った ${td.reduce((s, x) => s + x.pass, 0)}）・並走 ${(d.shadow || []).length}・型 ${a.n ?? 0}/${a.all ?? 0}・本物の候補 ${(d.cand?.ok || []).length}${d.crit ? `・読めない・止まっている物 ${d.crit}（${(d.err || [])[0] || ""}）` : (d.err || []).length ? `・${d.err[0]}` : ""}${off >= 2 ? `・試しと判定が${off - 1}日止まっている` : ""}${(d.gone || []).length ? `・取引が終わった銘柄 ${d.gone.join("・")}` : ""}` }; }
+/** しゅんに1回だけ知らせる物：本物のお金の候補の線に新しく届いた物と、入れ替え待ちの版（知らせた物は seen に残し、2度と鳴らさない） */
+export function evoNews(seen = [], d) { if (!d) return { seen, news: [] }; const xs = [...(d.cand?.ok || []).map((c) => ["c:" + c.key, `本物のお金の候補の線に届いた：${c.nm}${c.n ? `（${c.n}${c.kind === "w" ? "週" : "回"}・仮のお金で${c.yen >= 0 ? "+" : ""}${c.yen.toLocaleString()}円・BTC を持つだけなら${c.btcYen.toLocaleString()}円・一番のへこみ${(c.dd * 100).toFixed(1)}%）` : ""}${c.rule ? `。決まり：${c.rule}` : ""}。勝手には始まらない。始めるなら、最初の金額・損の上限・止める線をしゅんが決める`]), ...(d.cand?.off || []).map((c) => [`x:${c.key}:${c.at}`, `本物のお金の候補から外した：${c.nm}（${c.why || "成績が線を割った"}）`]), ...(d.cand?.almost || []).map((c) => [`a:${c.key}`, `${c.nm}：本物のお金の候補まであと1つ（BingX の値段と手数料での数え直し）`]), ...(d.cand?.acct || []).map((c) => [`v:${c.id}:${c.at}`, `レイの口座：「${c.nm}」が今の決まりに勝った。入れ替えるかは、しゅんが決める`]), ...(d.all?.stop ? [[`s:${d.all.at || (d.okDay || "").slice(0, 7)}`, `投資組の全員の合計が山から ${(d.all.now * 100).toFixed(1)}% へこんだ。戻るまで本物の候補は出さない`]] : []), ...(d.auto ? [] : (d.shadow || []).filter((s) => s.st === "wait").map((s) => [`w:${s.k}:${s.t}`, `${s.nm}：「${s.t}」が今の決まりに勝った${s.d ? `（${s.d}日で ${((s.ret - s.old) * 100).toFixed(1)}ポイント上・一番のへこみ ${((s.dd || 0) * 100).toFixed(1)}%、今の決まりは ${((s.odd || 0) * 100).toFixed(1)}%）` : ""}。仮のお金の話。入れ替えるかは、しゅんが決める（分身に「入れ替えて」と言えばよい。悪くなれば元に戻す）${s.until ? `（前の入れ替えを見直しているので、入れ替わるのは ${s.until} の後）` : ""}`]))].filter(([k]) => !seen.includes(k));
+  const gone = new Set((d.cand?.off || []).map((c) => "c:" + c.key));   // 外れた候補が、また届いた時は、もう一度知らせる
+  for (const s of d.shadow || []) if (s.st === "run") gone.add(`w:${s.k}:${s.t}`);   // 待ちをやめて並走に戻った版が、また勝った時も、もう一度知らせる
+  return { seen: [...seen.filter((k) => !gone.has(k)), ...xs.map(([k]) => k)].slice(-200), news: xs.map(([, m]) => m) }; }
+add("shirabe", "DS", "毎日の進化の輪（1日1回）", async () => { const d = await EV(); return d ? evoCheck(d) : { st: "warn", msg: "進化の輪の記録を読めない（DS のサイトと main の写しの両方）", rule: "記録が読めなければ黄" }; });
 add("shirabe", "DS", "過去で試した手法と足した型", async () => { const d = await P(); if (!d) return PREP; const f = fresh(d.at, 7, 9), t = d.tried || {};
   const out = (t.types ?? 0) - (t.used ?? 0);
   return { rule: f.rule + "・受けている型が0なら赤", st: worst(f.st, t.types && !t.used ? "bad" : "ok"), msg: `${f.msg}・比べている口座 ${t.vars ?? 0}・型 ${t.types ?? 0}のうち受けている ${t.used ?? 0}（答え合わせで外した ${out}${out ? "" : "＝まだ全部 数え中"}）・本線に上げた ${t.promoted ?? 0}回${t.best ? `・いちばん良い版 ${t.best}` : ""}` }; });
@@ -405,7 +417,7 @@ add("souatari", "DS", "総当たりの組（細かい違い）", async () => { c
 // 違う考え方の5人（12/21）：kasegi.json の crew のうち more:1 の物（fwd＝{bal,pct,dd,…}・pastNote＝過去の一言）
 const moreOf = (d, k) => (d?.crew || []).find((x) => x.more && x.k === k);
 for (const k of ["eth", "alt", "dip", "shite", "arb", "copy", "copy1"])
-  add(k, "DS", "自分の仮の口座の成績（始めてから）", async () => { const d = await KG(); const x = moreOf(d, k); if (!x?.fwd) return KPREP; const f = fresh(d.at, 7, 9), v = x.fwd, dd = Math.abs(v.dd || 0);
+  add(k, "DS", "自分の仮の口座の成績（始めてから）", async () => { const d = await KG(); const x = moreOf(d, k); if (!x?.fwd) return KPREP; const f = fresh(x.at || d.at, 7, 9), v = x.fwd, dd = Math.abs(v.dd || 0);
     const what = k === "shite" ? `・閉じた ${v.n ?? 0}回（勝ち ${v.win ?? 0}）${v.open?.length ? `・乗っている ${v.open.join("・")}` : ""}` : k === "alt" ? (v.open?.length ? `・持っている ${v.open.join("・")}` : v.skip ? `・休み（${v.skip.why}）` : "") : k === "arb" ? `・両建て ${v.held?.length ?? 0}・BingX を読めた ${v.nb ?? 0}銘柄` : k === "eth" ? (v.pos ? "・ETH を持っている" : "・降りている") : k.startsWith("copy") ? (v.open?.length ? `・${v.open.slice(0, 3).join("・")}` : "・持っていない") : v.open?.length ? `・持っている ${v.open.join("・")}` : "";
     return { rule: f.rule + "・へこみ 15%で黄・−20% で止まったら赤", st: worst(f.st, v.halt || dd >= 0.2 ? "bad" : dd >= 0.15 ? "warn" : "ok"), msg: `${f.msg}・${pc(v.pct)}（最大のへこみ ${(dd * 100).toFixed(1)}%）${what}`, num: v.pct }; });
 
@@ -456,7 +468,7 @@ const HEAL = {
   "取引所の注意報（毎時）": { repo: "kurie-know", wf: "watch.yml" }, "知識の帳（クリエの調べ物・週1）": { repo: "kurie-know", wf: "build.yml" },
   "取引所の注意報の日本の分（PC）": { repo: "kurie-nova", wf: "exwatch.yml" },
   "姉さんの声（レポートの読み上げ）": { repo: "kurie-voice", wf: "make.yml" }, "姉さんの声（ニュース・30分ごと）": { repo: "kurie-voice", wf: "news.yml" },
-  "部屋①の合図の見張り（合図が変わった時・6時間ごと）": DSW("lsw-2h.yml"), "仮のお金の口座（残高・損益）": DSW("lsw-2h.yml"), "過去で試した手法と足した型": DSW("lsw-2h.yml"), "ロング・ショート速報（顔ぶれが変わった時・6時間ごと）": DSW("lsw-2h.yml"), "答え合わせ係（合図が変わった時・6時間ごと）": DSW("lsw-2h.yml"), "③試行中の記録（合図が変わった時・6時間ごと）": DSW("lsw-2h.yml"),
+  "部屋①の合図の見張り（合図が変わった時・6時間ごと）": DSW("lsw-2h.yml"), "仮のお金の口座（残高・損益）": DSW("lsw-2h.yml"), "過去で試した手法と足した型": DSW("lsw-2h.yml"), "毎日の進化の輪（1日1回）": DSW("lsw-2h.yml"), "ロング・ショート速報（顔ぶれが変わった時・6時間ごと）": DSW("lsw-2h.yml"), "答え合わせ係（合図が変わった時・6時間ごと）": DSW("lsw-2h.yml"), "③試行中の記録（合図が変わった時・6時間ごと）": DSW("lsw-2h.yml"),
   "ロック解除の予定（毎日）": DSW("unlock-daily.yml"), "大百科の一覧（毎日）": DSW("alt-daily.yml"), "開発者の数（毎日）": DSW("dev-daily.yml"), "今日の熱量（6時間ごと）": DSW("heat-daily.yml"),
   "仕手っぽい急騰（毎日）": DSW("shite-daily.yml"), "毎晩の数え直し（部屋①の成績）": DSW("r1v2-nightly.yml"), "実際に使われているか（DefiLlama・毎日）": DSW("usage-daily.yml"),
   "部屋の速報の表（毎日）": DSW("cand-stats.yml"), "成績の表（部屋①の上・毎日）": DSW("cand-stats.yml"), "途中の成績（毎日）": DSW("cand-stats.yml"), "最近の成績表（週1）": DSW("hyou-recent-weekly.yml"),
@@ -577,7 +589,7 @@ export function propose(prev = [], out, wk = [], ad = null, t = now) {
     if (big.length) P("risk", "big", "1回の大きさをもっと小さくしたい", `直した後も1回の損が上限をこえた ${big.length}回（${big.map((x) => x.s).join("・")}）`, "しゅんへ", "仮の口座の決まりに触る＝カード");
     for (const v of ad.vars || []) if (v.n >= 30 && v.eq > ad.eq && v.mdd <= Math.max((ad.mdd || 0) * 1.2, 0.02))
       v.up ? P("shirabe", "var:" + v.id, `版「${v.sn}」を本線にしたい`, `30回以上で本線より上（${yen(v.eq)}）`, "採らない", "大きさや同時の数を増やす版＝ゆるめる向き（A1）")
-        : P("shirabe", "var:" + v.id, `版「${v.sn}」を本線にしたい`, `${v.n}回で本線より上（${yen(v.eq)} 対 ${yen(ad.eq)}・へこみ ${((v.mdd || 0) * 100).toFixed(1)}%）`, "しゅんへ", "締める向きの版でも本線を変える＝カード");
+        : P("shirabe", "var:" + v.id, `版「${v.sn}」を本線にしたい`, `${v.n}回で本線より上（${yen(v.eq)} 対 ${yen(ad.eq)}・へこみ ${((v.mdd || 0) * 100).toFixed(1)}%）`, "今は採らない", "30回に届いても、差がまぐれでないと言えるまで（違いが出た取引が30・60・120・240回の時だけ見る・前半も後半もプラス・検定）は変えない。届いても、入れ替えるのはしゅんが認めた時だけ（DS docs/EVO.md）");
     for (const v of ad.vars || []) if (v.n >= 5 && v.n < 30 && !v.up && v.eq > ad.eq) P("shirabe", "watch:" + v.id, `版「${v.sn}」を見守りたい（まだ本線にしない）`, `${v.n}回で本線より上（${yen(v.eq)} 対 ${yen(ad.eq)}）・30回まで待つ`, "今は採らない", "回数が30に届かない＝偶然かもしれない。届いたらもう一度出す"); }
   // 前の記録と合わせる：同じ提案は最初の時刻を残す・14日で消す
   const old = new Map((prev || []).map((x) => [x.key, x]));
@@ -867,6 +879,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // 監督の今日やる事（12/21 しゅん「リーダー・サブリーダーどんどん動け、俺が言わなくても」）：朝の見回りが3つ決めて手をつけ、結果つきで入れる。7日分残す
   out.todo = todoAdd(prev.todo, e.BOSS_TODO, now);
   out.train = [...(prev.train || [])]; if (e.BOSS_TRAIN) out.train.unshift({ at: new Date(now).toISOString(), note: String(e.BOSS_TRAIN).slice(0, 200) }); out.train = out.train.slice(0, 12);
+  const evo = evoNews(prev.evoSeen, await EV().catch(() => null)); out.evoSeen = prev.evoSeen || [];
+  if (evo.news.length && process.env.NTFY_KAKARI) {
+    try { const u = new URL(process.env.NTFY_KAKARI);
+      const r = await fetch(u.origin, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: u.pathname.slice(1), title: "投資組からの知らせ", message: evo.news.join("\n").slice(0, 1500), priority: 4, click: KN + "/kakari/" }), signal: AbortSignal.timeout(15000) });
+      if (r.ok) { out.evoSeen = evo.seen; console.log(`スマホへ：投資組の知らせ ${evo.news.length}つ`); } else console.log("スマホへ送れない（次の回でもう一度）", r.status); } catch (e) { console.log("スマホへ送れない（次の回でもう一度）", e.message); }
+  }
   fs.writeFileSync(arg("out", "kakari.json"), JSON.stringify(out, null, 1));
   for (const k of out.kakari) console.log(`${{ ok: "🟢", warn: "🟡", bad: "🔴" }[k.st]} ${k.name}：${k.n}つ中 赤${k.bad}・黄${k.warn}`);
   for (const c of out.checks.filter((c) => c.st !== "ok")) console.log(`  ${c.st === "bad" ? "赤" : "黄"} ${c.site} ${c.name}：${c.msg}${c.fix ? `【${c.fix.res}：${c.fix.wf}】` : ""}`);
