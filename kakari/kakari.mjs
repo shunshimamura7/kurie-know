@@ -355,12 +355,15 @@ async function acctData() { for (const u of [DS + "/acct-data.js", "https://raw.
 let ADATA; const AD = () => (ADATA ??= acctData());
 // 12/24 朝の見回り：INIT −10,147円（費用を幅に入れる直しの前の約定）が一覧に残る間ずっと黄だった → 直した時刻（DS PR 153）より前に閉じた物は「直す前」と書くだけにし、線は直した後の約定で見る
 export const RISK_FIX = Date.parse("2026-12-21T15:22:00Z");
-export function riskCheck(a) { const P = a.P || {}, lim = a.cash0 * (P.risk ?? 0.01), all = [...(a.closed || []), ...(a.hold || [])].filter((x) => Number.isFinite(x.yen)), xs = all.filter((x) => !(x.at < RISK_FIX)), old = all.filter((x) => x.at < RISK_FIX && x.yen < -lim - 1);
+// 12/30 朝の見回り：CLO −19,328円は 12/20 に古い決まり（1回2%まで）で大きさを決め、12/29 に損切りになった物。閉じた時刻だけで分けて「直した後の違反」と黄にしていた → 大きさを決めた時で分ける。
+// 決めるのは合図（t）から遅くて6時間後なので、合図が直した時刻の7時間より前なら「直す前」。古い決まりの上限（2%）も大きくこえたら黄のまま
+export const beforeFix = (x) => x.at < RISK_FIX || x.t < RISK_FIX - 7 * H;
+export function riskCheck(a) { const P = a.P || {}, lim = a.cash0 * (P.risk ?? 0.01), all = [...(a.closed || []), ...(a.hold || [])].filter((x) => Number.isFinite(x.yen)), xs = all.filter((x) => !beforeFix(x)), old = all.filter((x) => beforeFix(x) && x.yen < -lim - 1), oldBig = old.some((x) => x.yen < -2.1 * lim);
   const worst = xs.reduce((w, x) => (x.yen < w.yen ? x : w), { yen: 0 }), open = (a.hold || []).length, syms = (a.hold || []).map((x) => x.s), dup = syms.filter((x, i) => syms.indexOf(x) !== i);
-  const st = worst.yen < -2 * lim || open > (P.maxPos ?? 10) ? "bad" : worst.yen < -lim - 1 || dup.length ? "warn"   /* 12/22 採点ループ3回目（審査員1・8）：前は1.2倍まで OK＝INIT −10,147円（上限 10,000円）を見逃した → 1円でも超えたら黄 */ : "ok";
+  const st = worst.yen < -2 * lim || open > (P.maxPos ?? 10) ? "bad" : worst.yen < -lim - 1 || dup.length || oldBig ? "warn"   /* 12/22 採点ループ3回目（審査員1・8）：前は1.2倍まで OK＝INIT −10,147円（上限 10,000円）を見逃した → 1円でも超えたら黄 */ : "ok";
   return { st, msg: `1回の損の一番大きい ${yen(worst.yen)}（上限 ${yen(lim)}${worst.s ? `・${worst.s}` : ""}）・同時 ${open}/${P.maxPos ?? 10}${dup.length ? `・同じ銘柄を2つ：${[...new Set(dup)].join("・")}` : ""}${old.length ? `・直す前に上限をこえた ${old.length}回（${old.map((x) => `${x.s} ${yen(x.yen)}`).join("・")}）` : ""}` }; }
 add("risk", "DS", "1回の損と同時の数（約定の記録で数え直す）", async () => { const a = await AD(); if (!a) return PREP; const r = riskCheck(a);
-  return { rule: "1回の損が口座の1%を超えたら黄（12/22 0:22 に大きさの決め方を直した後の約定で見る）・2倍（損切りが飛んだ）か同時の数が上限を超えたら赤・同じ銘柄を2つ持てば黄", ...r }; });
+  return { rule: "1回の損が口座の1%を超えたら黄（12/22 0:22 に大きさの決め方を直した後に入った物で見る）・2倍（損切りが飛んだ）か同時の数が上限を超えたら赤・同じ銘柄を2つ持てば黄", ...r }; });
 export function recount(a, d) { const bad = [], warn = [], cl = a.closed || [], eq = a.cash0 + (a.rl || 0) + (a.ur || 0);
   if (Math.abs(eq - a.eq) > 2) bad.push(`残高 ${yen(a.eq)} ≠ 元手＋確定＋含み ${yen(eq)}`);
   // 12/22 採点ループ3回目（審査員2）：DS の acct.mjs は約定の一覧を新しい60件で切る＝60件を超えたら回数・勝ち・確定は一覧と比べられない（比べると誤って赤）
@@ -586,9 +589,9 @@ export function propose(prev = [], out, wk = [], ad = null, t = now) {
     if (w.miss >= 3) P(w.id, "miss", "読めない時の別の読み道を持ちたい", `今週 見えなかった ${w.miss}回`, "採る", "見えない時間を減らす向き"); }
   for (const k of KAKARI.filter((k) => k.id !== "boss")) { const cs = out.checks.filter((c) => c.k === k.id && !c.prep), fo = cs.filter((c) => FRESH_ONLY.test(c.rule || "") && !c.heal);
     if (fo.length) P(k.id, "heal:" + fo[0].name, `「${fo[0].name}」が止まった時の起こし直し先を持ちたい`, `古さだけ見ていて起こし直し先が無い項目 ${fo.length}つ`, "採る", "止まった時に自分で戻せる向き"); }
-  if (ad) { const fix = RISK_FIX;
+  if (ad) {
     for (const [ty, v] of Object.entries(ad.ty || {})) if (v.n >= 3 && !v.w) P("torihiki", "ty:" + ty, `型「${v.sn}」を受けないようにしたい（締める向き）`, `${v.n}回 全部負け（${yen(v.yen)}）`, "しゅんへ", "仮の口座の決まりに触る＝締める向きでもカード");
-    const lim = ad.cash0 * (ad.P?.risk ?? 0.01), big = (ad.closed || []).filter((x) => x.at > fix && x.yen < -lim);
+    const lim = ad.cash0 * (ad.P?.risk ?? 0.01), big = (ad.closed || []).filter((x) => !beforeFix(x) && x.yen < -lim);
     if (big.length) P("risk", "big", "1回の大きさをもっと小さくしたい", `直した後も1回の損が上限をこえた ${big.length}回（${big.map((x) => x.s).join("・")}）`, "しゅんへ", "仮の口座の決まりに触る＝カード");
     for (const v of ad.vars || []) if (v.n >= 30 && v.eq > ad.eq && v.mdd <= Math.max((ad.mdd || 0) * 1.2, 0.02))
       v.up ? P("shirabe", "var:" + v.id, `版「${v.sn}」を本線にしたい`, `30回以上で本線より上（${yen(v.eq)}）`, "採らない", "大きさや同時の数を増やす版＝ゆるめる向き（A1）")

@@ -146,6 +146,11 @@ console.log("torihiki ok");
   { const t0 = Date.parse("2026-12-21T09:00:00Z"), t1 = Date.parse("2026-12-23T00:00:00Z"), r = riskCheck({ ...a, closed: [{ s: "INIT", yen: -10147, at: t0 }] });
     assert.equal(r.st, "ok"); assert.match(r.msg, /直す前に上限をこえた 1回（INIT/);
     assert.equal(riskCheck({ ...a, closed: [{ s: "INIT", yen: -10147, at: t1 }] }).st, "warn"); assert.equal(riskCheck({ ...a, closed: [{ s: "INIT", yen: -25000, at: t1 }] }).st, "bad"); }
+  // 12/30：直す前に大きさを決めて、後で損切りになった物（CLO）は「直す前」・直した後に決めた物は黄/赤のまま・古い上限2%も大きくこえたら黄
+  { const at = 1798527600000, t0 = 1797692400000, t1 = Date.parse("2026-12-21T14:00:00Z"), k = (o) => riskCheck({ ...a, closed: [{ s: "CLO", at, ...o }] });
+    assert.equal(k({ t: t0, yen: -19328 }).st, "ok"); assert.match(k({ t: t0, yen: -19328 }).msg, /直す前に上限をこえた 1回（CLO/);
+    assert.equal(k({ t: t1, yen: -19328 }).st, "warn"); assert.equal(k({ t: t1, yen: -25000 }).st, "bad"); assert.equal(k({ t: t0, yen: -25000 }).st, "warn");
+    assert.equal(riskCheck({ ...a, hold: [{ s: "NOT", t: t0, yen: -15000 }] }).st, "ok"); assert.equal(riskCheck({ ...a, hold: [{ s: "NOT", t: t1, yen: -15000 }] }).st, "warn"); }
   // 12/27：曲線は閉じた回だけ・今の含み損と毎日の残高も入れて数える（本物の形：1.9% なのに「曲線から 1.0%」と黄だった）
   const b = { cash0: 1000000, rl: 5548, ur: -13917, eq: 991631, mdd: 0.0189, n: 0, w: 0, closed: [], curve: [[1, 1010759], [2, 1005548]] }; b.rl = 0; b.ur = -8369;
   assert.equal(recount(b).st, "ok"); assert.equal(recount({ ...b, mdd: 0.0099 }).st, "warn");
