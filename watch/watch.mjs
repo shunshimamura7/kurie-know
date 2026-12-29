@@ -46,6 +46,9 @@ export function titleDate(title, made) {
   return gap <= 7 * 86400e3 ? d : made;
 }
 
+/** 「一時停止」のお知らせの本文の頭に「再開いたしました」と追記されている（OKJ 11/30 の国内宛ての一時停止は 12/1 に再開）＝もう終わった停止なので出さない */
+export const resumed = (title, body) => /一時停止|停止/.test(title || "") && typeof body === "string" && /(再開|復旧)(いた)?(し|済)/.test(strip(body).slice(0, 80));
+
 async function get(u, json) {
   const r = await fetch(u, { headers: { "User-Agent": UA, "Accept-Language": "ja,en;q=0.8", Accept: json ? "application/json" : "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" }, signal: AbortSignal.timeout(30000), redirect: "follow" });
   if (!r.ok) throw new Error("HTTP " + r.status);
@@ -90,7 +93,7 @@ function* walk(o, src, depth = 0) {
     else if (!/^https?:/.test(u)) u = src.base ? (src.base.replace(/\/$/, "") + (u.startsWith("/") ? u : "/" + u)) : abs(u, src.url);
     if (/\/api\/v2\/help_center/.test(u) && o.html_url) u = o.html_url;
     const dk = DATE_K.find((k) => o[k] != null && o[k] !== "");
-    if (u && !/\.(png|jpe?g|svg|webp|css|js)(\?|$)/i.test(u)) yield { title: strip(o[tk]).slice(0, 200), url: u, date: titleDate(o[tk], dateIn(dk ? o[dk] : null, u)) };
+    if (u && !/\.(png|jpe?g|svg|webp|css|js)(\?|$)/i.test(u)) yield { title: strip(o[tk]).slice(0, 200), url: u, date: titleDate(o[tk], dateIn(dk ? o[dk] : null, u)), done: resumed(o[tk], o.body) };
   }
   for (const v of Object.values(o)) if (v && typeof v === "object") yield* walk(v, src, depth + 1);
 }
@@ -212,10 +215,11 @@ async function one(src) {
     if (!items.length || (prevN >= 6 && items.length < prevN / 2 && lowN < 3)) { srcOut[src.id] = ngSrc(src, `見出しが ${items.length} 件（前は ${prevN}）。形が変わった可能性`, { lowN: items.length, lowCnt: lowN }); if (!items.length) return; }
     for (const it of items) {
       if (it.date && Date.now() - Date.parse(it.date) > 120 * 86400e3) continue; // 120日より古いお知らせは拾わない（一覧の奥の古い物）
+      const key = it.url.replace(/[?#].*$/, "").replace(/\/$/, "");
+      if (it.done) { evs.delete(key); continue; }
       const c = classify(it.title, src);
       if (!c) continue;
       hit++;
-      const key = it.url.replace(/[?#].*$/, "").replace(/\/$/, "");
       const o = evs.get(key);
       if (o) { o.seen = NOW; if (it.date) o.date = it.date; o.title = it.title; continue; }
       evs.set(key, { key, src: src.id, from: src.ex, kind: c.kind, sev: c.sev, title: it.title, url: it.url, date: it.date, first: NOW, to: c.to, by: c.by, official: src.kind !== "news", base: fresh || undefined, seen: NOW });
