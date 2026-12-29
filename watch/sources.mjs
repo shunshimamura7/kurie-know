@@ -12,14 +12,15 @@ export const SOURCES = [
   { id: "sbivc", ex: "SBI VCトレード", kind: "jp", where: "pc", type: "html", url: "https://www.sbivc.co.jp/news", pick: "/newsview/" },
   { id: "rakuten", ex: "楽天ウォレット", kind: "jp", where: "pc", type: "html", url: "https://www.rakuten-wallet.co.jp/news/", pick: "/news/20" },
   { id: "bittrade", ex: "BitTrade", kind: "jp", where: "gh", type: "json", url: "https://support.bittrade.co.jp/api/v2/help_center/ja/articles.json?sort_by=created_at&sort_order=desc&per_page=40" },
-  { id: "okj", ex: "OKJ", kind: "jp", where: "gh", type: "json", url: "https://support.okcoin.jp/api/v2/help_center/ja/articles.json?sort_by=created_at&sort_order=desc&per_page=40" },
+  // OKJ のヘルプは support.okj.com へ移った（2026-12-29 確認）。前の support.okcoin.jp は残っているが更新が止まり、12/23 の「MEXC・KuCoin・Huobi との入出庫の制限」を見逃した
+  { id: "okj", ex: "OKJ", kind: "jp", where: "gh", type: "json", url: "https://support.okj.com/api/v2/help_center/ja/articles.json?sort_by=created_at&sort_order=desc&per_page=40", detail: "https://support.okj.com/api/v2/help_center/ja/articles/" },
   { id: "zaif", ex: "Zaif", kind: "jp", where: "gh", type: "html", url: "https://zaif.jp/news" },
   // BITPOINT は 2026/12/23 にサービス終了（SBI VCトレードへ移管）。お知らせのページも 404 になったので外した（SBI VC の側で見る）
   // ── 国内の取引所の「送れる海外の取引所」の一覧（名前が消えた・増えたを見る）
   { id: "bitflyer-dest", ex: "bitFlyer", kind: "jp", where: "pc", type: "page", url: "https://bitflyer.com/ja-jp/faq/5-34", what: "送付先の一覧" },
   { id: "gmo-dest", ex: "GMOコイン", kind: "jp", where: "gh", type: "page", url: "https://support.coin.z.com/api/v2/help_center/ja/articles/18617534062617.json", what: "送付できない宛先" },
   { id: "bittrade-dest", ex: "BitTrade", kind: "jp", where: "gh", type: "page", url: "https://support.bittrade.co.jp/api/v2/help_center/ja/articles/35550428190873.json", what: "入出金できる取引所" },
-  { id: "okj-dest", ex: "OKJ", kind: "jp", where: "gh", type: "page", url: "https://support.okcoin.jp/api/v2/help_center/ja/articles/19053081552281.json", what: "入出庫できる取引所" },
+  { id: "okj-dest", ex: "OKJ", kind: "jp", where: "gh", type: "page", url: "https://support.okj.com/api/v2/help_center/ja/articles/59000176926361.json", what: "入出庫できる取引所" },
   { id: "rakuten-dest", ex: "楽天ウォレット", kind: "jp", where: "pc", type: "page", url: "https://www.rakuten-wallet.co.jp/start/transfer.html", what: "送れる宛先" },
   // ── 海外の取引所（公式のお知らせの API）
   { id: "kucoin", ex: "KuCoin", kind: "os", where: "gh", type: "json", url: "https://www.kucoin.com/_api/cms/articles?page=1&pageSize=30&lang=en_US", base: "https://www.kucoin.com/announcement" },

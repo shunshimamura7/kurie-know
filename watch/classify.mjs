@@ -113,6 +113,10 @@ function classify0(t, src) {
   // ほかの取引所で起きた流出のお知らせ（「Binance における不正流出事案と当社の資産管理状況」）は、送金を止めた話ではない（2026-12-23 SBI VCトレードを「Binance との送金を止めた」と出していた）
   if (strongOther && /流出|ハッキング|不正アクセス|hack|exploit|breach/i.test(t) && !/入出金|入出庫|出金|入金|出庫|入庫|送付|送金|受取|取引を?(制限|停止)|transfer|withdraw|deposit|transaction/i.test(t))
     return { sev: 3, kind: "流出・攻撃", to: others };
+  // 「MEXCとの暗号資産の入出庫に関する当社の対応について」（SBI VCトレード 12/25）：制限・停止の言葉が見出しに無くても、相手を名指しした送金の対応は制限の知らせ
+  if (strongOther && src.kind === "jp" && /との[^。]{0,10}(入出金|入出庫|送付|送金|取引)[^。]{0,8}(当社の対応|対応方針)/.test(t)) return { sev: 3, kind: "送金の制限", to: others };
+  // 「暗号資産の入出庫制限について」（OKJ 12/23）：相手の名前は本文にだけある。危ないで拾い、名前は本文から読む（sources の detail）
+  if (!strongOther && src.kind === "jp" && /(暗号資産|仮想通貨)の(入出金|入出庫)(の)?制限(に関する|について|の?お知らせ)/.test(t)) return { sev: 3, kind: "送金の制限", to: [] };
   if (strongOther && !/移管|サービス[^。]{0,8}終了|撤退|閉鎖|日本居住者|wind[- ]down|cease operations/i.test(t) && (j3 || e3 || /ご注意|注意|制限|停止|削除|できなく|restrict|suspend|sanction|transfer/i.test(t)))
     return { sev: 3, kind: "送金の制限", to: others };
   if (j3 || e3) {

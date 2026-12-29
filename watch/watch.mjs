@@ -38,6 +38,14 @@ export function dateIn(...xs) {
   return null;
 }
 
+/** 見出しの頭に日付（「2026.12.25 【重要】…」）があれば、それがお知らせの日。下書きを作った日（created_at）と7日以内のずれの時だけ使う（BitTrade の MEXC：作った日 12/23・お知らせ 12/25） */
+export function titleDate(title, made) {
+  const m = String(title || "").normalize("NFKC").match(/^\s*[【\[(]?\s*(20\d\d)[./年-](\d{1,2})[./月-](\d{1,2})(?!\d)/);
+  if (!m || !made) return made;
+  const d = `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`, gap = Math.abs(Date.parse(d) - Date.parse(made));
+  return gap <= 7 * 86400e3 ? d : made;
+}
+
 async function get(u, json) {
   const r = await fetch(u, { headers: { "User-Agent": UA, "Accept-Language": "ja,en;q=0.8", Accept: json ? "application/json" : "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" }, signal: AbortSignal.timeout(30000), redirect: "follow" });
   if (!r.ok) throw new Error("HTTP " + r.status);
@@ -82,7 +90,7 @@ function* walk(o, src, depth = 0) {
     else if (!/^https?:/.test(u)) u = src.base ? (src.base.replace(/\/$/, "") + (u.startsWith("/") ? u : "/" + u)) : abs(u, src.url);
     if (/\/api\/v2\/help_center/.test(u) && o.html_url) u = o.html_url;
     const dk = DATE_K.find((k) => o[k] != null && o[k] !== "");
-    if (u && !/\.(png|jpe?g|svg|webp|css|js)(\?|$)/i.test(u)) yield { title: strip(o[tk]).slice(0, 200), url: u, date: dateIn(dk ? o[dk] : null, u) };
+    if (u && !/\.(png|jpe?g|svg|webp|css|js)(\?|$)/i.test(u)) yield { title: strip(o[tk]).slice(0, 200), url: u, date: titleDate(o[tk], dateIn(dk ? o[dk] : null, u)) };
   }
   for (const v of Object.values(o)) if (v && typeof v === "object") yield* walk(v, src, depth + 1);
 }
@@ -226,7 +234,8 @@ for (const e of evs.values()) {
   if (!src?.detail || !mine.includes(src) || e.sev < 3 || e.to?.length || e.dt || dN >= 4) continue;
   dN++;
   try {
-    const code = e.url.replace(/[?#].*$/, "").replace(/\/$/, "").split("/").pop();
+    let code = e.url.replace(/[?#].*$/, "").replace(/\/$/, "").split("/").pop();
+    if (/help_center/.test(src.detail)) code = (code.match(/^\d+/) || [code])[0] + ".json"; // Zendesk：番号の後ろに見出しが付く事がある
     const txt = (await get(src.detail + encodeURIComponent(code), true)).replace(/<[^>]+>|\\[nrt]/g, " ");
     e.toBody = exIn(txt).filter((n) => n !== src.ex);
     e.to = e.toBody;
