@@ -7,6 +7,9 @@ sources:
   - https://blockworks.com/token-transparency/filing/lido/93223e8f-3362-4de3-877d-b7bb0673d3fe
   - https://cointelegraph.com/news/vaneck-seeks-to-withdraw-application-for-lido-staked-ether-etf
   - https://www.theblock.co/post/375310/vaneck-files-first-lido-staked-ether-etf-amid-secs-shift-on-liquid-staking
+  - https://bitflyer.com/ja-jp/commission
+  - https://bitbank.cc/guide/pair
+  - https://theblock.co/news/defi/2022-06-10-lido-staked-ether-steth-discount-drops-to-5-for-second-time-in-one-month-151380
 ---
 == ひとことで ==
 Lido（リド）は、イーサリアム（ETH）のステーキングを手軽にする「リキッドステーキング」の仕組みである。ETH を預けると、その証として stETH を受け取れる。stETH は売買や貸し借りに使えるので、ステーキングしながら資金を動かせる。LDO は Lido の運営を投票で決めるトークンである。
@@ -18,7 +21,10 @@ Lido（リド）は、イーサリアム（ETH）のステーキングを手軽�
 LDO は総量10億枚で、2021年1月に発行された。配分は DAO の金庫約35.9%、初期の出資者22.18%、初期の開発者20%、創業者と将来の貢献者15%、バリデーターと署名者6.5%、早期の利用者へのエアドロップ0.4%である。関係者の分は11か月の待機の後、12か月かけて解除された。LDO は投票の権利だけで、手数料の分け前は付かない。2025年11月には、収益が一定を超えた時に年1,000万ドルを上限として LDO を買う仕組みが提案された。
 
 == 歩み ==
-2021年1月、LDO が発行された。2025年に Lido V3 と、stETH 保有者を守る Dual Governance が導入された。Dual Governance では、LDO の投票に反対する stETH 保有者が、手続きを遅らせて資金を引き上げられる。2025年12月、欧州で WisdomTree の stETH を使った上場商品が始まった。2026年1月29日に stVaults の第2段階、3月2日に第3段階が始まった。米国では VanEck が Lido のステーキング ETH を使った ETF を申請していたが、2026年10月、VanEck は SEC に申請の取り下げを届け出た（理由は示されていない）。
+2021年1月、LDO が発行された。2025年に Lido V3 と、stETH 保有者を守る Dual Governance が導入された。Dual Governance では、LDO の投票に反対する stETH 保有者が、手続きを遅らせて資金を引き上げられる。2025年12月、欧州で WisdomTree の stETH を使った上場商品が始まった。2026年1月29日に stVaults の第2段階、3月2日に第3段階が始まった。米国では VanEck が Lido のステーキング ETH を使った ETF を申請していたが、2026年10月、VanEck は SEC に申請の取り下げを届け出たと Cointelegraph が報じた（理由は示されていない）。
 
 == リスク・注意点 ==
-Lido は ETH ステーキングの大きな割合を占めてきた。2026年2月時点で約23%で、集中が進むとイーサリアムの分散を損なうとの議論がある。ノード運営者の不正や事故で、ステークした ETH が削られる（スラッシング）危険がある。stETH は市場で ETH とずれた値段になることがある。スマートコントラクトやオラクルの不具合も危険の一つである。ステーキングの出入りには待ち時間があり、混む時は数十日に及ぶことがある。
+Lido は ETH ステーキングの大きな割合を占めてきた。Lido の公式ブログ（2026年2月）によると約23%で、集中が進むとイーサリアムの分散を損なうとの議論がある。ノード運営者の不正や事故で、ステークした ETH が削られる（スラッシング）危険がある。stETH は市場で ETH とずれた値段になることがある。2022年6月には、Terra の崩壊後の売りや大口の売却で、stETH が ETH の約95%の値段まで下がった。Lido は市場の出来事による動きだと説明した（The Block）。スマートコントラクトやオラクルの不具合も危険の一つである。ステーキングの出入りには待ち時間があり、混む時は数十日に及ぶことがある。
+
+== 日本での扱い ==
+bitFlyer の取扱銘柄表と bitbank の銘柄一覧には、LDO（リド）と stETH は載っていない（2026年12月29日確認）。国内の登録業者でこの2社から直接買う手段は無い。取扱の有無は業者ごとに違い、後から変わる事もあるので、各社の公式の一覧で確かめるのがよい。海外の取引所を使う場合は、日本の登録業者ではないため、利用者を守る仕組みが違う点に注意が要る。

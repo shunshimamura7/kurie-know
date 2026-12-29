@@ -7,7 +7,6 @@ sources:
   - https://www.theblock.co/post/350839/zksync-discloses-5-million-attack-compromised-airdrop-contract-admin-account
   - https://cointelegraph.com/news/zksync-hacker-steals-5m-airdrop-tokens
   - https://thedefiant.io/news/tokens/zksync-zk-token-new-tokenomics-proposal
-  - https://forum.zknation.io/t/matter-labs-q1-2026-deliverables-report/972
   - https://www.zksync.io/blog/zksync-lite-sunset
   - https://www.theblock.co/post/391555/zksync-sets-may-4-deprecation-date-for-lite-as-project-consolidates-around-era
   - https://cointelegraph.com/news/ethereum-zk-rollup-zksync-lite-sunset-2026
@@ -31,4 +30,4 @@ ZK の総量は210億枚である。2024年6月、その17.5%にあたる約36�
 エアドロップは、配り方が不公平だという批判や、不正に多くの口座を作った人を除けなかったという批判を受けた。運営側は、ボットは取り除いたが一部に配られた可能性は認めた。2025年4月には管理用の口座が乗っ取られる事件があったが、利用者の資金や投票・トークンのコントラクトは無事だったと説明された。ZK の使い道を広げる取り組みは始まったばかりで、効果はまだ分からない。L2 の分野は Arbitrum・Base・Optimism など競争が激しい。
 
 == 日本での扱い ==
-国内の登録業者のうち、bitFlyer の取扱の表と bitbank の銘柄一覧には、ZK は載っていない（2026年12月24日に各社の公式ページで確認）。ほかの業者の扱いは各社の公式の一覧で確かめるのがよい。取扱の有無や売買の方法は業者ごとに違い、後から変わる事もある。海外の取引所を使う場合は、日本の登録業者ではないため、利用者を守る仕組みが違う点に注意が要る。
+国内の登録業者のうち、bitFlyer の売買単位の表と bitbank の取扱銘柄の一覧には、ZK は載っていない（2026年12月29日に各社の公式ページで確認）。ほかの業者の扱いは各社の公式の一覧で確かめるのがよい。取扱の有無や売買の方法は業者ごとに違い、後から変わる事もある。海外の取引所を使う場合は、日本の登録業者ではないため、利用者を守る仕組みが違う点に注意が要る。
