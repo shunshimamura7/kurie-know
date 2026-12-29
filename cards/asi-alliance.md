@@ -8,8 +8,8 @@ sources:
   - https://www.theblock.co/news/ecosystems/2024-03-27-fetch-ai-singularitynet-and-ocean-protocol-tokens-surge-amid-merger-plans-285020
   - https://www.businesswire.com/news/home/20240327003765/en/Fetch.ai-Ocean-Protocol-and-SingularityNET-Unite-to-Create-Artificial-Superintelligence-Alliance
   - https://www.theblock.co/news/ecosystems/2024-09-11-artificial-superintelligence-alliance-cudos-token-merger-315858
-  - https://cointelegraph.com/news/ocean-fetch-ai-dispute-binance-asi-alliance
-  - https://cointelegraph.com/news/fet-ocean-protocol-return-120m-legal-battle
+  - https://cryptonews.com/news/fetch-ai-and-ocean-end-120m-token-feud-fet-holders-still-reeling-from-93-crash/
+  - https://bitbank.cc/knowledge/breaking/article/hxe_zj19qq0a
   - https://bitflyer.com/ja-jp/commission
   - https://bitbank.cc/guide/pair
 ---
@@ -23,10 +23,10 @@ ASI Alliance（人工超知能アライアンス）は、AI を特定の大企�
 トークンの統合では、新しいスマートコントラクトは作らず、Fetch.ai の FET をそのまま土台にした。SingularityNET の AGIX と Ocean の OCEAN を持つ人は、決まった比率で FET に換えられた。OCEAN は 1 枚あたり 0.433226 FET の比率である。CUDOS は 112.427 CUDOS で 1 FET とされ、5%の手数料を加えた実質の比率は 118.344 CUDOS で 1 FET だった。公開分は3か月、財務の分は10か月かけて権利が確定する。換えなかったトークンも元のコントラクトのまま有効で、名前とトークンの関係が分かりにくい。
 
 == 歩み ==
-2024年3月27日、3つのプロジェクトが連合の計画を発表した。4月に3者のコミュニティが承認し、7月1日に OCEAN の FET への自動の交換が始まった。9月、CUDOS が加わった。2025年10月9日、Ocean Protocol Foundation は連合から指名した役員を引き揚げ、すぐに抜けると発表した。理由には、独自の資金と設計を持つ事や、OCEAN を減らす仕組みを入れる事が挙げられた。その時点で OCEAN の約81%は FET に換えられていた。残る約2億7,000万 OCEAN は3万7,000余りのアドレスにあった。連合側は、中核の技術と開発に影響は無いと述べた。同年10月15日、Fetch.ai の CEO は、Ocean 側が統合前に作った OCEAN を FET に換えて動かしたと主張した。Ocean 側はこれを否定した（Cointelegraph）。
+2024年3月27日、3つのプロジェクトが連合の計画を発表した。4月に3者のコミュニティが承認し、7月1日に OCEAN の FET への自動の交換が始まった。9月、CUDOS が加わった。2025年10月9日、Ocean Protocol Foundation は連合から指名した役員を引き揚げ、すぐに抜けると発表した。理由には、独自の資金と設計を持つ事や、OCEAN を減らす仕組みを入れる事が挙げられた。連合側は、中核の技術と開発に影響は無いと述べた。その後の経緯は、リスクの節にまとめる。
 
 == リスク・注意点 ==
-複数の組織の連合は、方針や資金の考え方が合わなくなると崩れる事があり、Ocean の離脱はその一例だ。連合内でも、トークンの扱いをめぐる主張の対立が公になった。換えなかった古いトークンが売買され続け、持つ人は公式の案内を確かめて手続きする必要がある。統合後のトークンの価値は、AI 分野の話題や各プロジェクトの開発の進み具合に左右される。2026年の連合の大きな変更は、2026年12月時点で未確認である。
+複数の組織の連合は、方針や資金の考え方が合わなくなると崩れる事があり、Ocean の離脱はその一例だ。Fetch.ai 側は、Ocean 関連のウォレットが6.61億 OCEAN を約2.86億 FET に換えて多くを取引所へ送ったと主張した。Ocean は不正流用を否定し、財務は無事で、連合の枠組みの仲裁に入ったと述べた。2025年10月23日、Fetch.ai の CEO は、約2.86億 FET の返還を条件に請求を取り下げる意向を示した（cryptonews の報道）。最終的な結末は、2026年12月時点で未確認である。換えなかった古いトークンの扱いは、公式の案内を確かめる必要がある。
 
 == 日本での扱い ==
-bitFlyer の取扱銘柄表と bitbank の銘柄一覧には、2026年12月24日時点でFET（ASI）のトークンは載っていない。国内の登録業者が扱う銘柄は、金融庁への届出と日本暗号資産等取引業協会（JVCEA）の審査を経て決まる。ほかの登録業者の取扱は、各社の公式の銘柄表で個別に確かめる必要がある。
+bitFlyer の売買単位の表と bitbank の銘柄一覧には、2026年12月29日時点で FET（ASI）や AGIX、OCEAN のトークンは載っていない。国内の登録業者が扱う銘柄は、金融庁への届出と日本暗号資産等取引業協会（JVCEA）の審査を経て決まる。ほかの登録業者の取扱は、各社の公式の銘柄表で個別に確かめる必要がある。取扱の有無は後から変わる事もある。
