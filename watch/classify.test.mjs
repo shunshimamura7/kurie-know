@@ -95,3 +95,13 @@ console.log("review4 ok");
   assert.equal(classify("Binance の不正流出を受けた Binance との入出金停止について", J("SBI VCトレード")).kind, "送金の制限");
 }
 console.log("review 1223 ok");
+// 2026-12-29：見逃した2つのお知らせ
+{
+  const a = classify("MEXCとの暗号資産の入出庫に関する当社の対応について", J("SBI VCトレード"));
+  assert.equal(a.sev, 3); assert.equal(a.kind, "送金の制限"); assert.deepEqual(a.to, ["MEXC"]);
+  const b = classify("【重要】暗号資産の入出庫制限について", J("OKJ"));
+  assert.equal(b.sev, 3); assert.equal(b.kind, "送金の制限"); assert.deepEqual(b.to, []);
+  assert.equal(classify("暗号資産の入出庫制限の解除について", J("OKJ")), null);
+  assert.ok(!classify("暗号資産の入出庫について", J("OKJ")));
+}
+console.log("review 1229 ok");

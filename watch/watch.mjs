@@ -38,6 +38,17 @@ export function dateIn(...xs) {
   return null;
 }
 
+/** 見出しの頭に日付（「2026.12.25 【重要】…」）があれば、それがお知らせの日。下書きを作った日（created_at）と7日以内のずれの時だけ使う（BitTrade の MEXC：作った日 12/23・お知らせ 12/25） */
+export function titleDate(title, made) {
+  const m = String(title || "").normalize("NFKC").match(/^\s*[【\[(]?\s*(20\d\d)[./年-](\d{1,2})[./月-](\d{1,2})(?!\d)/);
+  if (!m || !made) return made;
+  const d = `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`, gap = Math.abs(Date.parse(d) - Date.parse(made));
+  return gap <= 7 * 86400e3 ? d : made;
+}
+
+/** 「一時停止」のお知らせの本文の頭に「再開いたしました」と追記されている（OKJ 11/30 の国内宛ての一時停止は 12/1 に再開）＝もう終わった停止なので出さない */
+export const resumed = (title, body) => /一時停止|停止/.test(title || "") && typeof body === "string" && /(再開|復旧)(いた)?(し|済)/.test(strip(body).slice(0, 80));
+
 async function get(u, json) {
   const r = await fetch(u, { headers: { "User-Agent": UA, "Accept-Language": "ja,en;q=0.8", Accept: json ? "application/json" : "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" }, signal: AbortSignal.timeout(30000), redirect: "follow" });
   if (!r.ok) throw new Error("HTTP " + r.status);
@@ -82,7 +93,7 @@ function* walk(o, src, depth = 0) {
     else if (!/^https?:/.test(u)) u = src.base ? (src.base.replace(/\/$/, "") + (u.startsWith("/") ? u : "/" + u)) : abs(u, src.url);
     if (/\/api\/v2\/help_center/.test(u) && o.html_url) u = o.html_url;
     const dk = DATE_K.find((k) => o[k] != null && o[k] !== "");
-    if (u && !/\.(png|jpe?g|svg|webp|css|js)(\?|$)/i.test(u)) yield { title: strip(o[tk]).slice(0, 200), url: u, date: dateIn(dk ? o[dk] : null, u) };
+    if (u && !/\.(png|jpe?g|svg|webp|css|js)(\?|$)/i.test(u)) yield { title: strip(o[tk]).slice(0, 200), url: u, date: titleDate(o[tk], dateIn(dk ? o[dk] : null, u)), done: resumed(o[tk], o.body) };
   }
   for (const v of Object.values(o)) if (v && typeof v === "object") yield* walk(v, src, depth + 1);
 }
@@ -204,10 +215,11 @@ async function one(src) {
     if (!items.length || (prevN >= 6 && items.length < prevN / 2 && lowN < 3)) { srcOut[src.id] = ngSrc(src, `見出しが ${items.length} 件（前は ${prevN}）。形が変わった可能性`, { lowN: items.length, lowCnt: lowN }); if (!items.length) return; }
     for (const it of items) {
       if (it.date && Date.now() - Date.parse(it.date) > 120 * 86400e3) continue; // 120日より古いお知らせは拾わない（一覧の奥の古い物）
+      const key = it.url.replace(/[?#].*$/, "").replace(/\/$/, "");
+      if (it.done) { evs.delete(key); continue; }
       const c = classify(it.title, src);
       if (!c) continue;
       hit++;
-      const key = it.url.replace(/[?#].*$/, "").replace(/\/$/, "");
       const o = evs.get(key);
       if (o) { o.seen = NOW; if (it.date) o.date = it.date; o.title = it.title; continue; }
       evs.set(key, { key, src: src.id, from: src.ex, kind: c.kind, sev: c.sev, title: it.title, url: it.url, date: it.date, first: NOW, to: c.to, by: c.by, official: src.kind !== "news", base: fresh || undefined, seen: NOW });
@@ -226,7 +238,8 @@ for (const e of evs.values()) {
   if (!src?.detail || !mine.includes(src) || e.sev < 3 || e.to?.length || e.dt || dN >= 4) continue;
   dN++;
   try {
-    const code = e.url.replace(/[?#].*$/, "").replace(/\/$/, "").split("/").pop();
+    let code = e.url.replace(/[?#].*$/, "").replace(/\/$/, "").split("/").pop();
+    if (/help_center/.test(src.detail)) code = (code.match(/^\d+/) || [code])[0] + ".json"; // Zendesk：番号の後ろに見出しが付く事がある
     const txt = (await get(src.detail + encodeURIComponent(code), true)).replace(/<[^>]+>|\\[nrt]/g, " ");
     e.toBody = exIn(txt).filter((n) => n !== src.ex);
     e.to = e.toBody;
