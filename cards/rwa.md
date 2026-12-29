@@ -6,6 +6,9 @@ sources:
   - https://www.nasdaq.com/press-release/blackrock-launches-its-first-tokenized-fund-buidl-on-the-ethereum-network-2024-03-20
   - https://docs.ondo.finance/general-access-products/usdy/comparison-ondo-products
   - https://www.theblock.co/news/ecosystems/2025-09-03-ondo-tokenized-stocks-etfs-ethereum-bnb-chain-solana-369284
+  - https://www.pwc.com/jp/ja/knowledge/prmagazine/pwcs-view/202303/43-06.html
+  - https://bitflyer.com/ja-jp/commission
+  - https://bitbank.cc/guide/pair
   - https://www.theblock.co/news/regulation/2025-12-08-sec-ends-biden-era-investigation-into-ondo-finance-without-charges-381716
 ---
 == ひとことで ==
@@ -22,3 +25,6 @@ BlackRock は2024年3月20日、イーサリアム上で初めてのトークン
 
 == リスク・注意点 ==
 トークンの価値は、発行体や保管業者が裏付けの資産をきちんと管理しているかに頼る。トークンを持っていても、元の資産を直接持つ場合と同じ権利があるとは限らない。買える人が大口の投資家や特定の地域に限られる商品が多い。米国の個人が使えるトークン化株は、2026年も限られている。米国では Ondo の事業が SEC に調べられ、2025年12月に告発なしで終わったと、Ondo の発表として報じられた（The Block。SEC は調査の有無にコメントしていない）。規制は国ごとに違い、変わり続けている。
+
+== 日本での扱い ==
+日本では、信託の受益権などの権利をブロックチェーン上のトークンで表した物は、金融商品取引法の「電子記録移転権利」にあたり、第一項有価証券として開示の規制を受け、扱うのは第一種金融商品取引業者だと、PwC 弁護士法人の解説（2023年4月）は述べる。こうしたトークンは資金決済法の「暗号資産」からは除かれる。制度は改正が続くため、最新の扱いは金融庁の資料で確かめる必要がある。bitFlyer の売買単位の表（2026年12月29日確認）と bitbank の取扱銘柄一覧（2026年10月23日時点の保存ページ）には、BUIDL や OUSG は載っていない。
