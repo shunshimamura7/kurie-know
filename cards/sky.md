@@ -1,13 +1,15 @@
 ---
 title: Sky（SKY・旧 MakerDAO）
 aliases: スカイ、SKY、MakerDAO、メイカー、MKR、DAI、ダイ、USDS、Sky Dollar
-checked: 2026-12-24
+checked: 2026-12-29
 sources:
   - https://blog.makerdao.com/?p=6249
   - https://www.theblock.co/news/defi/2020-03-12-in-a-first-makerdao-protocol-to-auction-mkr-tokens-to-cover-4m-bad-debt-58606
   - https://theblock.co/post/313235/makerdao-mkr-sky-dai-stablecoin-usds
   - https://www.dlnews.com/articles/defi/investors-rush-to-swap-in-old-maker-tokens/
   - https://dlnews.com/articles/defi/sky-slashes-buybacks-to-boost-reserves-of-usds-stablecoin/
+  - https://bitflyer.com/ja-jp/commission
+  - https://bitbank.cc/guide/pair
 ---
 == ひとことで ==
 Sky（スカイ）は、米ドルに価値を合わせたステーブルコイン DAI と USDS を発行する分散型の仕組みである。以前は MakerDAO（メイカーダオ）と呼ばれ、2024年8月に名前を変えた。運営の投票には SKY トークンを使う。旧来のガバナンストークン MKR は SKY への移行が進められた。
@@ -23,3 +25,6 @@ MakerDAO は2020年3月12〜13日の相場急落で、担保の売却がうま�
 
 == リスク・注意点 ==
 担保の価値が急に下がると、清算が間に合わず損失が出る危険がある。損失に備える余剰資金（サープラスバッファー。赤字の穴埋め用の貯金）は2026年3月時点で約5,000万ドルで、数年ぶりの低さと警告する声があった（DL News）。2020年3月の不足の例のように、急落時には担保が足りなくなる実例もある。資金の一部は Spark など傘下の事業の元手にも使われている。改名とトークンの作り替えで、MKR・SKY・DAI・USDS が並ぶ形になり、仕組みが分かりにくい面もある。MKR のまま持ち続けると交換時に手数料が増えていく。
+
+== 日本での扱い ==
+国内の登録業者では、bitFlyer の売買単位の表に SKY・MKR・DAI が、bitbank の取扱一覧に SKY と DAI が載っている（2026年12月29日確認）。bitFlyer の表は完全な取扱一覧とは限らず、ほかの業者の取扱は各社の公式の一覧で確かめる必要がある。取扱の有無や売買の方法は業者ごとに違い、後から変わる事もあるので、口座を作る前に公式の一覧で今の状況を確かめるのがよい。

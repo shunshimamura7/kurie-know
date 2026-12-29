@@ -1,13 +1,15 @@
 ---
 title: Wormhole（W）
 aliases: ワームホール、W、Portal、ワームホールブリッジ
-checked: 2026-12-24
+checked: 2026-12-29
 sources:
   - https://wormhole.com/blog/wormhole-announces-w-token-2-0-upgrade
   - https://www.theblock.co/news/defi/2022-02-03-wormhole-replenishes-its-blockchain-bridge-after-325-million-exploit-132909
   - https://www.theblock.co/news/ecosystems/2025-09-17-wormhole-rolls-out-strategic-w-token-reserve-funded-by-onchain-and-off-chain-protocol-revenue-371103
   - https://wormhole.com/docs/learn/infrastructure/guardians
   - https://wormhole.com/blog/wormhole-w-tokenomics
+  - https://bitflyer.com/ja-jp/commission
+  - https://bitbank.cc/guide/pair
 ---
 == ひとことで ==
 Wormhole（ワームホール）は、別々のブロックチェーンの間でメッセージやトークンを受け渡すための仕組み（クロスチェーンの基盤）だ。Solana や Ethereum をはじめ、40を超えるチェーンをつないでいる。資産を移すアプリ「Portal」もこの上で動く。ブリッジは、別の国へ送金する時の「両替と受け渡しの窓口」のようなものだ。W はその投票やステーキングに使うトークンで、2022年2月には大きなハッキングの被害を受けた事でも知られる。
@@ -23,3 +25,6 @@ W の上限は100億枚で、新しい発行はしない。2024年2月7日の公
 
 == リスク・注意点 ==
 チェーンをつなぐ橋（ブリッジ）は多くの資産が集まるため、攻撃の的になりやすい。2022年の事件では、署名の確かめ方の不備から、偽の署名を通してしまった。安全はガーディアンの集まりが正しく動く事に頼っている。W はロックの解除が2028年ごろまで続き、出回る量が増えていく。Reserve や報酬の仕組みは始まったばかりで、続くかどうかは収入しだいである。
+
+== 日本での扱い ==
+国内の登録業者のうち、bitFlyer の売買単位の表と bitbank の取扱一覧（2026年12月29日確認）には、W は載っていない。bitFlyer の表は完全な取扱一覧とは限らず、ほかの業者の扱いは各社の公式の一覧で確かめる必要がある。取扱の有無や売買の方法は業者ごとに違い、後から変わる事もあるので、口座を作る前に公式の一覧で今の状況を確かめるのがよい。
