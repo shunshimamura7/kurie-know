@@ -226,3 +226,9 @@ assert.equal(scrubAll({ n: 3, x: null }).n, 3);
 { const { buildSt } = await import("./kakari.mjs"), base = { from: "2027-01-01T00:00:00Z", at: "2027-01-10T00:00:00Z", n: 50, min: 150, pace: 500, w: { dropscope: { fails: 0, ok: "2027-01-09T00:00:00Z" } } }, st = (o) => buildSt({ ...base, ...o }).st, w = (fails) => ({ w: { dropscope: { fails, ok: base.at } } });
   assert.equal(st({}), "ok"); assert.equal(st(w(1)), "warn"); assert.equal(st(w(4)), "bad"); assert.match(buildSt({ ...base, ...w(4) }).msg, /続けて4回失敗/);
   assert.equal(st({ min: 1600 }), "warn"); assert.equal(st({ min: 2500 }), "bad"); assert.equal(st({ pace: 2500 }), "warn"); assert.equal(st({ pace: 5131 }), "bad"); assert.equal(st({ pace: 5131, at: "2027-01-02T00:00:00Z" }), "ok"); }
+
+// スマホの宛先と、送れなかった分（12/30）
+{ const { ntfyOf, resend } = await import("./kakari.mjs"), T = { origin: "https://ntfy.sh", topic: "ab-c_1" }, c = (key, st, o = {}) => ({ key, st, ...o });
+  for (const v of ["https://ntfy.sh" + "/ab-c_1", "ntfy.sh" + "/ab-c_1", "ab-c_1", ' "ab-c_1" \n']) assert.deepEqual(ntfyOf(v), T); for (const v of [undefined, "", "a b", "https://ntfy.sh/", "あ"]) assert.equal(ntfyOf(v), null);
+  const k = (x) => x.map((y) => y.c.key), L = [c("a", "bad"), c("b", "bad"), c("d", "ok"), c("e", "bad", { hold: 1 })];
+  assert.deepEqual(k(resend([{ c: L[0] }], ["a", "d"], L)), ["a"]); assert.deepEqual(k(resend([], ["b", "d"], L)), ["b"]); assert.deepEqual(k(resend([], [], L)), []); assert.deepEqual(k(resend([], undefined, L)), ["a", "b"]); }

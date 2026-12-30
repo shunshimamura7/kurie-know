@@ -90,6 +90,11 @@ const C = [];
 const add = (k, site, name, run, heal = null) => C.push({ k, site, name, run, heal });
 const DSW = (wf) => ({ repo: "dropscope", wf });
 
+// スマホの宛先：全部の URL・https:// を書き忘れた物・話題の名前だけ、のどれでも読む（12/30）。中身は記録に出さない
+export function ntfyOf(v) { const t = String(v ?? "").replace(/^\uFEFF/, "").trim().replace(/^["']|["']$/g, ""), m = t.match(/^(?:(https?:\/\/[^/\s]+)\/|(ntfy\.sh)\/)?([A-Za-z0-9_-]{1,64})\/?$/); return m ? { origin: m[1] || "https://ntfy.sh", topic: m[3] } : null; }
+/** 送る物＝今回の分＋前に送れなかった分のうち、まだ赤の物。前の記録に unsent が無い時は、今の赤を全部（1回も送れていなかったため） */
+export function resend(tell, unsent, checks) { const has = new Set(tell.map(({ c }) => c.key)); return [...tell, ...checks.filter((c) => c.st === "bad" && !has.has(c.key) && !c.hold && (unsent ? unsent.includes(c.key) : true)).map((c) => ({ c, why: "" }))]; }
+
 // ── みはる係
 add("miharu", "KN", "自動の更新の合図（Cloudflare → GitHub）", async () => { const d = (await getJson(KN + "/api/ops")).dispatch || {};
   if (!d.key) return { st: "bad", msg: "合図の鍵が無い" }; if (d.ok === false) return { st: "bad", msg: "合図が断られた" };
@@ -896,20 +901,21 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   out.todo = todoAdd(prev.todo, e.BOSS_TODO, now);
   out.train = [...(prev.train || [])]; if (e.BOSS_TRAIN) out.train.unshift({ at: new Date(now).toISOString(), note: String(e.BOSS_TRAIN).slice(0, 200) }); out.train = out.train.slice(0, 12);
   const evo = evoNews(prev.evoSeen, await EV().catch(() => null)); out.evoSeen = prev.evoSeen || [];
-  if (evo.news.length && process.env.NTFY_KAKARI) {
-    try { const u = new URL(process.env.NTFY_KAKARI);
-      const r = await fetch(u.origin, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: u.pathname.slice(1), title: "投資組からの知らせ", message: evo.news.join("\n").slice(0, 1500), priority: 4, click: KN + "/kakari/" }), signal: AbortSignal.timeout(15000) });
+  if (evo.news.length && ntfyOf(process.env.NTFY_KAKARI)) {
+    try { const u = ntfyOf(process.env.NTFY_KAKARI);
+      const r = await fetch(u.origin, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: u.topic, title: "投資組からの知らせ", message: evo.news.join("\n").slice(0, 1500), priority: 4, click: KN + "/kakari/" }), signal: AbortSignal.timeout(15000) });
       if (r.ok) { out.evoSeen = evo.seen; console.log(`スマホへ：投資組の知らせ ${evo.news.length}つ`); } else console.log("スマホへ送れない（次の回でもう一度）", r.status); } catch (e) { console.log("スマホへ送れない（次の回でもう一度）", e.message); }
   }
+  // スマホへ：直しようのない新しい赤と、直しに行ったが直せなかった赤だけ（同じ赤は続いている間は鳴らさない）。
+  //   送れなかった分は unsent に残し、まだ赤なら次の回でもう一度送る（12/30：鍵の形が違って1回も送れておらず、送れない時は黙って捨てていた）
+  { const nt = ntfyOf(process.env.NTFY_KAKARI), send = resend(tell, prev.unsent, out.checks); out.unsent = send.map(({ c }) => c.key);
+    if (!send.length) ; else if (!nt) console.log("::warning::スマホへ送れない（鍵 NTFY_KAKARI が無いか、宛先の形でない）");
+    else try {
+      const r = await fetch(nt.origin, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: nt.topic, title: `係の見張り：赤 ${send.length}つ（自分で直せない分）`, message: send.map(({ c, why }) => `${KAKARI.find((k) => k.id === c.k).name}｜${c.site} ${c.name}：${c.msg}${why ? "・" + why : ""}`).join("\n").slice(0, 1500), priority: 4, click: KN + "/kakari/" }), signal: AbortSignal.timeout(15000) });
+      if (r.ok) { out.unsent = []; console.log(`スマホへ：赤 ${send.length}つ`); } else console.log(`::warning::スマホへ送れない（次の回でもう一度） HTTP ${r.status}`); } catch (e) { console.log("::warning::スマホへ送れない（次の回でもう一度）", e.name); } }
   fs.writeFileSync(arg("out", "kakari.json"), JSON.stringify(scrubAll(out), null, 1));
   for (const k of out.kakari) console.log(`${{ ok: "🟢", warn: "🟡", bad: "🔴" }[k.st]} ${k.name}：${k.n}つ中 赤${k.bad}・黄${k.warn}`);
   for (const c of out.checks.filter((c) => c.st !== "ok")) console.log(`  ${c.st === "bad" ? "赤" : "黄"} ${c.site} ${c.name}：${c.msg}${c.fix ? `【${c.fix.res}：${c.fix.wf}】` : ""}`);
   for (const [g, L] of Object.entries(out.leaders)) console.log(`📋 ${g === "site" ? "サイトを守る組" : "投資組"}のリーダー：${L.say}${L.up.length ? `・監督へ ${L.up.length}` : ""}`);
   for (const c of out.checks.filter((c) => c.want)) console.log(`  Kurie Nova に頼む：${c.want.repo}/${c.want.wf}（${c.name}）`);
-  // スマホへ：直しようのない新しい赤と、直しに行ったが直せなかった赤だけ（同じ赤は続いている間は鳴らさない）
-  if (tell.length && process.env.NTFY_KAKARI) {
-    try { const u = new URL(process.env.NTFY_KAKARI);
-      await fetch(u.origin, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: u.pathname.slice(1), title: `係の見張り：赤 ${tell.length}つ（自分で直せない分）`, message: tell.map(({ c, why }) => `${KAKARI.find((k) => k.id === c.k).name}｜${c.site} ${c.name}：${c.msg}${why ? "・" + why : ""}`).join("\n").slice(0, 1500), priority: 4, click: KN + "/kakari/" }), signal: AbortSignal.timeout(15000) });
-      console.log(`スマホへ：赤 ${tell.length}つ`); } catch (e) { console.log("スマホへ送れない", e.message); }
-  }
 }
