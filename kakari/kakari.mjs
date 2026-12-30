@@ -213,6 +213,16 @@ add("osaifu", "KN・DS", "GitHub の機械（非公開は月2,000分）", async 
   const st = used >= 1800 || (fr > 0.15 && proj > 2000) ? "bad" : used >= 1400 || blind.length || (fr > 0.15 && proj > 1400) ? "warn" : "ok";
   return { rule: "使った分か、このままの見込みが1,400分（7割・しゅん「かなり余裕を」）を超えたら黄・1,800分を使ったか月2,000分を超えそうなら赤・見えないリポジトリがあれば黄", st, msg: `今月 ${used}分（${rs.filter(([, r]) => !r.err).map(([k, r]) => `${k} ${r.min}分`).join("・") || "なし"}）・このままだと月 約${Math.round(proj)}分${blind.length ? `・見えない：${blind.join("・")}（鍵に入っていない）` : ""}` }; });
 
+// サイトの組み立て（12/30）：DropScope の公開が 15:43 から全部失敗し、前からあった見張り（builds_watch）は知らせ先が空・分も数え漏れで、誰も気づかなかった。
+//   DropScope の site-data の仕事が3時間ごとに数え、サイトの組み立てを通らずに届ける（site-status.json）＝組み立てが止まっても読める
+export function buildSt(j) {
+  const w = Object.entries(j.w || {}), f = w.filter(([, x]) => x.fails > 0), most = Math.max(0, ...f.map(([, x]) => x.fails)), old = j.n > 0 && Date.parse(j.at) - Date.parse(j.from) > 2 * 864e5;
+  return { rule: "続けて2回失敗で赤・1回で黄。今月の分（見込み）が1,500分（枠の半分）か、このままで月2,000分を超えそうなら黄・2,400分か、このままで3,000分を超えそうなら赤",
+    st: most >= 2 || j.min >= 2400 || (old && j.pace > 3000) ? "bad" : most || j.min >= 1500 || (old && j.pace > 2000) ? "warn" : "ok",
+    msg: `${f.length ? f.map(([k, x]) => `${k} の公開が続けて${x.fails}回失敗${x.ok ? `（最後の成功 ${hTxt(ageH(x.ok))}）` : ""}`).join("・") : "公開の失敗なし"}・今月 約${j.min}分（${j.n}回）${old ? `・このままだと月 約${j.pace}分` : ""}・枠は月3,000分` };
+}
+add("osaifu", "DS", "サイトの公開（Cloudflare の組み立て 月3,000分）", async () => { const j = await getJson(DS + "/site-status.json"), f = fresh(j.at, 8, 26), b = buildSt(j); return { rule: `${b.rule}・数えた時刻が${f.rule}`, st: worst(f.st, b.st), msg: `${b.msg}・${f.msg}` }; }, DSW("site-data.yml"));
+
 // ── まもり係（12/20）：鍵の漏れ・買え売れの文・規約や料金の変更
 // 鍵らしい文字の形（GitHub・OpenAI 型・AWS・秘密鍵・Slack・Google・ntfy の宛先）。ntfy のトピック名は人に見せない決まり（DropScope 台帳 #34）
 export const KEYLIKE = /(ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{60,}|\bsk-(?:proj-|ant-[a-z0-9]+-)?[A-Za-z0-9]{32,}|AKIA[0-9A-Z]{16}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|xox[bp]-[A-Za-z0-9-]{20,}|AIza[0-9A-Za-z_-]{35}|ntfy\.sh\/(?!app\b|docs\b)[A-Za-z0-9_-]{6,})/;

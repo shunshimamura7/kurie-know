@@ -221,3 +221,8 @@ assert.equal(scrubName("1,400分（7割・しゅん「かなり余裕を」）�
 assert.equal(scrubName("しゅんに見つけられた"), "本人に見つけられた");
 assert.ok(!JSON.stringify(scrubAll({ a: ["12/22 しゅん『2000分は余裕』で入れた", { b: "しゅんが見つけた" }], n: 3 })).includes("しゅん"));
 assert.equal(scrubAll({ n: 3, x: null }).n, 3);
+
+// サイトの組み立て（12/30）：続けて失敗・月の分・早さ
+{ const { buildSt } = await import("./kakari.mjs"), base = { from: "2027-01-01T00:00:00Z", at: "2027-01-10T00:00:00Z", n: 50, min: 150, pace: 500, w: { dropscope: { fails: 0, ok: "2027-01-09T00:00:00Z" } } }, st = (o) => buildSt({ ...base, ...o }).st, w = (fails) => ({ w: { dropscope: { fails, ok: base.at } } });
+  assert.equal(st({}), "ok"); assert.equal(st(w(1)), "warn"); assert.equal(st(w(4)), "bad"); assert.match(buildSt({ ...base, ...w(4) }).msg, /続けて4回失敗/);
+  assert.equal(st({ min: 1600 }), "warn"); assert.equal(st({ min: 2500 }), "bad"); assert.equal(st({ pace: 2500 }), "warn"); assert.equal(st({ pace: 5131 }), "bad"); assert.equal(st({ pace: 5131, at: "2027-01-02T00:00:00Z" }), "ok"); }
