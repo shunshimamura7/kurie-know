@@ -222,9 +222,11 @@ add("osaifu", "KN・DS", "GitHub の機械（非公開は月2,000分）", async 
 //   DropScope の site-data の仕事が3時間ごとに数え、サイトの組み立てを通らずに届ける（site-status.json）＝組み立てが止まっても読める
 export function buildSt(j) {
   const w = Object.entries(j.w || {}), f = w.filter(([, x]) => x.fails > 0), most = Math.max(0, ...f.map(([, x]) => x.fails)), old = j.n > 0 && Date.parse(j.at) - Date.parse(j.from) > 2 * 864e5;
+  // 数え始めが月の途中（12月は 12/28 から）なら「今月」と言わない（12/30 の点検：「今月 約329分」と出て、公式の月3,000分の使い切りと食い違って読めた）
+  const fr = new Date(j.from), jd = new Date(+fr + 9 * 36e5), span = +fr > Date.UTC(fr.getUTCFullYear(), fr.getUTCMonth(), 1) + 864e5 ? `${jd.getUTCMonth() + 1}/${jd.getUTCDate()} から ` : "今月 ";
   return { rule: "続けて2回失敗で赤・1回で黄。今月の分（見込み）が1,500分（枠の半分）か、このままで月2,000分を超えそうなら黄・2,400分か、このままで3,000分を超えそうなら赤",
     st: most >= 2 || j.min >= 2400 || (old && j.pace > 3000) ? "bad" : most || j.min >= 1500 || (old && j.pace > 2000) ? "warn" : "ok",
-    msg: `${f.length ? f.map(([k, x]) => `${k} の公開が続けて${x.fails}回失敗${x.ok ? `（最後の成功 ${hTxt(ageH(x.ok))}）` : ""}`).join("・") : "公開の失敗なし"}・今月 約${j.min}分（${j.n}回）${old ? `・このままだと月 約${j.pace}分` : ""}・枠は月3,000分` };
+    msg: `${f.length ? f.map(([k, x]) => `${k} の公開が続けて${x.fails}回失敗${x.ok ? `（最後の成功 ${hTxt(ageH(x.ok))}）` : ""}`).join("・") : "公開の失敗なし"}・${span}約${j.min}分（${j.n}回）${old ? `・このままだと月 約${j.pace}分` : ""}・枠は月3,000分` };
 }
 add("osaifu", "DS", "サイトの公開（Cloudflare の組み立て 月3,000分）", async () => { const j = await getJson(DS + "/site-status.json"), f = fresh(j.at, 8, 26), b = buildSt(j); return { rule: `${b.rule}・数えた時刻が${f.rule}`, st: worst(f.st, b.st), msg: `${b.msg}・${f.msg}` }; }, DSW("site-data.yml"));
 
