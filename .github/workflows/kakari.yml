@@ -19,7 +19,7 @@ on:
       # 12/21 監督の今日やる事（「やる事→結果 | やる事→結果 | …」）
       boss_todo: { required: false, default: "" }
       boss_miss: { required: false, default: "" }
-      # 12/23 見回りの回数：light＝節約（月・木の週2回）／normal＝毎朝。空なら前のまま
+      # 12/23 見回りの回数：light＝節約（朝の見回りは休み）／normal＝毎朝。空なら前のまま
       boss_mode: { required: false, default: "" }
   push:
     branches: [claude/project-thread-l02rc5]
