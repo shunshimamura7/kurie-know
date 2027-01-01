@@ -199,12 +199,12 @@ console.log("torihiki ok");
   for (const y of Object.values(YONDA)) assert.ok(y.val && y.day && y.note.length > 10); console.log("yonda ok"); }
 { const { setsuNote, SETSU } = await import("./kakari.mjs"), a = Date.parse(SETSU.from);   // 12/23 係への知らせ：前は予告・節約中は決まり・毎朝に戻したら消える
   for (const g of ["site", "inv"]) { assert.match(setsuNote(g, "normal", a - 1), /^全員へ：1\/4 9:12 から/); assert.equal(setsuNote(g, "normal", a), null); assert.match(setsuNote(g, "light", a), /^節約中/); assert.match(setsuNote(g, "light", a - 9e8), /^節約中/); }
-  assert.match(setsuNote("inv", "light", a, "シオン"), /シオンの持ち物/); }
-{ const { BOSS_LINE, modeOf } = await import("./kakari.mjs");   // 12/23 節約の回し方：入れなければ前のまま・週2回（月・木 7:23）の間は赤にならない・1回抜けたら赤
+  assert.match(setsuNote("inv", "light", a, "シオン"), /シオンは新しく張らない/); }
+{ const { BOSS_LINE, modeOf } = await import("./kakari.mjs");   // 12/23 節約の回し方：入れなければ前のまま・節約中（朝の見回りは休み）は何日たっても赤にならない
   assert.equal(modeOf("", undefined), "normal"); assert.equal(modeOf(undefined, "light"), "light"); assert.equal(modeOf("light", "normal"), "light"); assert.equal(modeOf("normal", "light"), "normal"); assert.equal(modeOf("x", "light"), "light");
   const N = BOSS_LINE.normal, L = BOSS_LINE.light;
   assert.equal(fresh(t(27), N.warn, N.bad).st, "warn"); assert.equal(fresh(t(31), N.warn, N.bad).st, "bad");
-  assert.equal(fresh(t(97), L.warn, L.bad).st, "ok"); assert.equal(fresh(t(7 * 24), L.warn, L.bad).st, "bad"); console.log("mode ok"); }
+  assert.equal(fresh(t(97), L.warn, L.bad).st, "ok"); assert.equal(fresh(t(60 * 24), L.warn, L.bad).st, "ok"); console.log("mode ok"); }
 
 { // 12/27：レポートの「同じ文」は、見る人が最初に見る時間帯の文で比べる
   const { seenText } = await import("./kakari.mjs"); const st = (h) => ({ head: "同じ", today: ["同じ"], live: { head: h, win: ["w"], pick: { t: "p" } } });

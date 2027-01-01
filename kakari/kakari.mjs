@@ -447,19 +447,19 @@ for (const k of ["eth", "alt", "dip", "shite", "arb", "copy", "copy1"])
 // ── ぶんしん（係長）：毎朝 7:23 の見回り（Claude の予定のタスク）が終わりにこの workflow を boss_* の入力つきで動かす → kakari.json の boss に残る。動かなかった日は赤
 let BOSS = null;
 // 節約の回し方（12/23 しゅん「今後 Claude のプランをグレードダウンする。今のうちから準備」）：入力 boss_mode（light＝節約／normal＝毎朝）で切り替え、kakari.json の mode に残る。
-//   light は週2回（月・木）の見回り＝間は最大4日。毎朝の線（26時間黄・30時間赤）のままだと毎週赤になるので、線だけのばす
-export const BOSS_LINE = { normal: { warn: 26, bad: 30 }, light: { warn: 100, bad: 110 } };
+//   light の間、朝の見回りは止める（2027-01-01 本人のカード「両方やる」。前は月・木の週2回）＝見回りが無くても赤・黄にしない
+export const BOSS_LINE = { normal: { warn: 26, bad: 30 }, light: { warn: Infinity, bad: Infinity } };
 export const modeOf = (x, prev) => (x === "light" || x === "normal" ? x : prev === "light" ? "light" : "normal");
 let MODE = "normal";
 // 係への知らせ（12/23 しゅん「部下たちも伝えたか」）：リーダーが組の指示の先頭に出す。始まる前は予告・節約中は今の決まり・毎朝に戻したら消える
 export const SETSU = { from: "2027-01-04T09:12:00+09:00", label: "1/4 9:12" };
 export function setsuNote(g, mode, t = now, mekiki = "目利き") {
-  const pre = mode === "light" ? "節約中：監督の見回りは月・木の週2回" : t < Date.parse(SETSU.from) ? `全員へ：${SETSU.label} から節約。監督の見回りが毎朝から月・木の週2回になる` : null;
+  const pre = mode === "light" ? "節約中：監督の朝の見回りは休み" : t < Date.parse(SETSU.from) ? `全員へ：${SETSU.label} から節約。監督の朝の見回りは休みになる` : null;
   if (!pre) return null;
-  return pre + (g === "inv" ? `。毎時の見張りと仮の口座は今のまま。${mekiki}の持ち物の見直しは月・木だけ` : "。毎時の見張りと起こし直しは今のまま。自分で直せない赤は次の月・木に監督が見る");
+  return pre + (g === "inv" ? `。毎時の見張りと仮の口座は今のまま。${mekiki}は新しく張らない` : "。毎時の見張りと起こし直しは今のまま。自分で直せない赤は、本人のスマホに知らせる");
 }
-add("boss", "分身", "朝の見回り（毎朝 7:23）", async () => { if (!BOSS?.at) return { st: "warn", msg: "まだ1回も見回っていない（初回 12/21 7:23）" }; const L = BOSS_LINE[MODE], f = fresh(BOSS.at, L.warn, L.bad);
-  return { ...f, msg: `${MODE === "light" ? "節約中（月・木の週2回）・" : ""}${f.msg.replace("最後の更新", "最後の見回り")}・赤 ${BOSS.red ?? "?"}件 → 直した ${BOSS.fixed ?? 0}・しゅんに聞いた ${BOSS.asked ?? 0}${BOSS.note ? "・" + String(BOSS.note).slice(0, 80) : ""}` }; });
+add("boss", "分身", "朝の見回り（毎朝 7:23）", async () => { if (!BOSS?.at) return { st: "warn", msg: "まだ1回も見回っていない（初回 12/21 7:23）" }; if (MODE === "light") return { st: "ok", rule: "節約中は見ない", msg: "節約中：朝の見回りは止めている（毎時の見張りは続く）" }; const L = BOSS_LINE[MODE], f = fresh(BOSS.at, L.warn, L.bad);
+  return { ...f, msg: `${f.msg.replace("最後の更新", "最後の見回り")}・赤 ${BOSS.red ?? "?"}件 → 直した ${BOSS.fixed ?? 0}・しゅんに聞いた ${BOSS.asked ?? 0}${BOSS.note ? "・" + String(BOSS.note).slice(0, 80) : ""}` }; });
 
 // ── 12/20 棚卸しで足した物（どの係も見ていなかった）
 add("atsumeru", "KN", "ニュースの帳（クリエが覚えるニュース）", async () => { const j = await getJson(KN + "/api/newsmem"); const f = fresh(j.to || j.at, 40, 64);
@@ -565,7 +565,7 @@ export const KIMARI = {
     { r: "鍵・宛先が漏れていない", m: /鍵|漏れ/ },
     { r: "無料の枠を超えない（AI・GitHub の機械）", m: /の枠|GitHub の機械/ },
     { r: "見張り自身が毎時動いている", m: /見張りの毎時/ },
-    { r: "監督の見回りが決めた回数で続いている（ふだんは毎朝・節約中は月と木）", m: /朝の見回り/, boss: 1 },
+    { r: "監督の見回りが決めた回数で続いている（ふだんは毎朝・節約中は休み）", m: /朝の見回り/, boss: 1 },
   ],
   inv: [
     { r: "仮のお金だけ・損の上限の中（山から−20%で止める）", m: /最大のへこみ|稼ぎ屋組の口座/ },
