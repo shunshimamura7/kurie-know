@@ -31,6 +31,9 @@ const PRODUCT = /\bNFT\b|マーケットプレイス|marketplace|\bcard\b|カー
 // 関わっただけの取引所（資金の流れ先・凍結に協力・捜査に協力）
 const PERIPH = /\bmov(es|ing)\b[^.]{0,30}\b(to|through|via)\b|(stolen|launder\w*|drain\w*)[^.]{0,40}\b(through|via|routed)\b|routed (through|via)|\bsent\b[^.]{0,30}\b(to|through|via)\b|\bmoved\b[^.]{0,30}\b(to|through|via)\b|launder\w* (through|via)|traced to|(funds?|assets?) (moved|sent|flowed) (to|through)|freez\w*[^.]{0,40}(linked|tied|connected|related) to|\bhelps?\b|\bassist\w*|\bcooperat\w*|資金洗浄|に送られ|に移され|凍結に協力|捜査に協力|協力して/i;
 
+// 報道の読み物（使い方・入金方法・対処法・評判の紹介）は、今起きた停止ではない（2027-01-02：「Bitget入金方法｜…入金できない時の対処法も紹介」が Bitget の「出金・送金の停止」になっていた）
+const HOWTO = /(入金|出金|入出金|送金|送付|登録|口座開設|本人確認|取引)(の)?(方法|手順|やり方|仕方)|対処法|使い方|始め方|評判|口コミ|(手数料|メリット|特徴)[^。]{0,12}(紹介|比較)|how[- ]to\b|\b(tutorial|step[- ]by[- ]step)\b/i;
+
 /** 見出し1本を見る。src は出所（sources.mjs の1行）。返すのは null か { sev, kind, to } */
 export function classify(title, src) {
   const t = String(title || "").normalize("NFKC").replace(/\s+/g, " ").trim();
@@ -38,6 +41,7 @@ export function classify(title, src) {
   if (NEGATE.test(t)) return null;
   if (RELEASE.test(t) && !/一部停止|停止中|引き続き|再停止|改めて停止|また停止|一部(サービス)?の?(停止|制限)/.test(t)) return null;
   if (src.kind === "news" && STATS.test(t)) return null;
+  if (src.kind === "news" && HOWTO.test(t) && !/流出|ハッキング|不正アクセス|破綻|破産|撤退|制裁|hack|exploit|stolen|insolven|bankrupt|sanction/i.test(t)) return null;
   if (src.kind === "news" && PERIPH.test(t) && !/制裁|sanction|ban\b|撤退|破綻|bankrupt/i.test(t)) {
     // 「Hacker … launders through Binance」「Bybit stolen funds traced to OKX」：流れ先の取引所は対象から外す
     const m = t.match(PERIPH);
