@@ -13,6 +13,8 @@ sources:
   - https://www.dlnews.com/articles/defi/optimism-token-price-plunges-as-base-leaves-superchain/
   - https://thedefiant.io/base-shift-raises-questions-for-optimism
   - https://www.theblock.co/news/ecosystems/2026-05-29-base-launches-azul-on-mainnet-pushing-coinbases-ethereum-l2-toward-full-decentralization-403003
+  - https://www.theblock.co/news/ecosystems/2026-03-12-optimism-op-labs-layoff-393339
+  - https://cryptobriefing.com/optimism-reportedly-lays-off-half-staff/
 ---
 == ひとことで ==
 Optimism（オプティミズム）は、イーサリアムの上で取引を速く安くするチェーン（レイヤー2）「OP Mainnet」と、その土台の公開ソフト「OP Stack」を作るプロジェクトである。OP Stack で作ったチェーンが技術と収益の一部を分け合う連合を「Superchain（スーパーチェーン）」と呼ぶ。OP は運営の投票に使うトークンだ。
@@ -24,10 +26,10 @@ Optimism（オプティミズム）は、イーサリアムの上で取引を速
 初期の総量は約42.9億 OP。配分はエコシステム（周りの事業）の資金25%、公共に役立った仕事への後払いの資金20%、無料配布（エアドロップ）19%、中心の開発者など19%、開発会社 OP Labs の投資家17%である。2026年1月、Superchain の収益の50%で毎月 OP を買い戻す12か月の試しが承認された。ETH を、取引所の板を通さない相対の取引（OTC）で OP に替える。買った OP は共同の財源に入り、焼却などの使い道は後の投票で決める。
 
 == 歩み ==
-2022年5月31日に OP が登場し、約2.14億 OP が無料で配られた。2023年6月、手数料を下げる大型の改修 Bedrock を終えた。大手取引所 Coinbase の Base をはじめ、Unichain、World Chain、Ink、Soneium などが OP Stack で作られた。2026年2月、Base は OP Stack から自社の技術に移り、収益の分配をやめると発表した。2026年5月、Base は移行の一歩となる更新「Azul」を本番で有効にした（The Block、2026年5月）。新しいソフトには OP の技術を元にした部分も残る。
+2022年5月31日に OP が登場し、約2.14億 OP が無料で配られた。2023年6月、手数料を下げる大型の改修 Bedrock を終えた。大手取引所 Coinbase の Base をはじめ、Unichain、World Chain、Ink、Soneium などが OP Stack で作られた。2026年2月、Base は OP Stack から自社の技術に移り、収益の分配をやめると発表した。2026年5月、Base は移行の一歩となる更新「Azul」を本番で有効にした（The Block、2026年5月）。新しいソフトには OP の技術を元にした部分も残る。開発会社 OP Labs は2026年3月に社員の20%を減らし、12月にはさらに約半分を減らしたと報じられた（The Block、2026年3月。Crypto Briefing、2026年12月）。
 
 == リスク・注意点 ==
-Superchain の収益は Base に大きく頼っていた。Base の離脱の発表後、OP の値段が大きく下がったと報じられた（DL News、2026年2月）。収益が減れば買い戻しの額も減りうる。不具合の時は、専門家の評議会が許可制の状態に戻せる権限が残る。OP Stack は誰でも複製できるため、使うチェーンが連合に残る保証は無い。ロック（売れない期間）の解除で出回る量が増える事もある。
+Superchain の収益は Base に大きく頼っていた。Base の離脱の発表後、OP の値段が大きく下がったと報じられた（DL News、2026年2月）。収益が減れば買い戻しの額も減りうる。不具合の時は、専門家の評議会が、結果の誤りを指摘できる人を決まった人だけに戻せる権限が残る。OP Stack は誰でも複製できるため、使うチェーンが連合に残る保証は無い。ロック（売れない期間）の解除で出回る量が増える事もある。
 
 == 日本での扱い ==
 {{国内:OP}}
