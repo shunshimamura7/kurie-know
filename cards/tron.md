@@ -3,6 +3,7 @@ title: TRON（TRX）
 aliases: トロン、TRX、トロンネットワーク
 checked: 2027-01-03
 sources:
+  - https://cointelegraph.com/news/world-liberty-pay-365k-justin-sun-legal-fees
   - https://developers.tron.network/docs/super-representatives
   - https://developers.tron.network/docs/tron-economic-model
   - https://www.sec.gov/enforcement-litigation/litigation-releases/lr-26496
@@ -27,7 +28,7 @@ TRX は毎ブロック新しく発行される。公式資料によると、ブ�
 2017年にトークンを売り出して始まった。2023年3月22日、米証券取引委員会（SEC）は Justin Sun 氏と TRON 財団などを訴え、関連会社が2018〜2019年に TRX の取引量を見かけ上ふくらませる取引をしたなどと主張した。2026年3月5日、SEC は和解を発表した。Sun 氏、TRON 財団、BitTorrent 財団への請求は取り下げられ、関連会社の Rainberry が1,000万ドルの民事制裁金を払うという内容だ。その後、米裁判所が最終判決を出して支払いを命じたと報じられた（TronWeekly、2026年）。2026年7月、TRON DAO（TRON の普及を担う団体）は Tron 上の USDT が900億ドルを超えたと発表した（The Block 掲載のスポンサー記事。同団体の主張）。
 
 == リスク・注意点 ==
-ブロックを作る SR は27者と少なく、分散が足りないとの指摘がある。創業者の影響力が強い。USDT の利用が多い分、不正な資金の移動にも使われやすい。不正な資金を追う分析会社 TRM Labs の報告として、2024年の不正な暗号資産の流れの約半分が Tron 上だったと DL News が報じた。対策として、USDT の発行会社 Tether と TRON、TRM Labs が作った T3 金融犯罪対策ユニットは、2026年5月までに4億5,000万ドル超を凍結したと発表した。USDT は発行元の Tether が凍結できる（動かせなくできる）点にも注意がいる。規制の扱いは国によって違う。資源の仕組みは独特なので、思わぬ額の TRX が手数料としてかかる事がある。
+ブロックを作る SR は27者と少なく、分散が足りないとの指摘がある。創業者の影響力が強い。Sun 氏は2026年4月、トランプ米大統領の一族が関わる暗号資産の会社 World Liberty Financial を、自分の WLFI トークンを不当に凍結したとして訴えた。12月に連邦裁判所での訴えは双方の申し出で取り下げへ進み、Sun 氏はカリフォルニア州の裁判所に訴え直したと述べた。同社も5月に Sun 氏を名誉毀損で訴えている（Cointelegraph、2026年12月）。USDT の利用が多い分、不正な資金の移動にも使われやすい。不正な資金を追う分析会社 TRM Labs の報告として、2024年の不正な暗号資産の流れの約半分が Tron 上だったと DL News が報じた。対策として、USDT の発行会社 Tether と TRON、TRM Labs が作った T3 金融犯罪対策ユニットは、2026年5月までに4億5,000万ドル超を凍結したと発表した。USDT は発行元の Tether が凍結できる（動かせなくできる）点にも注意がいる。規制の扱いは国によって違う。資源の仕組みは独特なので、思わぬ額の TRX が手数料としてかかる事がある。
 
 == 日本での扱い ==
 {{国内:TRX}}

@@ -3,6 +3,7 @@ title: Ethena（ENA・USDe）
 aliases: イーサナ、エセナ、ENA、USDe、sUSDe、合成ドル
 checked: 2027-01-03
 sources:
+  - https://cryptobriefing.com/tether-strategic-investment-ethena-labs-defi/
   - https://theblock.co/news/business/2026-12-08-ethena-to-lend-usdt-against-bitcoin-ether-and-gold-as-tether-plans-investment-451491
   - https://cryptoslate.com/ethenas-usde-has-51-2-of-backing-in-lending-making-redemption-liquidity-the-key-test/
   - https://tokenomist.ai/research/ethena-bought-out-its-sellers-and-deleted-the-investor-unlock-calendar-the-buyback-replacing-it-arms-at-7-5b-usde
@@ -31,7 +32,7 @@ ENA は運営の投票に使うトークンで、預けると sENA（預けた�
 2026年8月、財団は、対象に決めた事業の純収益の95%を ENA の買い戻し（市場から買う事）に使う案を投票にかけた（The Block、2026年8月）。投票の結果、案は全会一致で可決されたと報じられた（TechFlow）。ただし買い戻しは、USDe の発行量が75億ドルに届いてから始まる条件つきである。条件を満たして始まったかは、2027年1月の時点で確かめられていない。
 
 == 歩み ==
-2024年3月5日に ENA が発行された。2025年10月10日の暗号資産の急落では大量の強制決済（取引所が持ち高を閉じる事）が起き、Binance 上で USDe の値段が一時1ドルを大きく下回った。創業者のガイ・ヤング氏は、原因は取引所内部の価格の取り方で、裏付け資産や、ドル相当に戻す手続き（償還）に問題は無かったと説明した。この時、24時間で約20億ドルが償還されたと報じられた（Cointelegraph）。その後、USDe の発行量は大きく減った。2026年12月には、開発会社の Ethena Labs が、機関投資家（会社などの大口）に USDT（米ドル連動のコイン）を、担保（返せない時に備えて預かる資産）つきで貸す事業を2027年1〜3月に始めると発表した。USDT の発行会社 Tether は Ethena に出資する予定だと報じられた（The Block、2026年12月）。
+2024年3月5日に ENA が発行された。2025年10月10日の暗号資産の急落では大量の強制決済（取引所が持ち高を閉じる事）が起き、Binance 上で USDe の値段が一時1ドルを大きく下回った。創業者のガイ・ヤング氏は、原因は取引所内部の価格の取り方で、裏付け資産や、ドル相当に戻す手続き（償還）に問題は無かったと説明した。この時、24時間で約20億ドルが償還されたと報じられた（Cointelegraph）。その後、USDe の発行量は大きく減った。2026年12月には、開発会社の Ethena Labs が、機関投資家（会社などの大口）に USDT（米ドル連動のコイン）を、担保（返せない時に備えて預かる資産）つきで貸す事業を2027年1〜3月に始めると発表した。USDT の発行会社 Tether は Ethena に出資する予定だと報じられた（The Block、2026年12月）。Tether は、ENA の総量の最大3%を1年の間に買える権利を得たとされるが、使うかは決まっていない（Crypto Briefing、2026年12月）。
 
 == リスク・注意点 ==
 USDe は銀行預金で裏付けられた通貨ではない。貸した分が返らない、すぐ引き出せないといった事があると、USDe の値段が1ドルから外れる（ペッグが外れる）おそれがある。資金調達料の流れが逆になると、報酬が減ったり損失が出たりし得る。先物を置く取引所や保管業者が破綻する危険もある。2025年10月のように、取引所によって値段が大きくずれる事もある。損失の穴埋めに使う準備金があるが、公式ページによれば、収益から新しく積み立てる割合は今は0%である（残高が0という意味ではない）。残高は公式の画面で確かめたい。国や地域で使える機能に制限があり、sUSDe は EU・EEA（欧州経済領域）の居住者には提供されていない。

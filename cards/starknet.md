@@ -17,6 +17,7 @@ sources:
   - https://crypto-economy.com/starknet-community-backs-bitcoin-merged-mining-with-94-vote/
   - https://phemex.com/de/news/article/starknet-bitcoin-miner-security-proposal-draws-941-support-in-nonbinding-vote-107958
   - https://cryptobriefing.com/starknet-l1-testnet-40-days-strk
+  - https://www.theblock.co/news/business/2026-04-13-starkware-cuts-staff-reorganizes-into-two-units-as-it-targets-revenue-397173
 ---
 == ひとことで ==
 Starknet（スタークネット）は、ゼロ知識証明（計算をやり直さなくても正しさを確かめられる数学の証明）の一種「STARK」を使った、Ethereum の「レイヤー2（L2、本体の外で取引を処理する仕組み）」だ。開発したのは StarkWare という会社で、CEO は Eli Ben-Sasson 氏である。STRK はその手数料・ステーキング（預けて運営を支える事）・投票に使うトークンである。
@@ -31,7 +32,7 @@ STRK は100億枚が作られ、2022年11月30日にチェーン上で発行さ�
 2024年2月には STRK の配布（エアドロップ。条件を満たす人への無料の配布）が行われたが、受け取り条件が批判された。2024年11月26日にステーキングの第1段階が始まった。2025年5月には、L2 が運営にどれだけ頼らないかを表す3段階（0〜2）の真ん中「Stage 1」に達したと公式は説明した。
 
 == 歩み（2025年9月以降） ==
-2025年9月の Grinta 更新の直後には、ネットワークが約9時間不安定になった。11月に新しい証明の仕組み「S-two」を本番に入れた。2026年1月5日にも、約4時間半ブロックが止まった。
+2025年9月の Grinta 更新の直後には、ネットワークが約9時間不安定になった。11月に新しい証明の仕組み「S-two」を本番に入れた。2026年1月5日にも、約4時間半ブロックが止まった。4月13日、StarkWare は人員の削減と、収入を狙うアプリの部門と Starknet の開発部門の2つに分ける再編を発表した。最高執行責任者（COO）も退く事になった（The Block、2026年4月）。
 
 == 独自の L1 の計画 ==
 2026年12月、StarkWare は、Ethereum の代わりに取引を最後に確定させる土台として、独自のチェーン「Starknet L1」（レイヤー1）のコードを公開し、2027年第1四半期の本番を目標にしたと報じられた。量子コンピュータにも強い署名と、計算の作業で記録を守る方式（プルーフ・オブ・ワーク）を使うという。この L1 は STRK の保有と送金が中心で、アプリは今の L2 に残る計画である。12月9日の時点では、公開の試験網（本番前の試し用）を40日後に始める予定とされた（Crypto Briefing、2026年12月）。この L1 を Bitcoin の採掘者と一緒に守る設計は、拘束力の無いコミュニティ投票で約94%の支持を得たと報じられた（Crypto Economy、2026年12月）。

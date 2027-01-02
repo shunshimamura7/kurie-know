@@ -1,6 +1,6 @@
 ---
 title: VeChain（VET・VTHO）
-aliases: ヴィチェーン、ビーチェーン、VeChain、VET、VTHO、VeThor、VeChainThor、Hayabusa、StarGate
+aliases: ヴィチェーン、ビーチェーン、VeChain、VET、VTHO、VeThor、VeChainThor、Hayabusa、StarGate、Interstellar、インターステラー
 checked: 2027-01-03
 sources:
   - https://files.vechain.org/vechaincontainer/VET-White-Paper-MICAR.pdf
@@ -9,6 +9,7 @@ sources:
   - https://bitflyer.com/ja-jp/commission
   - https://bitbank.cc/guide/pair
   - https://raw.githubusercontent.com/vechain/thor/master/thor/fork_config.go
+  - https://cryptoticker.io/en/vechain-interstellar-hardfork-check/
 ---
 == ひとことで ==
 VeChain（ヴィチェーン）は、企業の物流や商品の記録などに使う事を目指してきたブロックチェーンだ。チェーンの名前は VeChainThor（ヴィチェーン・ソー）。トークンは2種類あり、VET は価値の保存と預け入れに、VTHO（VeThor）は取引の手数料に使う。VET が資産、VTHO が使うたびに減る燃料、とたとえられる。
@@ -20,7 +21,7 @@ VeChain（ヴィチェーン）は、企業の物流や商品の記録などに�
 VET の総量は86,712,634,466枚で固定され、増えない。VTHO は、以前は VET を持っているだけで生まれたが、Hayabusa の後は検証者と預けた人だけに配られ、出る量は預けられた VET の量で決まる。公式ブログによると、ブロックの報酬の VTHO は検証者に30%、預けた人に70%を分ける。取引の基本の手数料として払った VTHO は全て焼却（使えなくする事）し、急ぎのための上乗せ分は検証者に入る。
 
 == 歩み ==
-2017年に最初のトークン販売をし、2018年に VeChainThor の本番のチェーンを始め、2025年12月に Hayabusa へ更新した。Hayabusa の次の更新は、イーサリアム向けのプログラムを動かす部分を新しくする物だ。公式のソフトの設定では、2026年9月16日ごろから始まると決められている。実際に始まったかは、2027年1月の時点で確かめられていない。
+2017年に最初のトークン販売をし、2018年に VeChainThor の本番のチェーンを始め、2025年12月に Hayabusa へ更新した。次の更新「Interstellar（インターステラー）」は、イーサリアムの11の改良案を取り込み、プログラムを動かす部分を新しくする物だ。VET の交換や総量の変更は無いとされる（CryptoTicker、2026年9月）。公式のソフトの設定では、2026年9月16日ごろから始まると決められている。実際に始まったかは、2027年1月の時点で確かめられていない。
 
 == リスク・注意点 ==
 VET の値動きは大きい。VTHO の量は預け入れと焼却の量で変わり、手数料の重さは読みにくい面がある。大口の預け手や検証者に力が集まったり、検証者どうしが組んだりする危険がある。欧州の暗号資産の規則向けに出された公式の説明書も、取引所での取り扱い終了、プログラムの欠陥、利用が広がらない場合、仕様を変える投票で運営が変わる事などを危険に挙げている。提携の発表と実際の利用の量は別の話である。
