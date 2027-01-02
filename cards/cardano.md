@@ -3,6 +3,7 @@ title: Cardano（ADA）
 aliases: カルダノ、エイダ、ADA
 checked: 2027-01-03
 sources:
+  - https://forum.cardano.org/t/secondfi-is-shutting-down-official-emurgo-recovery-update/155545
   - https://docs.cardano.org/about-cardano/explore-more/monetary-policy
   - https://docs.cardano.org/about-cardano/evolution/upgrades/plomin
   - https://cardano.org/news/2025-11-23-cardano-mainnet-incident/
@@ -30,7 +31,7 @@ Ouroboros（ウロボロス）という PoS（預けた量に応じて承認役�
 2017年にメインネット（本番のネットワーク）が始まった。その後、機能を段階的に広げ、2024年に Chang という更新で、チェーン上で運営を決める仕組みを入れ始めた。2025年1月29日の Plomin という更新で、代理で投票する役と、すべての種類の運営の提案が使えるようになった。2025年11月21日、形の崩れた取引が不具合を突き、チェーンが一時2つに分かれたが、約14.5時間で元に戻った。
 
 == 2026年の動き ==
-2026年6月、創設3団体の一つ EMURGO（エマーゴ）が開発するウォレット（暗号資産の財布）SecondFi（旧 Yoroi）で、アドレス（送り先の番号）を作る仕組みの欠陥が突かれ、374のウォレットから約1,600万 ADA（当時約240万ドル）が流出したと公表された。EMURGO は利用者に補償する方針を示し、7月8日、主要団体の集まり Pentad から抜けると発表した（The Block、2026年7月）。補償が終わったかは、2027年1月の時点で確かめられていない。
+2026年6月、創設3団体の一つ EMURGO（エマーゴ）が開発するウォレット（暗号資産の財布）SecondFi（旧 Yoroi）で、アドレス（送り先の番号）を作る仕組みの欠陥が突かれ、374のウォレットから約1,600万 ADA（当時約240万ドル）が流出したと公表された。EMURGO は利用者に補償する方針を示し、SecondFi は通常の運営を再開しないとした（Cardano の公式フォーラムの投稿、2026年7月）。使っていた人は公式の案内で手続きを確かめ、補償をうたう偽の案内に気をつける。7月8日、主要団体の集まり Pentad から抜けると発表した（The Block、2026年7月）。補償が終わったかは、2027年1月の時点で確かめられていない。
 2026年7月、van Rossem という名のハードフォーク（ルールを切り替える更新）が有効になったと Cointelegraph は伝えた。スマートコントラクトの費用を下げる改良を含み、開発会社 Input Output の主導ではなく、共同体の投票の手続きで進めた初のハードフォークだと報じられた（Decrypt、2026年7月）。2026年11月13日には、Hoskinson 氏が配信で、Cardano の技術開発での自分の仕事は終わったという趣旨を述べたと報じられた（Coinranking、2026年11月）。次の大型更新 Dijkstra は、2027年第1四半期が目標と報じられた（Bitcoin World、2026年11月）。2027年1月の時点で、実施は確かめられていない。
 
 == リスク・注意点 ==

@@ -3,6 +3,7 @@ title: ブリッジと主なハッキング（Ronin・Wormhole・Nomad・Multich
 aliases: ブリッジ、クロスチェーンブリッジ、bridge、ブリッジハッキング、Ronin、ローニン、Wormhole、ワームホール、Nomad、ノマド、Multichain、マルチチェーン、ラップドトークン、wETH、Harmony、Poly Network、Orbit Chain、Kelp、Liquid Network
 checked: 2027-01-03
 sources:
+  - https://www.theblock.co/news/ecosystems/2026-11-03-liquid-network-restores-full-bitcoin-backing-following-exploit-432387
   - https://www.theblock.co/news/ecosystems/2022-12-29-the-biggest-crypto-hacks-of-2022-196941
   - https://www.theblock.co/news/ecosystems/2023-07-14-multichain-ceases-operations-as-ceos-sister-is-detained-in-china-while-holding-220-million-of-funds-239589
   - https://www.coindesk.com/business/2022/08/04/chainalysis-estimates-2b-stolen-from-cross-chain-bridge-hacks-this-year/
@@ -36,7 +37,7 @@ sources:
 Harmony のブリッジ Horizon では2022年6月に約1億ドルが流出し、FBI は2023年1月にラザルスの仕業と発表した。Nomad では2022年8月、誤った更新で誰でも資金を引き出せる状態になり、約1億9,000万ドルが流出した。米FTC（連邦取引委員会）は2025年12月、Nomad の運営会社に、取り戻したお金を利用者へ返すことなどを求める和解案を公表した（確定したかは未確認）。2022年10月には BNB Chain のブリッジ Token Hub が攻撃され、約200万 BNB（当時約5.7億ドルと報じられた）が不正に作られた。実際に他へ移されたのは1億〜1億3,000万ドルと The Block は見積もった。
 
 == 主な事件（2023〜2026年） ==
-Multichain は2023年7月に運営の停止を発表した。CEO（最高経営責任者）が中国の警察に拘束され、CEO の妹が約2億2,000万ドルを自分の財布に移したと説明した（The Block、2023年7月）。2024年1月初めには Orbit Chain のブリッジから約8,100万ドルが抜かれた。2026年4月18日には、Kelp DAO（投票で運営する団体）の rsETH（預けた ETH の代わりに受け取るトークン）のブリッジから約2.92億ドルが抜かれた。通信の仕組みを提供する LayerZero は、検証者を1つだけにする設定を許した事を謝罪した（The Block）。Kelp は、約5週間後に rsETH の裏付けを戻し終えたと発表した（Cointelegraph、2026年）。9月6日には、Bitcoin とつながる別のチェーン Liquid Network で、検査ソフトの欠陥から裏付けの無い L-BTC が作られ、約4,000 BTC（約3億1,900万ドル）が引き出された。翌日に約85%が返された（分析会社 TRM Labs、2026年9月8日。この時点で停止中）。
+Multichain は2023年7月に運営の停止を発表した。CEO（最高経営責任者）が中国の警察に拘束され、CEO の妹が約2億2,000万ドルを自分の財布に移したと説明した（The Block、2023年7月）。2024年1月初めには Orbit Chain のブリッジから約8,100万ドルが抜かれた。2026年4月18日には、Kelp DAO（投票で運営する団体）の rsETH（預けた ETH の代わりに受け取るトークン）のブリッジから約2.92億ドルが抜かれた。通信の仕組みを提供する LayerZero は、検証者を1つだけにする設定を許した事を謝罪した（The Block）。Kelp は、約5週間後に rsETH の裏付けを戻し終えたと発表した（Cointelegraph、2026年）。9月6日には、Bitcoin とつながる別のチェーン Liquid Network で、検査ソフトの欠陥から裏付けの無い L-BTC が作られ、約4,000 BTC（約3億1,900万ドル）が引き出された。翌日に約85%が返された（分析会社 TRM Labs、2026年9月）。ブロック作りは9月9日に再開し、11月3日には足りない分が補われ、L-BTC の裏付けが全額に戻ったと発表された（The Block、2026年11月）。
 
 == 教訓と注意点 ==
 ブリッジの事件では、プログラムの欠陥だけでなく、鍵を持つ少数の人や会社への攻撃、運営体制の偏りも原因になってきた。ラップドトークンを持つ人は、元の資産を預かるブリッジが無事である事に頼っている。使うブリッジの検証の方法、運営者、過去の監査（専門家の点検）や事件を確かめる事が大切である。偽サイトを避けて公式の案内から開き、復元の言葉（ウォレットを取り戻すための単語の並び）は入力しない。

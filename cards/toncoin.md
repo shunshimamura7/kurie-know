@@ -3,6 +3,7 @@ title: TON / Gram（旧Toncoin）
 aliases: トン、テレグラムコイン、トンコイン、Toncoin、TON、グラム、Gram、GRAM、The Open Network、オープンネットワーク
 checked: 2027-01-03
 sources:
+  - https://aljazeera.com/news/2026/7/29/russia-charges-telegram-founder-pavel-durov-with-aiding-terrorism
   - https://cryptobriefing.com/durov-questioned-fourth-time-france-criminal-probe/
   - https://www.kucoin.com/blog/ton-catchain-2-upgrade-telegram-mini-apps-guide
   - https://cointelegraph.com/news/ton-sub-second-finality-catchain-2
@@ -32,7 +33,7 @@ PoS（プルーフ・オブ・ステーク。トークンを預けた人が検�
 2026年5月、Telegram が TON Foundation（財団）に代わる主な推進役かつ最大のバリデーターになったと報じられた（Cointelegraph）。6月には Telegram の CEO、Pavel Durov（パベル・ドゥーロフ）氏の発表とコミュニティ投票（参加票の約81%が賛成）を経て、トークン名が Gram に戻った（AMBCrypto）。12月には Telegram がアプリ内で Gram のステーキング（預けて報酬を得る事）を加えたと報じられた（The Block、2026年12月）。同じ月、開発を担ってきたチーム TON Core の共同創業者2人が離れたとも報じられた（Crypto Briefing、2026年12月）。
 
 == リスク・注意点 ==
-Telegram と Durov 氏への依存が大きく、その方針が影響しやすい。Durov 氏は2024年8月にフランスで逮捕され、Telegram 上の犯罪への対応をめぐる捜査は2026年7月の時点でも続いていると報じられた（Crypto Briefing、2026年7月）。Telegram が最大のバリデーターになった事で、運営が一社に偏る面もある。名前の変更を口実に「変換」や「請求」を求める案内は、公式の手続きと食い違うので疑う必要がある。復元の言葉（ウォレットを取り戻すための単語の並び）は誰にも教えない。古い資料では TON と GRAM が混ざって書かれる事があり、何を指すか確かめたい。Telegram 経由で広まる新しいトークンには、値動きの荒い物も多い。
+Telegram と Durov 氏への依存が大きく、その方針が影響しやすい。Durov 氏は2024年8月にフランスで逮捕され、Telegram 上の犯罪への対応をめぐる捜査は2026年7月の時点でも続いていると報じられた（Crypto Briefing、2026年7月）。同月29日にはロシアの治安機関 FSB も、テロを助けた疑いで Durov 氏を訴追し、国際手配したと報じられた（Al Jazeera、2026年7月）。Telegram が最大のバリデーターになった事で、運営が一社に偏る面もある。名前の変更を口実に「変換」や「請求」を求める案内は、公式の手続きと食い違うので疑う必要がある。復元の言葉（ウォレットを取り戻すための単語の並び）は誰にも教えない。古い資料では TON と GRAM が混ざって書かれる事があり、何を指すか確かめたい。Telegram 経由で広まる新しいトークンには、値動きの荒い物も多い。
 
 == 日本での扱い ==
 {{国内:GRAM,TON}}会社によって、表記が「グラム（GRAM）」と「トンコイン（TON）」で分かれている。名前の変更の前後は、取扱の表記や入出金の扱いが変わりうるので、取引する前に各社の公式のお知らせを見る必要がある。

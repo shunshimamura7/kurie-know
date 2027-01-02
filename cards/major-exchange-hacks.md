@@ -3,6 +3,7 @@ title: 取引所の主なハッキング（Mt.Gox・Coincheck・Zaif・DMM Bitco
 aliases: 取引所ハッキング、流出事件、マウントゴックス、Mt.Gox、コインチェック事件、NEM流出、Zaif流出、DMM Bitcoin流出、WazirX、Bybitハッキング、TraderTraitor、ラザルス、FTX破綻、KuCoin、Binanceハッキング
 checked: 2027-01-03
 sources:
+  - https://coinpaper.com/36431/bitget-restarts-withdrawals-after-388m-hack-losses-fully-covered-by-protection-fund
   - https://www.bleepingcomputer.com/news/security/fbi-links-63-billion-binance-crypto-heist-to-north-korean-hackers/
   - https://japantimes.co.jp/news/2014/03/21/business/mt-gox-finds-200000-forgotten-bitcoins-in-old-online-wallet
   - https://fxnewsgroup.com/forex-news/cryptocurrency/coinbase-provides-update-on-recent-incident-estimates-loss-at-87-5m/
@@ -33,7 +34,7 @@ Mt.Gox（マウントゴックス）は東京の取引所で、2014年に約85�
 2019年5月、大手取引所の Binance（バイナンス）から約7,000 BTC が盗まれたが、同社は自前の基金で補償したと報じられた。2020年9月には取引所 KuCoin で約2.8億ドルが流出し、大半が回収されたとされる。インドの WazirX では2024年7月、マルチシグ（送金に複数人の署名が要る仕組み）のウォレットが破られ、2億3千万ドル超が流出した。2025年2月21日ごろには Bybit（バイビット）から約15億ドル相当が盗まれ、FBI は北朝鮮の TraderTraitor によるものと発表した。
 
 == 2026年と、流出以外の例 ==
-2026年9月25日、取引所 Bitget（ビットゲット）から3億8,750万ドルが流出した。外部の会社の安全対策製品にあった未知の弱点を突かれたもので、同社の CEO は北朝鮮のハッカーの仕業だと述べた（BleepingComputer、2026年9月）。同年10月29日には Binance のホットウォレット（ネットにつないだ財布）から約63億ドルが流出し、暗号資産の盗難として記録上最大と報じられた（BleepingComputer、2026年）。FBI は北朝鮮の TraderTraitor の仕業とし、Binance は自社のお金で全額を埋めたと説明した。盗まれた分のうち、当局などが凍結したのは約28億2,000万ドル、実際に取り戻せたのは約3,200万ドルと報じられた（Crypto Briefing、2026年11月）。同年12月25日には米国の取引所 Coinbase でも盗難が起きた。Coinbase は、失ったのは会社の資金の約8,750万ドルで、顧客の資産に影響は無いと述べたと報じられた（FXNewsGroup、2026年12月）。盗難ではないが、2022年11月に破綻した FTX は、預かった資産が足りず多くの利用者が資産を引き出せなくなった例である。
+2026年9月25日、取引所 Bitget（ビットゲット）から3億8,750万ドルが流出した。外部の会社の安全対策製品にあった未知の弱点を突かれたもので、同社の CEO は北朝鮮のハッカーの仕業だと述べた（BleepingComputer、2026年9月）。損失は自社の保護基金で埋め、利用者の残高に影響は無いとし、出金は9月28日から段階的に再開した（Coinpaper、2026年9月）。同年10月29日には Binance のホットウォレット（ネットにつないだ財布）から約63億ドルが流出し、暗号資産の盗難として記録上最大と報じられた（BleepingComputer、2026年）。FBI は北朝鮮の TraderTraitor の仕業とし、Binance は自社のお金で全額を埋めたと説明した。盗まれた分のうち、当局などが凍結したのは約28億2,000万ドル、実際に取り戻せたのは約3,200万ドルと報じられた（Crypto Briefing、2026年11月）。同年12月25日には米国の取引所 Coinbase でも盗難が起きた。Coinbase は、失ったのは会社の資金の約8,750万ドルで、顧客の資産に影響は無いと述べたと報じられた（FXNewsGroup、2026年12月）。盗難ではないが、2022年11月に破綻した FTX は、預かった資産が足りず多くの利用者が資産を引き出せなくなった例である。
 
 == 日本の制度の変化 ==
 日本では、Coincheck など2018年の事件を受け、金融庁が交換業者への検査と処分を強めた。のちの資金決済法の改正で、顧客の暗号資産を原則ネットから切り離して管理する（コールドウォレット）義務や、ホットウォレットで預かる分と同じ種類・量の弁済用の資産を持つ義務が定められた。2026年7月15日には、暗号資産を金融商品取引法（株などの取引を定める法律）の対象にする改正法が成立した（共同通信、2026年7月）。始まる日は、2027年7月22日までの間で、政令（内閣が出す決まり）で定められる。
