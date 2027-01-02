@@ -14,6 +14,7 @@ sources:
   - https://coindesk.com/business/2024/07/18/crypto-exchange-wazirx-sees-230m-in-suspicious-withdrawals-largely-100m-in-shib-token
   - https://www.ic3.gov/PSA/2025/psa250226
   - https://neuralwired.com/2026/11/23/binance-hack-2026-recovery-laundering/
+  - https://aljazeera.com/news/2026/11/1/fbi-blames-north-korea-for-record-6-3bn-crypto-heist
   - https://www.pymnts.com/cybersecurity/2026/coinbase-latest-crypto-exchange-targeted-by-hackers/
   - https://kumanichi.com/articles/2013867
   - https://www.pwc.com/jp/ja/knowledge/news/legal-news/legal-20260728-4.html
