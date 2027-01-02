@@ -3,6 +3,7 @@ title: Zcash（ZEC）
 aliases: ジーキャッシュ、ゼットキャッシュ、ZEC
 checked: 2026-12-24
 sources:
+  - https://www.okx.com/en-us/help/okx-to-list-zcash-zec-for-spot-trading
   - https://theblock.co/learn/ecosystems/what-is-zcash-zec-435779
   - https://zodl.com/zcash-halvening-nu6-embracing-the-new-dev-fund
   - https://support.gemini.com/hc/en-us/articles/31178576402971-Zcash-Halving-NU6-Network-Upgrade
@@ -28,7 +29,7 @@ ZEC の上限は2,100万枚で、Bitcoin と同じだ。新しい ZEC は採掘�
 2016年10月に始まった。2022年5月に Orchard と Halo 2 が加わった。2024年11月に2回目の半減期を迎え、開発会社への直接の配分がなくなった。2026年1月、長く開発を担ってきた Electric Coin Company（ECC）の社員全員が、親団体の理事会との対立から辞め、新しい会社を作ると発表したと報じられた（The Block・Cointelegraph）。2026年5月、研究者の Taylor Hornby 氏が、Orchard に偽の ZEC を作れるおそれのある弱点を見つけ、6月に開発者が緊急の修正を入れたと Decrypt が伝えた。7月28日、新しい隠し場所 Ironwood が動き出したと The Block が報じた。
 
 == リスク・注意点 ==
-取引を隠せる性質から、規制の面で厳しく見られている。OKX は2024年1月5日付で ZEC の取引ペアを廃止すると発表したと、The Block は2023年12月29日に報じた（Monero や Dash も同様）。2026年1月には開発の中心の人たちが組織を離れ、運営の体制が揺れた。去った側は、仕組みそのものには影響がないとした。2026年の Orchard の弱点について Decrypt は、使われた形跡は示されていないが、隠した取引のため悪用の有無は証明できないと伝えた。古い Orchard からの引き出しには、量を確かめる仕組みが付けられた。
+取引を隠せる性質から、規制の面で厳しく見られている。OKX は2024年1月5日付で ZEC の取引ペアを廃止すると発表したと、The Block は2023年12月29日に報じた（Monero や Dash も同様）。その後、OKX は2025年11月24日に ZEC の現物の取引を再び始めた。2026年1月には開発の中心の人たちが組織を離れ、運営の体制が揺れた。去った側は、仕組みそのものには影響がないとした。2026年の Orchard の弱点について Decrypt は、使われた形跡は示されていないが、隠した取引のため悪用の有無は証明できないと伝えた。古い Orchard からの引き出しには、量を確かめる仕組みが付けられた。
 
 == 日本での扱い ==
-bitFlyer の取扱銘柄表と bitbank の銘柄一覧には、2026年12月24日時点でZEC（ジーキャッシュ）は載っていない。国内の登録業者が扱う銘柄は、金融庁への届出と日本暗号資産等取引業協会（JVCEA）の審査を経て決まる。ほかの登録業者の取扱は、各社の公式の銘柄表で個別に確かめる必要がある。
+{{国内:ZEC}}国内の登録業者が扱う銘柄は、金融庁への届出と日本暗号資産等取引業協会（JVCEA）の審査を経て決まる。

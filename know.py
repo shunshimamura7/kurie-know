@@ -113,19 +113,45 @@ def eth(path):
     title, text = md_to_text(md)
     return {"ct": title or path, "key": "eth~" + path.replace("/", "~"), "rev": int(hashlib.md5(md.encode()).hexdigest()[:8], 16), "text": text, "path": path}
 
+FSA_URL = "https://kurie-nova.kurie88nova-bitcoin.workers.dev/facts/fsa.json"
+_fsa = {}
+def fsa():
+    """金融庁の「暗号資産交換業者登録一覧」を読んだ表（サイトが毎晩新しくする）。取れない・形が違う時は止める（前の帳が残る）"""
+    if not _fsa:
+        d = json.loads(get(FSA_URL)[1])
+        if len(d.get("list", {})) < 15 or not d.get("asOf"): raise RuntimeError("金融庁の一覧の形が違う")
+        _fsa.update(d)
+    return _fsa
+
+def jp_line(syms, d):
+    """{{国内:記号,別の記号}} を、金融庁の一覧から作った文に"""
+    ss = [x.strip() for x in syms.split(",") if x.strip()]
+    who = [n for n, c in d["list"].items() if any(x[0] in ss for x in c["coins"])]
+    y, m, dd = (int(x) for x in d["asOf"].split("-"))
+    at = f"金融庁の登録業者の一覧（{y}年{m}月{dd}日時点）"
+    if not who: return f"{at}には、{ss[0]} を取り扱う会社は無い。"
+    return f"{at}で、{ss[0]} を取り扱うのは{len(who)}社（{'・'.join(who)}）である。法人だけを相手にする会社が入っている事もあり、画面で買えるかは会社ごとに違うので、各社の公式の一覧で確かめる必要がある。"
+
+def fill(md, today, d=None):
+    """カードの中の {{国内:…}} と {{日:YYYY-MM-DD|その日より前の文|その日からの文}} を、今日の文に直す"""
+    md = re.sub(r"\{\{日:(\d{4}-\d\d-\d\d)\|([^|{}]*)\|([^|{}]*)\}\}", lambda m: m.group(2) if today < m.group(1) else m.group(3), md)
+    md = re.sub(r"\{\{国内:([A-Z0-9,]+)\}\}", lambda m: jp_line(m.group(1), d or fsa()), md)
+    if "{{" in md: raise RuntimeError("直せない {{ }} が残っている：" + md[md.index("{{"):][:40])
+    return md
+
 def card(slug):
     """kn:<slug>＝このリポジトリの cards/<slug>.md（Kurie Nova が公式資料などを読んで自分の言葉で書いた知識カード・CC BY 4.0）
     頭の --- の間：title（名前）・aliases（呼び名）・checked（調べた日）・sources（読んだ資料の URL、1行1つ「- 」）"""
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cards", slug + ".md")
     if not os.path.exists(path): return None
-    md = open(path, encoding="utf-8").read()
+    md = fill(open(path, encoding="utf-8").read(), time.strftime("%Y-%m-%d", time.gmtime(time.time() + 9 * 3600)))
     fm = re.match(r"^---\n([\s\S]*?)\n---\n?", md)
     if not fm: return None
     head, body = fm.group(1), md[fm.end():]
     title = (re.search(r"^title:\s*(.+)$", head, re.M) or [None, slug])[1].strip()
     al = (re.search(r"^aliases:\s*(.+)$", head, re.M) or [None, ""])[1].strip()
     srcs = re.findall(r"^\s*-\s*(https?://\S+)", head, re.M)
-    text = body if not al else re.sub(r"^(== [^\n]+ ==\n)", lambda m: m.group(1) + f"{title}は{al}とも呼ばれる。", body.lstrip(), count=1)  # 呼び名は最初の節の頭に
+    text = body if not al else re.sub(r"^(== [^\n]+ ==\n)", lambda m: m.group(1) + f"（このカードの呼び名と関連する言葉：{al}）", body.lstrip(), count=1)  # 探す時に当たるよう最初の節の頭に。会社名や仕組みの名前も入るので「とも呼ばれる」とは書かない
     return {"ct": title, "key": "kn~" + slug, "rev": int(hashlib.md5(md.encode()).hexdigest()[:8], 16), "text": text, "path": srcs[0] if srcs else "", "srcs": srcs}
 
 def passages(title, text, max_p=MAX_P, ln=420):
