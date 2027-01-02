@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { classify } from "./classify.mjs";
 const J = (ex) => ({ ex, kind: "jp" }), O = (ex) => ({ ex, kind: "os" }), G = (ex) => ({ ex, kind: "gov" }), N = (ex) => ({ ex, kind: "news" });
 const yes = [
+  ["Bybit、全ユーザーの出金を停止", N("JinaCoin"), 3],
+  ["ハッキング被害のBybit、出金方法を変更し出金を一時停止", N("JinaCoin"), 3],
   ["KuCoin Global Statement on the Proposed EU Transaction Ban", O("KuCoin"), 2],
   ["Proposal of Special Measure Regarding Convertible Virtual Currency Mixing, as a Class of Transactions of Primary Money Laundering Concern", G("米財務省 FinCEN"), 2],
   ["Imposition of Special Measure Prohibiting the Transmittal of Funds Involving MEXC Global", G("米財務省 FinCEN"), 3, "MEXC"],
@@ -28,6 +30,8 @@ const yes = [
   ["Imposition of Special Measure Regarding MEXC Global as a Financial Institution of Primary Money Laundering Concern", G("FinCEN"), 3, "MEXC"],
 ];
 const no = [
+  ["Bitget入金方法｜手数料や入金できない時の対処法も紹介", N("JinaCoin")],
+  ["Bybitの出金方法と手順｜出金できない原因", N("JinaCoin")],
   ["ビットコイン（BTC）の送付一時停止のお知らせ（ネットワークアップグレード）", J("GMOコイン")],
   ["SOL の入出金一時停止について", J("GMOコイン")],
   ["年末年始の営業スケジュールのお知らせ", J("bitFlyer")],
