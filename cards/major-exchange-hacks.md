@@ -1,8 +1,9 @@
 ---
 title: 取引所の主なハッキング（Mt.Gox・Coincheck・Zaif・DMM Bitcoin・WazirX・Bybit ほか）
 aliases: 取引所ハッキング、流出事件、マウントゴックス、Mt.Gox、コインチェック事件、NEM流出、Zaif流出、DMM Bitcoin流出、WazirX、Bybitハッキング、TraderTraitor、ラザルス、FTX破綻、KuCoin、Binanceハッキング
-checked: 2026-12-24
+checked: 2027-01-03
 sources:
+  - https://fxnewsgroup.com/forex-news/cryptocurrency/coinbase-provides-update-on-recent-incident-estimates-loss-at-87-5m/
   - https://decrypt.co/381392/mt-gox-pushes-repayment-deadline-to-2027-with-2-8b-in-bitcoin-still-to-distribute
   - https://blockhead.co/2026/10/20/mt-gox-pushes-its-repayment-deadline-to-october-2027-in-fourth-extension
   - https://www.itmedia.co.jp/pcuser/spv/1809/26/news028_2.html
@@ -12,6 +13,8 @@ sources:
   - https://www.npa.go.jp/bureau/cyber/koho/caution/caution20241224.html
   - https://coindesk.com/business/2024/07/18/crypto-exchange-wazirx-sees-230m-in-suspicious-withdrawals-largely-100m-in-shib-token
   - https://www.ic3.gov/PSA/2025/psa250226
+  - https://neuralwired.com/2026/11/23/binance-hack-2026-recovery-laundering/
+  - https://www.pymnts.com/cybersecurity/2026/coinbase-latest-crypto-exchange-targeted-by-hackers/
 ---
 == ひとことで ==
 暗号資産の取引所は、多くの利用者の資産をまとめて預かるため、攻撃者に狙われやすい。日本でも海外でも、数百億円から千億円を超える規模の流出が何度も起きてきた。近年は北朝鮮とつながる攻撃グループの関与が当局から名指しされる例が増えている。大きな事件のたびに、取引所への規制や資産の管理方法が見直されてきた。銀行と違い、預けた資産を守る保険の仕組みが無い国も多い。
@@ -20,7 +23,7 @@ sources:
 Mt.Gox（マウントゴックス）は東京の取引所で、2014年に約85万 BTC が失われて破綻した。返済は2024年7月に始まったが、期限の延長が続き、2026年10月に東京地裁は2027年10月31日までの延長を認めたと報じられた。Coincheck（コインチェック）では2018年1月、約580億円相当の NEM が流出し、金融庁が業務改善命令を出した。Zaif（ザイフ）では2018年9月、約70億円相当が流出した。DMM Bitcoin では2024年5月に約482億円相当が流出し、警察庁は同年12月、米 FBI などと合同で北朝鮮を背景とする「TraderTraitor」の仕業だと公表した。同社は事業をやめ、顧客の資産は SBI VC Trade に移された。
 
 == 海外の事件 ==
-2019年5月、Binance から約7,000 BTC が盗まれたが、同社は自前の基金で補償したと報じられた。2020年9月の KuCoin では約2.8億ドルが流出し、大半が回収されたとされる。インドの WazirX では2024年7月、マルチシグ（複数署名）のウォレットが破られ、2億3千万ドル超が流出した。2025年2月21日ごろには Bybit（バイビット）から約15億ドル相当が盗まれ、FBI は北朝鮮の TraderTraitor によるものと発表した。盗難ではないが、2022年11月に破綻した FTX は、預かった資産が足りず多くの利用者が資産を引き出せなくなった例である。
+2019年5月、Binance から約7,000 BTC が盗まれたが、同社は自前の基金で補償したと報じられた。2020年9月の KuCoin では約2.8億ドルが流出し、大半が回収されたとされる。インドの WazirX では2024年7月、マルチシグ（複数署名）のウォレットが破られ、2億3千万ドル超が流出した。2025年2月21日ごろには Bybit（バイビット）から約15億ドル相当が盗まれ、FBI は北朝鮮の TraderTraitor によるものと発表した。2026年10月29日には Binance のネットにつながった財布から約63億ドルが流出し、過去最大級となった。FBI は北朝鮮の TraderTraitor の仕業とし、同社は自社のお金で全額を埋めたと説明した。同年12月25日には Coinbase で会社のお金が盗まれた。同社は、失ったのは会社の資金の約8,750万ドルで、顧客の資産に影響は無いと述べたと報じられた。盗難ではないが、2022年11月に破綻した FTX は、預かった資産が足りず多くの利用者が資産を引き出せなくなった例である。
 
 == 日本の制度の変化 ==
 日本では、Coincheck など2018年の事件を受け、金融庁が交換業者への検査と処分を強めた。のちの資金決済法の改正で、顧客の暗号資産を原則ネットから切り離して管理する（コールドウォレット）義務や、ホットウォレットで預かる分と同じ種類・量の弁済用の資産を持つ義務が定められた。DMM Bitcoin の事件では、関東財務局が行政処分を出した。事件のたびに、管理体制の不備が問題にされてきた。
