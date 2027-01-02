@@ -3,6 +3,7 @@ title: Jupiter（JUP）
 aliases: ジュピター、JUP、Jupuary、Jupiter Lend、ジュピター・エクスチェンジ
 checked: 2027-01-03
 sources:
+  - https://crypto.news/jupiter-dao-jup-staking-rewards-cut-revenue-sharing/
   - https://www.cryptotimes.io/2025/01/28/jup-price-pumps-25-in-24h-after-3-billion-token-burn/
   - https://blockworks.com/news/jupiter-airdrop-tokenomics
   - https://discuss.jup.ag/t/jup-minting-and-accountability/464
@@ -28,7 +29,7 @@ Jupiter（ジュピター）は、ソラナ（Solana）上の DeFi（会社を�
 2024年1月に配布が始まった。2025年1月、創業者は、得た手数料の半分を JUP の買い戻し（市場から買う事）に使うと発表した。買う量は手数料の収入しだいで変わる。2025年6月には、コミュニティの懸念を受けて、DAO（持つ人の投票で運営する組織）の投票を2026年初めまで止めると発表した。
 
 == 2026年の動き ==
-2026年に入り、Jupiter の最高経営責任者（CEO）が買い戻しを止める事を検討していると報じられた（Stocktwits、2026年）。買い戻しがその後どうなったかは、2027年1月の時点で確かめられていない。投票は2026年に再開し、2月22日までに約75%の賛成で、新しく市場に出る JUP を差し引きでほぼゼロにする案が通った（The Defiant、2026年2月）。
+2026年に入り、Jupiter の最高経営責任者（CEO）が買い戻しを止める事を検討していると報じられた（Stocktwits、2026年）。ただし12月27日の時点では、収入の50%を使う買い戻しは続いていると報じられた（crypto.news、2026年12月）。投票は2026年に再開し、2月22日までに約75%の賛成で、新しく市場に出る JUP を差し引きでほぼゼロにする案が通った（The Defiant、2026年2月）。
 
 == 配布と報酬 ==
 2026年2月の投票の結果、Jupuary（毎年1月の配布）は延期され、そのための約7億枚はコミュニティの共同の保管先に移った。DAO が認めない限り使えない。チームの報酬は JUP を直接渡さず、会社の中で持ち分として記録する形に変えた。その持ち分や、Jupiter より前の関連サービスの頃から持ち分がある人たちの分が売られる時は、Jupiter が同じ量を買うとしている。投票のために JUP を預けた人への報酬は、3か月ごと2,500万 JUP に半減して2027年も続けると決まったと報じられた（Crypto Briefing、2026年）。

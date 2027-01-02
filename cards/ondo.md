@@ -3,6 +3,7 @@ title: Ondo Finance（ONDO）
 aliases: オンド、オンドファイナンス、Ondo、ONDO、OUSG、USDY、Ondo Global Markets、トークン化株式、トークン化国債、RWA
 checked: 2027-01-03
 sources:
+  - https://www.theblock.co/post/402500/nathan-allman-ondo-finance
   - https://docs.ondo.finance/general-access-products/usdy/comparison-ondo-products
   - https://www.theblock.co/news/ecosystems/2025-09-03-ondo-tokenized-stocks-etfs-ethereum-bnb-chain-solana-369284
   - https://www.theblock.co/news/regulation/2025-12-08-sec-ends-biden-era-investigation-into-ondo-finance-without-charges-381716
@@ -27,7 +28,7 @@ ONDO は、プロトコルの経済的な設定やスマートコントラクト
 2024年、米証券取引委員会（SEC）が、Ondo の資産トークン化が証券法に合っているか、ONDO が証券にあたるかの調査を始めた（The Block）。2025年、Ondo は自前のレイヤー1（自分で取引を確定する土台のチェーン）「Ondo Chain」の計画を発表した。2025年9月3日、Ondo Global Markets がイーサリアム上で始まり、その後ソラナ上にも広がった。2025年12月8日、Ondo は、SEC が調査を告発なしで終えたと発表した（The Block）。これは SEC が違反なしと認めたという意味ではなく、手続きが終わったという意味である。
 
 == 最近の動き ==
-2026年7月には、Ondo Chain を発展させた形として「Ondo Network」を始めた（The Block、2026年7月）。取引の実行をチェーンの外で行い、決済や確認と分ける仕組みである。独自のレイヤー1を作る当初の計画からは切り替えたと報じられた（Cointelegraph、2026年）。
+2026年5月、創業者で CEO（最高経営責任者）の Nathan Allman 氏が亡くなり、Ian De Bode 氏が CEO を継いだと報じられた（The Block、2026年5月）。7月には、Ondo Chain を発展させた形として「Ondo Network」を始めた（The Block、2026年7月）。取引の実行をチェーンの外で行い、決済や確認と分ける仕組みである。独自のレイヤー1を作る当初の計画からは切り替えたと報じられた（Cointelegraph、2026年）。
 
 == リスク・注意点 ==
 トークン化された資産の価値は、裏付けの資産を預かる業者や発行体がきちんと管理しているかに頼っている。商品は、誰でも自由に売買できるわけではない。トークン化株式は、株そのものを持つ事とは権利が違う場合がある。各国の証券規制の変化にも左右される。

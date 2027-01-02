@@ -3,6 +3,8 @@ title: Cosmos Hub / IBC（ATOM）
 aliases: コスモス、Cosmos、ATOM、アトム、コスモスハブ、IBC
 checked: 2027-01-03
 sources:
+  - https://cointelegraph.com/news/cosmos-hub-validators-halt-blockchain-to-patch-security-flaw
+  - https://cryptobriefing.com/cosmos-hub-restarts-25-hour-halt-stolen-tokens/
   - https://cosmos.valopers.com/proposals/848
   - https://cosmos.valopers.com/proposals/82
   - https://cosmos.network/blog/the-cosmos-stack-roadmap-2026
@@ -30,7 +32,7 @@ ATOM には発行の上限がなく、ステーキング（預ける事）の報
 2017年4月、トークン販売で1,700万ドル強を集めたと報じられた。2019年3月13日に Cosmos Hub が動き始めた。2022年の提案82「ATOM 2.0」は、Hub に収益の仕組みと新しい統治体制を加える案だったが、賛成47.51%でも拒否権（強い反対の票）37.39%が3分の1を超え、否決された。2025年4月10日には IBC を Ethereum へ広げる「IBC Eureka」が始まり、同年、開発の中心が Cosmos Labs に移った。
 
 == リスク・注意点 ==
-2026年12月には、Cosmos Hub が安全の弱点を直すためにブロックを作るのを一時止め、12月1日の再開を目指すと報じられた（The Crypto Basic、2026年12月）。12月10日には投票が成立しているので、その時点ではチェーンは再び動いていた。このように、チェーンが止まる事もある。ATOM は発行で量が増え続けるため、預けない人の持ち分は薄まる。crypto.news は2026年12月、ステーキングの奨励策や、収益と連動する発行の調整などの投票が2027年初めに予定されていると報じた。2027年1月の時点で、結果は確かめられていない。また、Cosmos Stack を使うチェーンが増えても、ATOM の利用に結びつくとは限らない。
+2026年9月22日には、つながる先のチェーン Neutron が攻撃され、盗まれた約120万 ATOM の移動を防ぐため、検証者が Cosmos Hub を約25時間止めた。その ATOM は、再開の時に攻撃者の財布から移された（Crypto Briefing、2026年9月）。検証者の合意で、特定の財布の残高が動かされる事もあるという例である。11月30日にも、安全の弱点を直すために一時止まり、その後に再開した。ATOM は発行で量が増え続けるため、預けない人の持ち分は薄まる。crypto.news は2026年12月、ステーキングの奨励策や、収益と連動する発行の調整などの投票が2027年初めに予定されていると報じた。2027年1月の時点で、結果は確かめられていない。また、Cosmos Stack を使うチェーンが増えても、ATOM の利用に結びつくとは限らない。
 
 == 日本での扱い ==
 {{国内:ATOM}}Cosmos 上の他のチェーンのトークンは、ATOM とは別物である。

@@ -3,6 +3,7 @@ title: Jito（JTO）
 aliases: ジト、Jito、JTO、JitoSOL、ジトソル、Jito Labs、Jito Foundation、Jitoクライアント、ブロックエンジン、Block Engine
 checked: 2027-01-03
 sources:
+  - https://www.kucoin.com/news/flash/jito-labs-client-covers-97-61-of-solana-validators
   - https://www.theblock.co/post/264820/solana-mev-developer-jito-launching-governance-token
   - https://www.theblock.co/news/ecosystems/2024-03-09-solana-client-jito-labs-axes-mempool-function-following-increase-in-mev-attacks-281504
   - https://www.theblock.co/news/web3/2022-08-11-jito-labs-raises-funding-solana-mev-infrastructure-163011
@@ -20,7 +21,7 @@ sources:
 Jito（ジト）は、ソラナ（Solana）で MEV（取引の並べ替えなどで生まれる利益）を扱う仕組みと、SOL を預けて代わりのトークン JitoSOL を受け取る「リキッドステーキング」を提供するプロジェクトである。開発会社の Jito Labs と、リキッドステーキングを支える Jito Foundation が関わる。JTO はそのガバナンス・トークン（運営の投票に使うトークン）である。
 
 == 仕組み ==
-MEV を例えると、混んだ窓口で順番を早める札を売買する市場のようなものだ。Jito Labs は、MEV の悪い影響を和らげるためのソラナの基盤を作っている。検証者（バリデーター。取引を確かめて記録する役）は Jito のクライアント（検証者が使うソフト）を使う事で、取引の順番に関わる追加の報酬を受け取れる。2023年11月の時点で、ソラナの預け入れ量（ステーク）の40%を超える検証者が Jito の MEV の仕組みを使っていた。利用者は SOL を預けて JitoSOL を受け取り、ステーキングの報酬を得ながら、JitoSOL をほかのサービスで使える。
+MEV を例えると、混んだ窓口で順番を早める札を売買する市場のようなものだ。Jito Labs は、MEV の悪い影響を和らげるためのソラナの基盤を作っている。検証者（バリデーター。取引を確かめて記録する役）は Jito のクライアント（検証者が使うソフト）を使う事で、取引の順番に関わる追加の報酬を受け取れる。2023年11月の時点で、ソラナの預け入れ量（ステーク）の40%を超える検証者が Jito の MEV の仕組みを使っていた。その後は大半に広がり、2026年5月には、検証者の97.61%が Jito のソフトを使うと報じられた（KuCoin News、2026年5月）。利用者は SOL を預けて JitoSOL を受け取り、ステーキングの報酬を得ながら、JitoSOL をほかのサービスで使える。
 
 == トークン（JTO）の設計 ==
 JTO の総量は10億枚で、最初に出回ったのは約1億1,500万枚（総量の1割強）だった。公式ドキュメントの説明では、配分は、コミュニティの成長に34.3%、周りのサービスづくりに25%、中心となる貢献者に24.5%、投資家に16.2%とされた。過去の利用者へのエアドロップ（無料の配布。約10%）は、このうちコミュニティの成長の枠から出る形で、別に上乗せされる枠ではない。まだ動かせない分は、1年の据え置きの後に3年かけて少しずつ解除される日程とされた。すべて解除されたかは、2027年1月の時点で確かめられていない。JTO を持つ人は、JitoSOL の手数料の設定や DAO（保有者の投票で運営する組織）の資金の扱いなどを決める投票に加われる。
