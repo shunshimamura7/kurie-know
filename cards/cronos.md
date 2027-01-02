@@ -1,7 +1,7 @@
 ---
 title: Cronos（CRO・Crypto.com）
 aliases: クロノス、CRO、Crypto.com Coin、クリプトドットコム
-checked: 2026-12-24
+checked: 2027-01-03
 sources:
   - https://theblock.co/news/deals/2026-08-07-trump-media-crypto-com-end-partnerships-as-companies-shifts-priorities-411198
   - https://crypto.news/crypto-com-and-the-cro-coin/
@@ -14,22 +14,26 @@ sources:
   - https://www.theblock.co/post/356377/canary-capital-first-staked-spot-cro-etf-us-sec
   - https://decrypt.co/336876/trump-media-crypto-com-reveal-6-4-billion-cronos-treasury-plan?amp=1
   - https://www.theblock.co/news/regulation/2026-02-13-trump-media-and-technology-group-files-two-new-crypto-etf-proposals-following-sec-delay-389896
+  - https://weekly.cro.trade/2026-12-07/
+  - https://coinranking.com/news/cronos-votes-burning-50-billion-cro-reserve-december-17
 ---
 == ひとことで ==
-Cronos（クロノス、CRO）は、暗号資産取引所・アプリ大手の Crypto.com（クリプトドットコム）と深く結びついたブロックチェーンとトークンだ。CRO は以前「Crypto.com Coin」と呼ばれていたが、のちに「Cronos」へ名前を変えた。2025年、一度焼却した 700 億枚を再発行する投票が可決され、大きな議論を呼んだ。
+Cronos（クロノス）は、暗号資産の取引所とアプリの大手 Crypto.com（クリプトドットコム）と深く結びついたブロックチェーンで、CRO はそのトークンだ。CRO は以前「Crypto.com Coin」と呼ばれていた。2025年には一度焼却（使えない状態に）した700億枚を再び発行する投票が通り、大きな議論を呼んだ。2026年12月には、そのうち500億枚を改めて焼却する案が可決されたと報じられた。
 
 == 仕組み ==
-中心となる Cronos EVM チェーンは 2021年11月に動き始めた。Cosmos SDK（コスモスの開発キット）を土台にした Ethermint で作られ、Ethereum と同じ形式のスマートコントラクトが動くため、Ethereum 向けのアプリを移しやすい。IBC という仕組みで Cosmos 系のチェーンともつながる。CRO はチェーンの手数料支払いやステーキングに使われ、Crypto.com のアプリやカードの特典にも使われてきた。ガバナンスはバリデーター（検証者）による投票で行われる。
+中心となる Cronos EVM は、Ethereum と同じ形式のスマートコントラクト（自動で動くプログラム）が使えるチェーンである。コスモス（Cosmos）の開発キットを土台に作られ、コスモス系のチェーン同士をつなぐ通信の仕組みも使える。Ethereum と同じ形式なので、Ethereum 向けのアプリを移しやすい。CRO はチェーンの手数料の支払いやステーキング（預けて検証に参加する事）に使われ、Crypto.com のアプリやカードの特典にも使われてきた。運営の決め事は、バリデーター（検証者）の投票で決める。
 
 == トークン（CRO）の設計 ==
-上限はもともと 1,000 億枚だった。2021年に 700 億枚が焼却され、総量は 300 億枚に減った。2025年3月に可決された提案で、この 700 億枚が再発行されることになり、総量は元の 1,000 億枚に戻る。新しい CRO は「戦略的準備金」のウォレットに入り、5 年かけて段階的に解放される計画とされた。
-
+上限はもともと1,000億枚だった。2021年に700億枚が焼却され、総量は300億枚になった。2025年3月の投票で、この700億枚を再発行して「戦略的準備金」の財布に入れ、5年かけて段階的に解放する事が決まった。2026年12月17日には、この準備金のうち500億枚を焼却する提案が可決されたと報じられた（Coinranking、2026年12月）。提案は、2030年3月まで40回に分けて毎月12.5億枚ずつ焼き、今後あらたに発行できる機能も取り除く内容である。残る200億枚は、育成やステーキングの報酬に使うとされる。準備金のうち、すでに解放された量と残りの量は、公式の発表で確かめたい。
 
 == 歩み ==
-Crypto.com は2016年に香港で「Monaco」として創業し、2018年に改名して CRO を出した（crypto.news）。2021年に700億 CRO を焼却し、11月に Cronos EVM が稼働した。2022年2月に名前が「Cronos」へ変わった。2025年3月、700億 CRO の再発行案が投票期間（3月2日〜16日）を経て可決された。賛成62.1%で、終盤の約33.5億 CRO の投票で定足数を超えた（The Block）。同年5月30日に Canary Capital が現物 ETF の届出書を SEC に出し、8月に Trump Media などが CRO を持つ会社の計画（約63億 CRO）を発表した。2026年2月、Trump Media が CRO 連動 ETF を申請した。2026年8月7日、Trump Media と Crypto.com は、CRO を持つ会社の計画などの提携を終えると報じられた（The Block）。
+Crypto.com は2016年に香港で「Monaco」として創業し、2018年に改名して CRO を出した（crypto.news）。2021年11月に Cronos EVM が動き始め、2022年2月にトークンの名前が「Cronos」へ変わった。2025年3月の再発行の投票は賛成62.1%で、終盤に入った約33.5億 CRO の票で定足数（成立に必要な参加量）を超えた（The Block）。
+
+== ETF と Trump Media ==
+2025年5月に米国の運用会社 Canary Capital が、CRO の現物 ETF（証券取引所で売買できる投資信託）を SEC（米証券取引委員会）に届け出た。8月には、ドナルド・トランプ氏の SNS を運営する Trump Media などが、CRO を買って持つ会社をつくる計画を発表した。2026年2月には Trump Media も CRO 連動の ETF を申請した。2026年8月には、Trump Media と Crypto.com が、この会社をつくる計画などの提携を終えると報じられた（The Block）。2つの ETF の申請がその後どうなったかは、2027年1月の時点で確かめられていない。
 
 == リスク・注意点 ==
-2025年の再発行投票では、投票は終盤まで定足数に届かず、最後の数時間に入った約33.5億 CRO の票で通った。The Block は、これらのバリデーターを Crypto.com が管理していると疑われていると伝えた。crypto.news は、Crypto.com 運営のバリデーターが終盤に加わって結果を左右したと報じた。このため、ガバナンスが一社に左右されるという批判が出た。再発行で総量は 3 倍強になり、準備金から 5 年かけて市場に出うる。CRO の役割は Crypto.com の事業や提携に大きく依存する。Trump Media との提携は2026年8月に終わっており、大きな相手との計画が無くなる事もある。Canary Capital の ETF は、承認の発表を確かめられていない。
+2025年の再発行の投票では、Crypto.com が運営・管理するとみられるバリデーターの票が結果を左右したと、The Block と crypto.news が伝えた。運営の決め事が一社に左右されるという批判がある。焼却の対象でない200億枚のうち、まだ出ていない分は、今後市場に出うる。毎月の焼却が予定どおり進むかは、公式の発表で確かめたい。CRO の役割は Crypto.com の事業や提携に大きく依存し、Trump Media の例のように大きな計画が無くなる事もある。
 
 == 日本での扱い ==
-{{国内:CRO}}国内の登録業者が扱う銘柄は、金融庁への届出と日本暗号資産等取引業協会（JVCEA）の審査を経て決まる。
+{{国内:CRO}}

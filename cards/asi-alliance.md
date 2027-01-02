@@ -1,7 +1,7 @@
 ---
 title: ASI Alliance（FET・旧 Fetch.ai）
 aliases: ASIアライアンス、Artificial Superintelligence Alliance、人工超知能アライアンス、ASI、FET、Fetch.ai、フェッチ、SingularityNET、シンギュラリティネット、AGIX、Ocean Protocol、オーシャン、OCEAN、CUDOS
-checked: 2026-12-24
+checked: 2027-01-03
 sources:
   - https://docs.superintelligence.io/artificial-superintelligence-alliance/archive/cudos-accepted-into-artificial-superintelligence-alliance-following-community-vote
   - https://www.theblock.co/amp/post/373977/ocean-protocol-withdraws-from-artificial-superintelligence-alliance
@@ -12,21 +12,25 @@ sources:
   - https://bitbank.cc/knowledge/breaking/article/hxe_zj19qq0a
   - https://bitflyer.com/ja-jp/commission
   - https://bitbank.cc/guide/pair
+  - https://cryptoslate.com/cryptos-flagship-ai-pact-fracture-fetch-sues-ocean-over-263m-fet-community-sales/
 ---
 == ひとことで ==
-ASI Alliance（人工超知能アライアンス）は、AI を特定の大企業ではなく分散型で作る事を目指す、暗号資産プロジェクトの連合である。2024年3月に Fetch.ai、SingularityNET、Ocean Protocol の3つが手を組み、別々だったトークンを1つにまとめる計画として始まった。土台は Fetch.ai の FET で、連合は共通トークンを ASI とも呼ぶが、トークンの実体は FET のコントラクトである。2024年9月に CUDOS が4つ目の仲間になり、2025年10月に Ocean が抜けた。
+ASI Alliance（人工超知能アライアンス）は、AI を特定の大企業ではなく、分散型（1つの会社が握らない形）で作る事を目指す、暗号資産プロジェクトの連合である。2024年3月に Fetch.ai、SingularityNET、Ocean Protocol の3つが手を組み、別々だったトークンを1つにまとめる計画として始まった。土台は Fetch.ai の FET で、連合は共通トークンを ASI とも呼ぶが、中身は FET のままである。2025年10月に Ocean Protocol が抜けた。
 
 == 仕組み ==
-連合は、別々だった AI 関連のプロジェクトが、1つのトークンのもとで協力する形を取る。Fetch.ai は AI の部品（エージェント）、SingularityNET は AI サービスの市場、Ocean はデータの売買を得意としていた。合併の狙いは、資金と開発力を1つにまとめ、大手に対抗する事とされた。2024年9月、分散型の計算設備を提供する CUDOS の加入案が19〜24日の投票にかけられ、承認されて27日に発表された。各プロジェクトは開発を続けつつ、トークンは共通の物を使う。
+Fetch.ai は AI エージェント（人の代わりに作業するプログラム）、SingularityNET は AI サービスの市場、Ocean はデータの売買を得意としていた。連合の狙いは、資金と開発力を1つにまとめ、大手の IT 企業に対抗する事とされた。トークンをまとめる時は、新しいスマートコントラクト（ブロックチェーン上で動くプログラム）を作らず、今ある FET を使った。
 
 == トークン（FET）の設計 ==
-トークンの統合では、新しいスマートコントラクトは作らず、Fetch.ai の FET をそのまま土台にした。SingularityNET の AGIX と Ocean の OCEAN を持つ人は、決まった比率で FET に換えられた。OCEAN は 1 枚あたり 0.433226 FET の比率である。CUDOS は 112.427 CUDOS で 1 FET とされ、5%の手数料を加えた実質の比率は 118.344 CUDOS で 1 FET だった。換えなかったトークンも元のコントラクトのまま有効で、名前とトークンの関係が分かりにくい。
+SingularityNET の AGIX と Ocean の OCEAN を持つ人は、それぞれ決まった比率で FET に換えられた。たとえば OCEAN は、1枚が 0.433226 FET になる比率だった。後で加わった CUDOS（計算設備を提供するプロジェクト）は 112.427 CUDOS で 1 FET とされたが、5%の手数料が差し引かれるため、実質の比率は 118.344 CUDOS で 1 FET だった。
 
 == 歩み ==
-2024年3月27日、3つのプロジェクトが連合の計画を発表した。4月に3者のコミュニティが承認し、7月1日に OCEAN の FET への自動の交換が始まった。9月、CUDOS が加わった。2025年10月9日、Ocean Protocol Foundation は連合から指名した役員を引き揚げ、すぐに抜けると発表した。理由には、独自の資金と設計を持つ事や、OCEAN を減らす仕組みを入れる事が挙げられた。連合側は、中核の技術と開発に影響は無いと述べた。その後の経緯は、リスクの節にまとめる。
+2024年3月27日、3つのプロジェクトが連合の計画を発表した。4月に3者のコミュニティが承認し、7月1日に OCEAN の FET への自動の交換が始まった。9月には、CUDOS の加入が投票で承認された。2025年10月9日、Ocean の運営財団は、連合に送っていた役員を引き揚げ、すぐに抜けると発表した。連合側は、中核の技術と開発に影響は無いと述べた。
+
+== 離脱後の争い ==
+この後、Ocean と Fetch.ai は FET の扱いをめぐって争いになった。Fetch.ai 側は、Ocean 関連のウォレット（財布）が6.61億 OCEAN を約2.86億 FET に換え、多くを取引所へ送ったと主張した。Ocean は不正な流用を否定した。2025年10月23日、Fetch.ai の CEO（最高経営責任者）は、約2.86億 FET が返されれば法的な主張を取り下げる意向を示し、返還へ向けた合意が報じられた（cryptonews・bitbank、2025年10月）。それでも2025年11月4日には、Fetch 側の会社とトークン保有者3人が、Ocean の財団などを米国ニューヨークの連邦裁判所に訴えた（CryptoSlate）。この裁判の結果は、2027年1月の時点で確かめられていない。
 
 == リスク・注意点 ==
-複数の組織の連合は、方針や資金の考え方が合わなくなると崩れる事があり、Ocean の離脱はその一例だ。Fetch.ai 側は、Ocean 関連のウォレットが6.61億 OCEAN を約2.86億 FET に換えて多くを取引所へ送ったと主張した。Ocean は不正流用を否定し、財務は無事で、連合の枠組みの仲裁に入ったと述べた。2025年10月23日、Fetch.ai の CEO は、約2.86億 FET の返還を条件に請求を取り下げる意向を示した（cryptonews の報道）。最終的な結末は、2026年12月時点で未確認である。換えなかった古いトークンの扱いは、公式の案内を確かめる必要がある。
+複数の組織の連合は、方針や資金の考え方が合わなくなると崩れる事があり、Ocean の離脱はその一例だ。連合の枠組みから外れたプロジェクトのトークンや、換えずに残っている古いトークンは、扱いが変わる事があり、名前の取り違えにも注意が要る。持っている人は公式の案内を確かめたい。交換を手伝うと言う偽サイトに注意し、復元の言葉（ウォレットを元に戻すための合言葉）は入力しない。
 
 == 日本での扱い ==
-{{国内:FET}}国内の登録業者が扱う銘柄は、金融庁への届出と日本暗号資産等取引業協会（JVCEA）の審査を経て決まる。
+{{国内:FET}}

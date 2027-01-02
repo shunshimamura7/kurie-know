@@ -1,7 +1,7 @@
 ---
 title: BNB / BNB Chain
 aliases: ビーエヌビー、バイナンスコイン、BNB、BNBチェーン、BSC、BNB Smart Chain
-checked: 2026-12-24
+checked: 2027-01-03
 sources:
   - https://docs.bnbchain.org/announce/fermi-bsc/
   - https://blockonomi.com/bnb-chain-completes-37th-bnb-burn-removing-1-65m-bnb-from-supply/
@@ -11,21 +11,27 @@ sources:
   - https://www.theblock.co/news/ecosystems/2022-12-29-the-biggest-crypto-hacks-of-2022-196941
   - https://bitflyer.com/ja-jp/commission
   - https://bitbank.cc/guide/pair
+  - https://www.bnbchain.org/en/blog/osaka-mendel-hard-fork-strengthening-bnb-chain-after-sub-second-speed-gains
+  - https://cryptobriefing.com/bnb-chain-activates-osaka-mendel-hard-fork-faster-finality-predictable-gas-and-enhanced-stability/
+  - https://cointelegraph.com/news/bnb-chain-pasteur-hard-fork-bridge-security
+  - https://crypto.news/bnb-chain-activates-pasteur-hard-fork-on-mainnet/
+  - https://neuralwired.com/2026/11/23/binance-hack-2026-recovery-laundering/
+  - https://aljazeera.com/news/2026/11/1/fbi-blames-north-korea-for-record-6-3bn-crypto-heist
 ---
 == ひとことで ==
-BNB は、BNB Chain という一群のブロックチェーンで使う基軸トークンだ。もとは世界最大級の暗号資産取引所 Binance（バイナンス）が出したトークンで、今も Binance との関係が深い。中心となる BNB Smart Chain（BSC）は Ethereum と同じ形のプログラムが動き、手数料の安さとブロックの速さが特徴である。取引所の会社の影響が強いチェーンだと考えると分かりやすい。
+BNB は、BNB Chain という一群のブロックチェーンで使う中心のトークンだ。もとは世界最大級の暗号資産取引所 Binance（バイナンス）が出したトークンで、今も Binance との関係が深い。中心となる BNB Smart Chain（BSC）は Ethereum と同じ形のプログラムが動き、手数料の安さと、ブロック（取引の記録のまとまり）ができる速さが特徴である。
 
 == 仕組み ==
-BSC では、BNB を預けた少数のバリデーター（ブロックを作る役）が順番にブロックを作る。Ethereum 向けのアプリや道具をほぼそのまま使えるため、DeFi やミームコインの場として広く使われる。BNB Chain には、BSC のほかに、第2層の opBNB や、データ保存向けの BNB Greenfield などの姉妹チェーンがある。2025年から2026年にかけて Lorentz、Maxwell、Fermi と続けてアップグレードした。Fermi は2026年1月14日 02:30（UTC）にメインネットで有効になり、ブロックの間隔を0.45秒に縮め、確定を早める投票の決まりも強めた。
+BSC では、BNB を預けた少数のバリデーター（ブロックを作る役）が順番にブロックを作る。Ethereum 向けのアプリや道具をほぼそのまま使えるため、DeFi（仲介会社を置かない金融アプリ）やミームコイン（話題性で売買されるトークン）の場として広く使われる。BNB Chain には、BSC のほかに姉妹チェーンがある。本体の外で取引をまとめて処理して軽くする「第2層」の opBNB や、データ保存向けの BNB Greenfield である。BSC はアップグレード（仕組みの更新）を重ね、ブロックの間隔は0.45秒まで縮んでいる。
 
 == トークン（BNB）の設計 ==
-BNB は総量を最終的に1億 BNB まで減らす事を目標にしている。主な手段は2つある。1つは四半期ごとの「Auto-Burn」で、焼却の量は BNB の値段と、その期間に BSC が作ったブロックの数から計算する。ブロックが速くなった事に合わせ、計算のパラメータも調整された。もう1つは BEP-95 という仕組みで、各ブロックで集めた手数料の一定の割合をその場で焼却する。2026年10月19日の37回目の Auto-Burn では約164.6万 BNB が焼かれ、総量は約1億3,151万 BNB になった。
+BNB は総量を最終的に1億 BNB まで減らす事を目標にしている。減らすための焼却（トークンを使えない状態にする事）の手段は主に2つある。1つは四半期ごとの「Auto-Burn（自動の焼却）」で、焼く量は BNB の値段と、その期間に BSC が作ったブロックの数から計算する。ブロックが速くなった事に合わせ、計算の式の数値も調整された。もう1つは、各ブロックで集めた手数料の一部をその場で焼く仕組みである。2026年10月19日の37回目の Auto-Burn では約164.6万 BNB が焼かれ、総量は約1億3,151万 BNB になった。
 
 == 歩み ==
-2022年10月、BSC と Beacon Chain をつなぐブリッジ「Token Hub」が攻撃され、偽の取引で約200万 BNB が不正に作られた（当時約5.7億ドルと報じられた）。バリデーターが一時ブロック作りを止めた。2023年11月21日、Binance と創業者の CZ 氏は米司法省に有罪を認め、CZ 氏は CEO を辞任した。2025年10月、トランプ大統領が CZ 氏に恩赦を与えたと報じられた（PBS）。2026年1月に Fermi が有効になった。
+2022年10月、BSC と当時あった別のチェーン（Beacon Chain）をつなぐブリッジ（資産を移す橋）が攻撃され、約200万 BNB が不正に作られた（当時約5.7億ドルと報じられた）。バリデーターは一時ブロック作りを止めた。2023年11月21日、Binance と創業者の CZ（チャンポン・ジャオ）氏は米司法省に有罪を認め、CZ 氏は CEO（最高経営責任者）を辞任した。Binance は約43.2億ドル（没収約25.1億ドルと刑事罰金約18.1億ドル）の支払いに応じた。2025年10月、米国のトランプ大統領が CZ 氏に恩赦（刑を許す措置）を与えたと報じられた（米国の公共放送 PBS）。2026年も1月・4月・8月にアップグレードがあり、8月の物には橋の安全対策が含まれると報じられた（Cointelegraph、2026年8月など）。2026年10月29日には、取引所 Binance のホットウォレット（ネットにつないだ財布）から約63億ドルが流出した。米連邦捜査局（FBI）は北朝鮮の TraderTraitor の仕業とし、Binance は自社のお金で全額を埋めたと説明した。
 
 == リスク・注意点 ==
-バリデーターの数が少なく、Binance との関係も深いため、分散が足りないとの指摘がある。2022年のブリッジ攻撃のように、チェーンをつなぐ部分は大きな標的になりうる。Binance は2023年に、米司法省との合意で約43.2億ドルの支払いに応じた（没収約25.1億ドルと刑事罰金約18.1億ドル。ほかに別の当局との和解がある）。こうした規制上の問題や経営の動きが、BNB の評価に影響しやすい。焼却の量は計算式で決まり、決まり自体も変えられる。BSC 上ではハッキングや詐欺のトークンも多く、使うアプリやトークンは自分で確かめる必要がある。
+バリデーターの数が少なく、Binance との関係も深いため、分散が足りないとの指摘がある。2022年の攻撃のように、チェーンをつなぐ部分は大きな標的になりうる。2023年の米当局との合意のような規制上の問題や、会社の経営の動きは、BNB の評価に影響しやすい。焼却の量は計算式で決まり、決まり自体も変えられる。BSC 上ではハッキングの被害や詐欺目的のトークンもあり、使うアプリやトークンは自分で確かめる必要がある。
 
 == 日本での扱い ==
 {{国内:BNB}}海外の Binance と、国内で登録している Binance Japan は別の会社である。
