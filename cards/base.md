@@ -1,24 +1,29 @@
 ---
 title: Base（Coinbase の L2）
 aliases: ベース、Base チェーン、Base L2、Coinbase L2
-checked: 2026-12-24
+checked: 2027-01-03
 sources:
   - https://www.theblock.co/news/ecosystems/2023-08-09-base-mainnet-onchain-summer-243899
   - https://www.theblock.co/news/ecosystems/2025-09-15-coinbase-incubated-base-network-beginning-to-explore-native-token-creator-jesse-pollak-says-370668
   - https://thedefiant.io/base-inks-profit-sharing-deal-with-optimism
   - https://www.theblock.co/post/390380/coinbase-incubated-base-network-to-ditch-optimism-for-unified-solution
+  - https://www.theblock.co/news/ecosystems/2026-05-29-base-launches-azul-on-mainnet-pushing-coinbases-ethereum-l2-toward-full-decentralization-403003
+  - https://theblock.co/news/ecosystems/2026-06-25-coinbase-incubated-base-blockchain-suffers-unsafe-head-stall-interrupting-block-production-406213
+  - https://www.theblock.co/post/406409/base-suffers-second-mainnet-stall-in-two-days
+  - https://cointelegraph.com/news/base-post-mortem-reveals-sequencer-bug-behind-back-to-back-outages
+  - https://primexbt.com/news/base-exits-optimism-revenue-sharing-as-arbitrum-pitches-a-standardized-10-share/
 ---
 == ひとことで ==
-Base（ベース）は、米国の大手取引所 Coinbase が育てた、Ethereum の「レイヤー2（L2）」と呼ばれるチェーンだ。Ethereum を「本館」にたとえるなら、L2 は混雑を避けて手続きをまとめて行い、結果だけを本館に届ける別館だ。Ethereum の安全性に頼りながら、取引をより安く速く処理する事を目指している。2023年8月に一般公開された。手数料は ETH で払い、2026年12月時点で Base 専用のトークンは出ていない。
+Base（ベース）は、米国の大手取引所 Coinbase が育てた、Ethereum の「レイヤー2（L2）」と呼ばれるチェーンだ。Ethereum を「本館」にたとえるなら、L2 は混雑を避けて手続きをまとめて行い、結果だけを本館に届ける別館だ。Ethereum の安全性に頼りながら、取引をより安く速く処理する事を目指している。2023年8月に一般公開された。手数料は ETH で払う。
 
 == 仕組み ==
-Base はロールアップという方式の L2 である。多くの取引を Base の上でまとめて処理し、その結果を Ethereum に書き込む。初めは Optimism の開発した共通の部品「OP Stack」で作られ、同じ部品を使うチェーンの集まり「Superchain」の一員だった。2026年2月、Base は OP Stack から離れ、Base 自身が管理する一つのコードの集まり（base/base）へ移ると発表した。正しさの証明も、TEE や ZK を使う独自の方式へ切り替える計画とされる。当面は OP Stack の仕様との互換を保つとしている。2023年8月の取り決めでは、Base は取引の並べ替え（シーケンシング）で得た収益のうち、粗利の15%か総収益の2.5%の大きい方を Optimism の共同体に払う。見返りに OP トークンの供給量の最大2.75%を受け取れる。
+Base はロールアップという方式の L2 で、多くの取引をまとめて処理し、その結果を Ethereum に書き込む。初めは Optimism の開発した共通の部品「OP Stack」で作られ、同じ部品を使うチェーンの集まり「Superchain」の一員だった。2023年8月の取り決めでは、Base は収益の一部（粗利の15%か総収益の2.5%の大きい方）を Optimism の共同体に払い、OP トークンを最大で供給量の2.75%受け取れるとされた。2026年2月、OP Stack から離れて自前のプログラム（base/base）へ移ると発表した。この収益の分け合いもやめたと報じられた（PrimeXBT、2026年7月）。取引の正しさを示す方法も、安全装置つきの計算機（TEE）やゼロ知識証明（ZK、中身を見せずに正しさを示す技術）を使う独自の方式へ切り替える計画とされた。
 
 == トークンの設計 ==
-Base には2026年12月時点で、自前のトークンがない。手数料（ガス代）は ETH で払う。Coinbase は以前、Base のトークンを出す予定はないと話していた。2025年9月15日、Base を作った Jesse Pollak（ジェシー・ポラック）氏が、トークンを「検討し始めた」と述べた。Coinbase の Brian Armstrong CEO も検討中だと認めたが、どちらも「はっきりした計画はない」としている。公式の発表がないトークンを、Base の物と思い込まないよう注意がいる。
+Base には2026年12月時点で、自前のトークンがない。Coinbase は以前、出す予定はないと話していた。2025年9月15日、Base を作った Jesse Pollak（ジェシー・ポラック）氏が、トークンを「検討し始めた」と述べた。Coinbase の Brian Armstrong CEO も検討中だと認めたが、どちらも「はっきりした計画はない」としている。公式の発表がないトークンを、Base の物と思い込まないよう注意がいる。
 
 == 歩み ==
-2023年2月にテストネットを公開した。2023年7月に開発者向けのメインネットを始め、2023年8月9日に一般に公開した。その後、誰でも不正を指摘できる仕組み（fault proofs）を入れ、L2 の分散の段階で「Stage 1」に達したと報じられた。2025年9月、トークンの検討を始めたと明らかにした。2026年2月18日ごろ、OP Stack から自前のコードへ移る方針を発表し、何回かのハードフォークで移る計画を示した。
+2023年2月にテストネット（お試し版）を公開し、8月9日に本番を一般に公開した。その後、誰でも不正を指摘できる仕組み（fault proofs）を入れ、L2 の分散の度合いを3段階で見る目安の真ん中「Stage 1」に達したと報じられた。2026年2月18日ごろ、自前のプログラムへ移る方針を発表した。5月には、その大型更新の一つ「Azul」が本番に入り、取引の正しさを複数の方法で示す仕組みも加わったと報じられた（The Block）。6月25日にはブロックが作られなくなる停止が起き、2日のうちに2回目も起きた（The Block）。原因は取引を並べる装置（シーケンサー）の不具合で、止まった時間は1回目が116分、2回目が20分だったと報じられた（Cointelegraph）。
 
 == リスク・注意点 ==
-Base は一つの企業である Coinbase の影響が強く、運営の分散はまだ途中の段階である。仕組みを自前のコードへ移す作業は大きな変更で、移行の途中で不具合が出るおそれもある。OP Stack から離れる事で、Optimism の Superchain との関係がどう変わるかは、資料からははっきりしない。トークンは検討中にすぎず、出るかどうか・どんな形になるかは決まっていない。
+Base は Coinbase という一つの企業の影響が強く、運営の分散はまだ途中である。取引を並べる装置が止まると、チェーン全体が使えなくなるおそれがある。自前のプログラムへ移すのは大きな変更で、途中で不具合が出る事も考えられる。Optimism との関係がどう変わるかにも注意がいる。

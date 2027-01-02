@@ -1,7 +1,7 @@
 ---
 title: Stacks（STX）
 aliases: スタックス、STX、sBTC、Blockstack
-checked: 2026-12-24
+checked: 2027-01-03
 sources:
   - https://forum.stacks.org/t/stacks-2025-year-in-review/18583
   - https://app.blockworks.com/projects/stacks/disclosures
@@ -11,21 +11,23 @@ sources:
   - https://finance.yahoo.com/news/stacks-prominent-bitcoin-layer-2-131735968.html
   - https://bitflyer.com/ja-jp/commission
   - https://bitbank.cc/guide/pair
+  - https://www.stacks.co/blog/sip-044-and-sip-045-approved-bitcoin-staking-is-ratified
+  - https://www.theblock.co/sponsored/2026-12-17-stacks-stx-in-2027-what-to-watch-as-bitcoin-staking-opens-to-anyone-455853
 ---
 == ひとことで ==
-Stacks（スタックス）は、Bitcoin の上でスマートコントラクト（自動で動く契約のプログラム）や DeFi を使えるようにする「レイヤー2」の代表格である。レイヤー2とは、土台の Bitcoin の安全性を頼りに、別の層で機能を足す仕組みのことだ。創業者は Muneeb Ali（ムニーブ・アリ）氏。Bitcoin を Stacks 上で使える形にした「sBTC」が中心で、STX は Stacks のトークンである。
+Stacks（スタックス）は、Bitcoin の上でスマートコントラクト（自動で動く契約のプログラム）や DeFi（管理者を通さない金融の仕組み）を使えるようにする「レイヤー2」の代表格である。レイヤー2とは、土台の Bitcoin の安全性を頼りに、別の層で機能を足す仕組みのことだ。創業者は Muneeb Ali（ムニーブ・アリ）氏。Bitcoin を Stacks 上で使える形にした「sBTC」が中心で、STX は Stacks のトークンである。
 
 == 仕組み ==
-Stacks は Bitcoin と結びついた別のチェーンで、「Proof of Transfer（PoX）」という方式を使う。STX を預ける（スタッキング）人は、報酬を BTC で受け取る。2025年は25回の周期で合計325 BTC 超が配られた（Stacks フォーラムの年次まとめ）。2024年10月29日の「Nakamoto」更新で取引の確定が速くなった。契約は Clarity 言語で書き、2025年11月に Clarity 4 が出た。sBTC は BTC と1対1の約束で、預けた BTC は選ばれた署名者が管理する。署名者は当初15で、入金は Bitcoin の約3ブロック、出金は約6ブロックで処理される（公式ドキュメント）。
+Stacks は Bitcoin と結びついた別のチェーンで、「Proof of Transfer（PoX）」という方式を使う。STX を預ける（スタッキング）人は、報酬を BTC で受け取る。2026年の更新で、BTC を Bitcoin の上に置いたまま預けて報酬を得る「Bitcoin Staking」も加わった。この時は STX も一緒にロックする。契約は Clarity という言語で書く。sBTC は BTC と1対1で交換する約束のトークンで、預けた BTC は選ばれた署名者（当初15）が管理する。入金は Bitcoin の約3ブロック、出金は約6ブロックで処理される（公式ドキュメント）。
 
 == トークン（STX）の設計 ==
-Stacks 財団の説明では、STX に固定の発行上限は無く、発行は統治で変わらない限り続く。約18億枚という数字は、データサイトが上限として載せた事があるが、元は2050年ごろの流通量の初期の見込みで、上限ではないという。発行は PoX で合意に加わる参加者に渡る。2018年11月の創世時の配分は、Blockworks の開示では 将来トークンを受け取る契約（SAFT）で買った人13.4%、出資ファンド16.6%、創業者13.5%、Blockstack 社の蓄え計約30.5%、Reg A+ の販売約5.7%などだ。創業者と出資者は36か月、購入者は約2年かけて解除された。
+Stacks 財団の説明では、STX に固定の発行上限は無く、決まりを変えない限り発行が続く。約18億枚という数字は上限ではなく、2050年ごろの流通量の初期の見込みだという。2026年の更新では、ブロックの報酬を1,000 STX に戻した。2018年11月の最初の配分は、Blockworks の開示では、将来トークンを受け取る契約（SAFT）で買った人13.4%、出資ファンド16.6%、創業者13.5%、Blockstack 社の蓄え計約30.5%、一般向け販売約5.7%などである。創業者と出資者は36か月、SAFT の購入者は約2年かけて解除された。
 
 == 歩み ==
-2013年に Blockstack PBC（現 Hiro Systems）が生まれた。2017年11月に約2,620万ドルを出資ファンド、12月に約2,120万ドルを SAFT（1STX 0.12ドル）で売った。2019年7月に米 SEC が Reg A+（少額公募の免除）によるトークン販売を認め、同年9月9日までの60日間で約1,550万ドルを一般向けに売った（The Block）。価格は0.12〜0.30ドルだった。2020年に財団が作られた。2024年10月29日に Nakamoto 更新、同年12月に sBTC が始まり、2025年4月に BTC への戻しが可能になった。2025年5月15日に、sBTC に預けられる BTC の上限が5,000 BTC に広がり、9月に上限を外した。12月に USDC を裏付けにした Stacks の上のコイン「USDCx」が使えるようになった。
+2013年に Blockstack PBC（現 Hiro Systems）が生まれた。2017年に出資ファンドと SAFT で資金を集め、2019年には米 SEC が認めた少額公募の免除（Reg A+）で、約1,550万ドル分を一般向けに売った（The Block）。2020年に財団が作られた。2024年10月に取引の確定を速くする「Nakamoto」更新、同年12月に sBTC が始まった。2025年には BTC への戻しができるようになり、預入の上限も外れた。同年12月、USDC を裏付けにしたコイン「USDCx」が使えるようになった。2026年7月末に PoX-5 の更新が入り、9月10日に Bitcoin Staking が始まった。預けた BTC は12月時点で2,780 BTC だと、Stacks は広告記事（The Block、2026年12月）で説明した。
 
 == リスク・注意点 ==
-sBTC は少数の署名者が預かる BTC に支えられる。署名者が結託する、鍵を失う、仕組みに不具合があると、価値が揺らぐおそれがある。2023年には pox-2 の不具合で BTC の報酬の配分が誤ったことがある（STX 本体の損失は無かったと開示されている）。統治は SIP という提案の手続きで進む。発行が続く設計なので、STX の供給は増え続ける。Bitcoin のレイヤー2は競争が多く、sBTC は2024年12月に始まった歴史の浅い仕組みである。STX の報酬は BTC なので、BTC の動きの影響も受ける。
+sBTC は、少数の署名者が預かる BTC に支えられる。署名者の結託や鍵の紛失、不具合があると、価値が揺らぐおそれがある。2023年には、当時の PoX の不具合で BTC の報酬の配分が誤った（STX 本体の損失は無かったと開示されている）。Bitcoin Staking は始まって日が浅く、STX もロックするので値動きの影響を受ける。Bitcoin のレイヤー2は競争が多い。発行が続くので STX の量は増える。
 
 == 日本での扱い ==
 {{国内:STX}}金融庁の登録を受けた業者の一覧は、金融庁のサイトで見られる。

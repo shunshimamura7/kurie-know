@@ -1,7 +1,7 @@
 ---
 title: Optimism / OP Stack / Superchain（OP）
 aliases: オプティミズム、OP、OP Mainnet、OPスタック、スーパーチェーン
-checked: 2026-12-24
+checked: 2027-01-03
 sources:
   - https://gov.optimism.io/t/clarification-on-op-token-supply/5589
   - https://www.theblock.co/post/149464/optimisms-governance-token-officially-goes-live
@@ -12,18 +12,22 @@ sources:
   - https://www.theblock.co/post/387660
   - https://www.dlnews.com/articles/defi/optimism-token-price-plunges-as-base-leaves-superchain/
   - https://thedefiant.io/base-shift-raises-questions-for-optimism
+  - https://www.theblock.co/news/ecosystems/2026-05-29-base-launches-azul-on-mainnet-pushing-coinbases-ethereum-l2-toward-full-decentralization-403003
 ---
 == ひとことで ==
-Optimism（オプティミズム）は、イーサリアムのレイヤー2「OP Mainnet」と、その土台のソフト「OP Stack」を作るプロジェクトである。OP Stack は誰でも使える公開ソフトで、これで作ったチェーンが技術と収益の一部を共有する連合を「Superchain（スーパーチェーン）」と呼ぶ。OP はこの連合を治める投票用トークンだ。
+Optimism（オプティミズム）は、イーサリアムの上で取引を速く安くするチェーン（レイヤー2）「OP Mainnet」と、その土台の公開ソフト「OP Stack」を作るプロジェクトである。OP Stack で作ったチェーンが技術と収益の一部を分け合う連合を「Superchain（スーパーチェーン）」と呼ぶ。OP は運営の投票に使うトークンだ。
 
 == 仕組み ==
-方式はオプティミスティック・ロールアップである。L2 で取引をまとめ、結果をイーサリアムに記録する。2024年6月、OP Mainnet で誰でも参加できる不正証明（フォールトプルーフ）が有効になり、第三者に頼らず資金を L1 へ戻せるようになった。ただし不具合時はセキュリティ評議会が許可制の状態に戻せる。運営は Optimism Collective と呼ばれ、OP 保有者の Token House と、公共財への資金配りを担う Citizens' House の二院制をとる。Superchain に入ったチェーンは収益の一部を Collective に納める。
+取引をまとめて処理し、結果をイーサリアムに記録する。異議が出なければ正しいとみなす方式（オプティミスティック・ロールアップ）である。2024年6月、誰でも結果の誤りを指摘できる仕組み（不正証明）が入り、特定の管理者に頼らず資金をイーサリアムへ戻せるようになった。運営の集まりは Optimism Collective と呼び、OP 保有者が投票する院と、公共に役立つ開発への資金配りを担う院の2つがある。
 
 == トークン（OP）の設計 ==
-初期の総量は約42.9億 OP。配分はエコシステム資金 25%、公共財への遡及的資金（RetroPGF）20%、エアドロップ 19%、中心的な貢献者 19%、OP Labs の投資家 17% である。配分の変更には Collective の承認が要る。2026年1月、Superchain の収益の50%で毎月 OP を買い戻す12か月の試行が投票で承認された。最初は ETH を OTC で OP に替える形で、買った OP は Collective の財源に入り、焼却などの使い道は後の議決に委ねられる。
+初期の総量は約42.9億 OP。配分はエコシステム（周りの事業）の資金25%、公共に役立った仕事への後払いの資金20%、無料配布（エアドロップ）19%、中心の開発者など19%、開発会社 OP Labs の投資家17%である。2026年1月、Superchain の収益の50%で毎月 OP を買い戻す12か月の試しが承認された。ETH を、取引所の板を通さない相対の取引（OTC）で OP に替える。買った OP は共同の財源に入り、焼却などの使い道は後の投票で決める。
 
 == 歩み ==
-2022年5月31日、OP が誕生し、約2.14億 OP がエアドロップされた。2023年6月6日、手数料を下げる大型改修 Bedrock を終え、Superchain 構想の土台になった。Coinbase の Base をはじめ、Unichain、World Chain、Ink、Soneium などが OP Stack で作られた。2024年6月、不正証明が本番入り。2026年1月に買い戻しが承認された。2026年2月、Base が OP Stack から自社の技術に移り、収益分配をやめると発表した。
+2022年5月31日に OP が登場し、約2.14億 OP が無料で配られた。2023年6月、手数料を下げる大型の改修 Bedrock を終えた。大手取引所 Coinbase の Base をはじめ、Unichain、World Chain、Ink、Soneium などが OP Stack で作られた。2026年2月、Base は OP Stack から自社の技術に移り、収益の分配をやめると発表した。2026年5月、Base は移行の一歩となる更新「Azul」を本番で有効にした（The Block、2026年5月）。新しいソフトには OP の技術を元にした部分も残る。
 
 == リスク・注意点 ==
-Superchain の収益は Base への依存が大きかった。Base の離脱発表後、OP の市場での評価は大きく揺れたと報じられ、収益を元にした買い戻しの規模にも影響しうる。不正証明は入ったが、評議会が許可制に戻せる権限は残る。OP Stack は誰でも複製できるため、使うチェーンが連合に残る保証はない。ロック分の解除による供給増もある。
+Superchain の収益は Base に大きく頼っていた。Base の離脱の発表後、OP の値段が大きく下がったと報じられた（DL News、2026年2月）。収益が減れば買い戻しの額も減りうる。不具合の時は、専門家の評議会が許可制の状態に戻せる権限が残る。OP Stack は誰でも複製できるため、使うチェーンが連合に残る保証は無い。ロック（売れない期間）の解除で出回る量が増える事もある。
+
+== 日本での扱い ==
+{{国内:OP}}
