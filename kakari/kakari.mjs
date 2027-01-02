@@ -149,6 +149,9 @@ add("atsumeru", "DS", "開発者の数（毎日）", async () => { const [d, a] 
   return { rule: f.rule + "・記録が30%未満で赤・40%未満で黄（ミームと上場半年未満は元から記録なし）", st: worst(f.st, r < 0.3 ? "bad" : r < 0.4 ? "warn" : "ok"), msg: `${f.msg}・記録がある銘柄 ${has}/${all.length}（${Math.round(r * 100)}%）` }; });
 add("atsumeru", "DS", "今日の熱量（6時間ごと）", async () => { const d = await getWin(DS + "/heat-data.js"); const f = fresh(d.at, 8, 14); return { rule: f.rule, st: worst(f.st, d.miss > 5 ? "warn" : "ok", d.cgOk === false ? "warn" : "ok"), msg: `${f.msg}・${d.n}銘柄・読めない ${d.miss}` }; });
 add("atsumeru", "DS", "仕手っぽい急騰（毎日）", async () => { const d = await getWin(DS + "/shite-data.js"); const f = fresh(d.asof, 30, 54); return { rule: f.rule + "・300銘柄未満なら黄", st: worst(f.st, d.n < 300 ? "warn" : "ok"), msg: `${f.msg}・${d.n}銘柄を見た` }; });
+// 2027-01-02：画面に出しているのに誰も古さを見ていなかった2つ（自動の更新の一覧を作って気づいた）
+add("atsumeru", "DS", "これから上がるかも（毎日）", async () => { const d = (await getWin(DS + "/shite-data.js")).ag || {}; const f = fresh(d.day, 46, 70); return { rule: f.rule + "・0銘柄なら赤", st: worst(f.st, (d.rows || []).length ? "ok" : "bad"), msg: `${f.msg}・${(d.rows || []).length}銘柄` }; }, DSW("shite-daily.yml"));
+add("atsumeru", "KN", "異変の Binance の分（1時間ごと・PC だけ）", async () => { const d = (await getJson(KN + "/api/ihen")).bn || {}; const f = fresh(d.at, 4, 12), n = Object.keys(d.rows || {}).length; return { rule: f.rule + "・100銘柄未満なら赤（Binance は PC からしか読めない）", st: worst(f.st, n < 100 ? "bad" : "ok"), msg: `${f.msg}・${n}銘柄` }; }, DSW("ihen-hourly.yml"));
 
 // ── かく係
 // 12/27 誤報：画面と声で最初に出るのは story.live（時間帯ごとの文）で、裏の story.head・today は下げの流れの間ずっと同じ → 見る人が見る文を比べる。決まりの「3回」と違い2回で黄にしていたのも直した
