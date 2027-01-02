@@ -14,6 +14,7 @@ sources:
   - https://www.theblock.co/news/business/2025-10-06-grayscale-spot-ethereum-etfs-solana-product-staking-373511
   - https://bitflyer.com/ja-jp/virtual-currency-list
   - https://bitbank.cc/guide/pair
+  - https://raw.githubusercontent.com/ethereum/consensus-specs/master/configs/mainnet.yaml
 ---
 == ひとことで ==
 Ethereum（イーサリアム）は、スマートコントラクトという自動で動くプログラムを載せられるブロックチェーンだ。ETH（イーサ）はその基軸トークンで、手数料の支払いとステーキング（預けて報酬を得る事）に使う。DeFi（銀行などを通さない金融の仕組み）や NFT（1点ごとに区別できるトークン）、レイヤー2（L2、本体の外で取引をまとめて処理する仕組み）の多くがこの上に作られている。開発は特定の会社ではなく、世界の複数のチームが分担して進めている。

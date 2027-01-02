@@ -10,6 +10,8 @@ sources:
   - https://solana.com/news/ondo-global-markets-tokenized-stocks-etfs-solana
   - https://www.theblock.co/post/409792/ondo-launches-new-execution-network-calling-it-evolution-of-ondo-chain
   - https://bitcoinist.com/ondos-silent-accumulation-whales-absorb-194b-unlock/
+  - https://www.theblock.co/amp/post/408633/sbi-extends-onchain-finance-push-with-ondo-deal-tokenize-japanese-stocks
+  - https://cryptobriefing.com/ondo-asset-management-one-japanese-etfs/
 ---
 == ひとことで ==
 Ondo Finance（オンド・ファイナンス）は、米国債や米国株のような伝統的な金融資産をトークンにして、ブロックチェーン上で持てるようにする会社である。実物資産のトークン化（RWA）の代表的なプロジェクトの1つで、国債を裏付けにした商品や、米国株・ETF（取引所で売買する投資信託）に連動するトークンを出している。ONDO はその関連のガバナンス・トークン（運営の投票に使うトークン）である。
@@ -28,3 +30,5 @@ ONDO は、プロトコルの経済的な設定やスマートコントラクト
 
 == 日本での扱い ==
 {{国内:ONDO}}上の商品の対象地域に日本が入るかは、2027年1月の時点で確かめられていない。利用する前に、公式の対象地域の案内を見る必要がある。
+
+日本の会社との話もある。Ondo は、2026年7月には SBI グループと日本の株のトークン化で組むと報じられた（The Block、2026年7月）。12月には、運用会社アセットマネジメントOne と、日本の ETF のトークン化を検討すると報じられた（Crypto Briefing、2026年12月）。
